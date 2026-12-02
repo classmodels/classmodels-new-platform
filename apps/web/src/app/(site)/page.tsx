@@ -36,7 +36,7 @@ export const metadata: Metadata = OPEN_MODELLENDAG_ENABLED
         url: 'https://www.class-models.be',
         locale: 'nl_BE',
         type: 'website',
-        images: [{ url: 'https://www.class-models.be/nieuw/ontdek-modellenwerk.jpg' }],
+        images: [{ url: 'https://www.class-models.be/nieuw/gratis-testshoot-bij-class-models.jpg' }],
       },
     };
 

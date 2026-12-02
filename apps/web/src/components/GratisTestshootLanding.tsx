@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import '@/components/gratis-testshoot.css';
 
-const POSTER = '/nieuw/ontdek-modellenwerk.jpg';
+const POSTER = '/nieuw/gratis-testshoot-bij-class-models.jpg';
 
 export type HomeCampaign = {
   slug: string;
@@ -51,9 +51,9 @@ export function GratisTestshootLanding({ campaign: _campaign }: { campaign?: Hom
           <img
             className="gts-poster"
             src={POSTER}
-            alt="Class-Models. Ontdek of modellenwerk iets voor jou is."
-            width={819}
-            height={1024}
+              alt="Gratis testshoot bij Class-Models"
+              width={1122}
+              height={1402}
             loading="eager"
             decoding="async"
             fetchPriority="high"
