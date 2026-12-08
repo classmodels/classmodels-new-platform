@@ -1,5 +1,6 @@
 export const MODEL_PORTAL_TABS = [
   { id: 'home', label: 'Home' },
+  { id: 'maison-match', label: 'Maison Match (nieuw)' },
   { id: 'premium', label: 'Premium' },
   { id: 'opdrachten', label: 'Opdrachten' },
   { id: 'tryout-modeshow', label: 'Try-out modeshow' },

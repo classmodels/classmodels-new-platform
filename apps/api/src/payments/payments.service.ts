@@ -71,6 +71,43 @@ export class PaymentsService {
     private modeshowTickets: ModeshowTicketsService,
   ) {}
 
+  /** Betalingen van onderdelen buiten deze service (bv. Maison Match), per soort. */
+  private readonly extra = new Map<string, (paymentId: string, status: string) => Promise<void>>();
+
+  onExtraPayment(kind: string, handler: (paymentId: string, status: string) => Promise<void>) {
+    this.extra.set(kind, handler);
+  }
+
+  async startExtraCheckout(
+    userId: string,
+    o: { kind: string; service: string; cents: number; returnPath: 'maison'; returnOrigin?: string | null; resumeToken?: string | null },
+  ): Promise<{ checkoutUrl: string; paymentId: string }> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, firstName: true, lastName: true },
+    });
+    if (!user) throw new NotFoundException('Gebruiker niet gevonden');
+    const mode = await this.resolveActiveMode();
+    const mollie = createMollieClient({ apiKey: await this.apiKey() });
+    const webhookUrl = await this.paymentWebhookUrl();
+    const redirectUrl = this.paymentReturnUrl(o.returnPath, o);
+    let payment: Payment;
+    try {
+      payment = await mollie.payments.create({
+        amount: { currency: 'EUR', value: (o.cents / 100).toFixed(2) },
+        description: molliePaymentDescription(o.service, user),
+        redirectUrl,
+        webhookUrl,
+        metadata: { kind: o.kind, service: o.service, userId, customerEmail: user.email },
+      });
+    } catch (e) {
+      this.mollieFail(`${o.kind} payments.create`, e, { mode, redirectUrl, webhookUrl });
+    }
+    const checkoutUrl = payment.getCheckoutUrl();
+    if (!checkoutUrl) throw new BadRequestException('Geen Mollie checkout-URL ontvangen.');
+    return { checkoutUrl, paymentId: payment.id };
+  }
+
   /** Actieve modus: backoffice (DB) → MOLLIE_MODE env → test (veilige default). */
   async resolveActiveMode(): Promise<MollieMode> {
     const settings = await this.prisma.mollieSettings.findUnique({ where: { id: 1 } });
@@ -457,7 +494,7 @@ export class PaymentsService {
    * + cm_resume (JWT) zodat de sessie na betaling altijd hersteld kan worden.
    */
   private paymentReturnUrl(
-    kind: 'premium' | 'tryout' | 'setkaart',
+    kind: 'premium' | 'tryout' | 'setkaart' | 'maison',
     opts?: { returnOrigin?: string | null; resumeToken?: string | null },
   ): string {
     let base = (
@@ -474,7 +511,9 @@ export class PaymentsService {
     }
 
     const envOverride =
-      kind === 'premium'
+      kind === 'maison'
+        ? undefined
+        : kind === 'premium'
         ? process.env.PAYMENT_REDIRECT_URL?.trim()
         : kind === 'tryout'
           ? process.env.TRYOUT_PAYMENT_REDIRECT_URL?.trim()
@@ -494,8 +533,11 @@ export class PaymentsService {
       }
       urlStr = url;
     } else {
+      if (kind === 'maison') urlStr = `${base}/modellen?tab=maison-match&betaald=1`;
+      else {
       const soort = kind === 'premium' ? 'premium' : kind === 'tryout' ? 'tryout' : 'setkaart';
       urlStr = `${base}/modellen/betaling/bedankt?soort=${soort}`;
+      }
     }
 
     try {
@@ -773,6 +815,12 @@ export class PaymentsService {
     const payment = await this.fetchMolliePayment(paymentId);
     if (!payment) {
       this.log.error(`Webhook: payment ophalen mislukt ${paymentId} (geen geldige test/live key)`);
+      return;
+    }
+
+    const extra = this.extra.get(String((payment.metadata as { kind?: string } | null)?.kind ?? ''));
+    if (extra) {
+      await extra(payment.id, payment.status);
       return;
     }
 

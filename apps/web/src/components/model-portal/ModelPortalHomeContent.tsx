@@ -362,6 +362,15 @@ export function ModelPortalHomeContent({
             </div>
             <div className="mt-0 space-y-2.5">
               <Link
+                href={tab('maison-match')}
+                className="portal-quick-link block rounded-cm border border-line bg-panel px-4 py-4 text-[13.5px] font-semibold text-ink shadow-sm transition"
+              >
+                <span className="portal-quick-title text-[13.5px] font-semibold text-ink">Nieuw: Maison Match</span>
+                <span className="portal-quick-sub mt-1 block text-[13.5px] font-normal text-muted">
+                  Modelrapport, portfolio, fotostudio en setkaart
+                </span>
+              </Link>
+              <Link
                 href={tab('push')}
                 className="portal-quick-link block rounded-cm border border-line bg-panel px-4 py-4 text-[13.5px] font-semibold text-ink shadow-sm transition"
               >

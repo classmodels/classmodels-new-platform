@@ -27,9 +27,10 @@ const TICKETS_NAV_ITEM = { href: '/tickets', label: 'Inkomtickets' } as const;
 
 const MODELLEN_NAV = [
   { href: '/modellen', label: 'Home' },
+  { href: '/modellen?tab=maison-match', label: 'Maison Match' },
   { href: '/modellen?tab=opdrachten', label: 'Opdrachten' },
   { href: '/modellen?tab=profiel', label: 'Mijn profiel' },
-  { href: '/modellen?tab=portfolio', label: 'Portfolio afspraak' },
+  { href: '/modellen?tab=portfolio', label: 'Portfolio' },
   { href: '/modellen?tab=opleiding', label: 'Opleiding' },
   { href: '/modellen?tab=setkaarten', label: 'Setkaarten' },
   { href: '/modellen?tab=tryout-modeshow', label: 'Try-out modeshow' },

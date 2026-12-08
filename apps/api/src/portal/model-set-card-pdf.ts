@@ -18,11 +18,11 @@ const VERSO_GAP_THUMB_HERO = 48;
 const VERSO_THUMB_GAP = 12;
 const SHADOW_FILL = rgb(0.88, 0.88, 0.88);
 
-const BURGUNDY = rgb(0.46, 0.09, 0.14);
+const BURGUNDY = rgb(0.184, 0.435, 0.706);
 const INK = rgb(0.12, 0.12, 0.12);
 const MUTED = rgb(0.35, 0.35, 0.35);
 const ROW_BG_WHITE = rgb(1, 1, 1);
-const ROW_BG_TINT = rgb(0.99, 0.96, 0.96);
+const ROW_BG_TINT = rgb(0.965, 0.973, 0.984);
 
 const FOOTER_LINE_1 = 'Class-Models  ·  Provinciebaan 3, 2235 Hulshout  ·  www.class-models.be';
 const FOOTER_LINE_2 = 'info@class-models.be  ·  gsm +32 (0) 485 322 307';

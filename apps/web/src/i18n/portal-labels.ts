@@ -29,6 +29,7 @@ export function useModelPortalTabLabels() {
     () =>
       [
         { id: 'home' as ModelPortalTabId, label: t('modelPortal.tabHome') },
+        { id: 'maison-match' as ModelPortalTabId, label: 'Maison Match (nieuw)' },
         { id: 'premium' as ModelPortalTabId, label: t('modelPortal.tabPremium') },
         { id: 'opdrachten' as ModelPortalTabId, label: t('modelPortal.tabJobs') },
         { id: 'tryout-modeshow' as ModelPortalTabId, label: t('modelPortal.tabTryout') },

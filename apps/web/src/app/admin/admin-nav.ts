@@ -67,6 +67,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     items: [
       { href: '/admin/modellen-profielen', label: 'Modellen', permission: 'admin.users.read' },
       { href: '/admin/gebruikers', label: 'Gebruikers', permission: 'admin.users.read' },
+      { href: '/admin/maison-match', label: 'Maison Match', permission: 'admin.users.read' },
       { href: '/admin/rollen', label: 'Rollen', permission: 'admin.roles.read' },
     ],
   },

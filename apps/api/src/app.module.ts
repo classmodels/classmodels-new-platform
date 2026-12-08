@@ -10,6 +10,7 @@ import { PaymentsModule } from './payments/payments.module';
 import { AdminModule } from './admin/admin.module';
 import { MenusModule } from './menus/menus.module';
 import { ReviewsModule } from './reviews/reviews.module';
+import { MaisonModule } from './maison/maison.module';
 import { PortalModule } from './portal/portal.module';
 import { AgendaModule } from './agenda/agenda.module';
 import { TestshootModule } from './testshoot/testshoot.module';
@@ -39,6 +40,7 @@ import { ModelIntakeReminderScheduler } from './model-intake-reminder.scheduler'
     MenusModule,
     ReviewsModule,
     PortalModule,
+    MaisonModule,
     AgendaModule,
     TestshootModule,
     CatalogModule,

@@ -24,6 +24,7 @@ import { ModelPortalHistoriekTab } from '@/components/model-portal/ModelPortalHi
 import { ModelPortalPushTab } from '@/components/model-portal/ModelPortalPushTab';
 import { ModelTryoutModeshowTab } from '@/components/model-portal/ModelTryoutModeshowTab';
 import { ModelModeshowDownloadsTab } from '@/components/model-portal/ModelModeshowDownloadsTab';
+import { MaisonMatch } from '@/components/maison/MaisonMatch';
 import { ModelSetCardTab } from '@/components/model-portal/ModelSetCardTab';
 import { ModelPortalReviewTab } from '@/components/model-portal/ModelPortalReviewTab';
 import { ModelContactTab } from '@/components/model-portal/ModelContactTab';
@@ -529,6 +530,13 @@ export default function NieuwModellenPage() {
       ) : (
         <ModuleUnavailable label="Download try-out" />
       );
+    } else if (tab === 'maison-match') {
+      main =
+        token && can('portal.model.media.upload') ? (
+          <MaisonMatch token={token} onProfileChanged={async () => { await Promise.all([loadMedia(), refreshMe()]); }} />
+        ) : (
+          <ModuleUnavailable label="Maison Match" />
+        );
     } else if (tab === 'setkaarten') {
       if (!can('portal.model.media.read')) {
         main = <ModuleUnavailable label="Setkaarten bestellen" />;
@@ -582,7 +590,7 @@ export default function NieuwModellenPage() {
         <div className="nieuw-wrap">
           <ImpersonationBanner />
 
-          <div className="nieuw-panel nieuw-themed" style={{ padding: 22, minWidth: 0 }}>
+          <div className={tab === 'maison-match' ? 'nieuw-panel' : 'nieuw-panel nieuw-themed'} style={{ padding: 22, minWidth: 0 }}>
             {main}
           </div>
         </div>
