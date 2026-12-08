@@ -174,7 +174,7 @@ export default function AdminPartnersPage() {
               src={previewSrc(r.imagePath)}
               alt={r.name}
               className="h-12 w-20 object-contain"
-              style={{ border: '1px solid rgba(176,141,85,0.55)' }}
+              style={{ border: '1px solid rgba(43,133,218,0.55)' }}
             />
             <div className="min-w-0 flex-1">
               <p className="font-medium text-ink">{r.name}</p>

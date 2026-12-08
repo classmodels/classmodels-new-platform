@@ -85,7 +85,7 @@ function buildAttendanceHtml(
   <title>${esc(title)}</title>
   <style>
     @page { margin: 12mm; }
-    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: #111; font-size: 12pt; margin: 0; padding: 8px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: #1e2228; font-size: 12pt; margin: 0; padding: 8px; }
     h1 { font-size: 16pt; margin: 0 0 4px; }
     .sub { color: #444; font-size: 10pt; margin-bottom: 14px; }
     table { width: 100%; border-collapse: collapse; }

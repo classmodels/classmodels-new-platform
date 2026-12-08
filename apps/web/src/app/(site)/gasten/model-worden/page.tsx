@@ -64,8 +64,8 @@ export default function ModelWordenPage() {
             className="nieuw-panel"
             style={{
               padding: '28px 28px 24px',
-              background: 'linear-gradient(135deg, #14110c 0%, #1c1812 100%)',
-              borderColor: 'rgba(212,175,106,0.28)',
+              background: 'linear-gradient(135deg, #1e2228 0%, #22262d 100%)',
+              borderColor: 'rgba(79,155,227,0.28)',
             }}
           >
             <h2 className="nieuw-display nieuw-display-md" style={{ margin: 0 }}>
@@ -252,9 +252,9 @@ export default function ModelWordenPage() {
         }
         .nieuw-diversity-frame {
           position: relative;
-          border: 1px solid rgba(200, 166, 98, 0.85);
+          border: 1px solid rgba(75, 151, 223, 0.85);
           padding: 5px;
-          background: #0e0d0d;
+          background: #1c2026;
           overflow: hidden;
         }
         .nieuw-diversity-frame img {
@@ -290,8 +290,8 @@ export default function ModelWordenPage() {
           flex-direction: column;
           gap: 3px;
           padding: 10px 14px;
-          background: #0a0908;
-          border: 1px solid rgba(200, 166, 98, 0.9);
+          background: #1a1d23;
+          border: 1px solid rgba(75, 151, 223, 0.9);
           color: var(--n-gold);
           font-size: 10px;
           font-weight: 700;
@@ -315,8 +315,8 @@ export default function ModelWordenPage() {
           align-items: start;
         }
         .nieuw-signup-panel {
-          border: 1px solid rgba(200, 166, 98, 0.45);
-          background: #0c0b0a;
+          border: 1px solid rgba(75, 151, 223, 0.45);
+          background: #1b1f24;
           padding: 26px 24px 28px;
         }
         .nieuw-signup-step {
@@ -384,8 +384,8 @@ export default function ModelWordenPage() {
           gap: 10px;
           margin: 2px 0 14px;
           padding: 12px 12px;
-          border: 1px solid rgba(200, 166, 98, 0.45);
-          background: rgba(212, 175, 106, 0.06);
+          border: 1px solid rgba(75, 151, 223, 0.45);
+          background: rgba(79, 155, 227, 0.06);
           color: var(--n-ink);
           font-size: 13px;
           cursor: pointer;
@@ -441,18 +441,18 @@ export default function ModelWordenPage() {
           min-height: 132px;
           padding: 22px 16px;
           background:
-            linear-gradient(180deg, rgba(212, 175, 106, 0.06), rgba(0, 0, 0, 0.18)),
-            #100f0d;
-          border: 1px dashed rgba(200, 166, 98, 0.55);
+            linear-gradient(180deg, rgba(79, 155, 227, 0.06), rgba(0, 0, 0, 0.18)),
+            #1d2026;
+          border: 1px dashed rgba(75, 151, 223, 0.55);
           color: var(--n-ink);
           cursor: pointer;
           transition: border-color 0.15s ease, background 0.15s ease;
         }
         .nieuw-signup-photo-drop:hover {
-          border-color: rgba(200, 166, 98, 0.95);
+          border-color: rgba(75, 151, 223, 0.95);
           background:
-            linear-gradient(180deg, rgba(212, 175, 106, 0.1), rgba(0, 0, 0, 0.22)),
-            #12110e;
+            linear-gradient(180deg, rgba(79, 155, 227, 0.1), rgba(0, 0, 0, 0.22)),
+            #1d2127;
         }
         .nieuw-signup-photo-icon {
           display: grid;
@@ -460,7 +460,7 @@ export default function ModelWordenPage() {
           width: 34px;
           height: 34px;
           margin-bottom: 2px;
-          border: 1px solid rgba(200, 166, 98, 0.7);
+          border: 1px solid rgba(75, 151, 223, 0.7);
           color: var(--n-gold-2);
           font-size: 22px;
           line-height: 1;
@@ -480,14 +480,14 @@ export default function ModelWordenPage() {
           gap: 14px;
           align-items: center;
           padding: 12px;
-          background: #100f0d;
-          border: 1px solid rgba(200, 166, 98, 0.45);
+          background: #1d2026;
+          border: 1px solid rgba(75, 151, 223, 0.45);
         }
         .nieuw-signup-photo-preview img {
           width: 96px;
           height: 96px;
           object-fit: cover;
-          border: 1px solid rgba(238, 233, 223, 0.18);
+          border: 1px solid rgba(225, 229, 236, 0.18);
         }
         .nieuw-signup-photo-preview-meta {
           display: flex;
@@ -520,14 +520,14 @@ export default function ModelWordenPage() {
           width: 100%;
           margin-top: 7px;
           padding: 11px 12px;
-          background: #141210;
-          border: 1px solid rgba(238, 233, 223, 0.28);
+          background: #1e2228;
+          border: 1px solid rgba(225, 229, 236, 0.28);
           color: var(--n-ink);
           font-size: 14px;
           outline: none;
         }
         .nieuw-signup-input:focus {
-          border-color: rgba(200, 166, 98, 0.75);
+          border-color: rgba(75, 151, 223, 0.75);
         }
         .nieuw-signup-textarea {
           resize: vertical;
@@ -542,12 +542,12 @@ export default function ModelWordenPage() {
           margin: 0 0 10px;
           padding: 14px 14px;
           background: transparent;
-          border: 1px solid rgba(238, 233, 223, 0.22);
+          border: 1px solid rgba(225, 229, 236, 0.22);
           color: var(--n-ink);
           cursor: pointer;
         }
         .nieuw-signup-choice.is-on {
-          border-color: rgba(200, 166, 98, 0.9);
+          border-color: rgba(75, 151, 223, 0.9);
         }
         .nieuw-signup-choice strong {
           display: block;
@@ -561,7 +561,7 @@ export default function ModelWordenPage() {
           line-height: 1.4;
         }
         .nieuw-signup-choice.is-on small {
-          color: rgba(200, 166, 98, 0.92);
+          color: rgba(75, 151, 223, 0.92);
         }
         .nieuw-signup-radio {
           flex: none;
@@ -569,7 +569,7 @@ export default function ModelWordenPage() {
           height: 16px;
           margin-top: 3px;
           border-radius: 50%;
-          border: 1.5px solid rgba(238, 233, 223, 0.45);
+          border: 1.5px solid rgba(225, 229, 236, 0.45);
           box-shadow: inset 0 0 0 0 transparent;
         }
         .nieuw-signup-choice.is-on .nieuw-signup-radio {
@@ -595,8 +595,8 @@ export default function ModelWordenPage() {
         .nieuw-signup-picked {
           margin: 0 0 14px;
           padding: 9px 12px;
-          border: 1px solid rgba(200, 166, 98, 0.4);
-          background: rgba(212, 175, 106, 0.08);
+          border: 1px solid rgba(75, 151, 223, 0.4);
+          background: rgba(79, 155, 227, 0.08);
           color: var(--n-gold-2);
           font-size: 12.5px;
           font-weight: 600;
@@ -605,9 +605,9 @@ export default function ModelWordenPage() {
         .nieuw-signup-error {
           margin: 0 0 12px;
           padding: 10px 12px;
-          border: 1px solid rgba(200, 120, 90, 0.45);
-          background: rgba(120, 40, 20, 0.25);
-          color: #f3d7cc;
+          border: 1px solid rgba(68, 148, 222, 0.45);
+          background: rgba(42, 101, 159, 0.25);
+          color: #d9dee6;
           font-size: 13px;
         }
         .nieuw-signup-panel-head {
@@ -653,7 +653,7 @@ export default function ModelWordenPage() {
           min-height: 30px;
           padding: 0 10px;
           background: transparent;
-          border: 1px solid rgba(238, 233, 223, 0.22);
+          border: 1px solid rgba(225, 229, 236, 0.22);
           color: var(--n-ink);
           font-size: 11px;
           font-weight: 600;
@@ -662,7 +662,7 @@ export default function ModelWordenPage() {
           cursor: pointer;
         }
         .nieuw-signup-day-arrow:hover:not(:disabled) {
-          border-color: rgba(200, 166, 98, 0.85);
+          border-color: rgba(75, 151, 223, 0.85);
           color: var(--n-gold);
         }
         .nieuw-signup-day-arrow:disabled {
@@ -677,11 +677,11 @@ export default function ModelWordenPage() {
         }
         .nieuw-signup-day-frame {
           width: 100%;
-          border: 1px solid rgba(238, 233, 223, 0.2);
+          border: 1px solid rgba(225, 229, 236, 0.2);
           background: transparent;
         }
         .nieuw-signup-day-frame.is-on {
-          border-color: rgba(200, 166, 98, 0.85);
+          border-color: rgba(75, 151, 223, 0.85);
         }
         .nieuw-signup-day-frame.is-past {
           border-color: rgba(180, 70, 70, 0.45);
@@ -759,7 +759,7 @@ export default function ModelWordenPage() {
           min-width: 44px;
           padding: 5px 7px;
           background: rgba(0, 0, 0, 0.28);
-          border: 1px solid rgba(238, 233, 223, 0.24);
+          border: 1px solid rgba(225, 229, 236, 0.24);
           color: var(--n-ink);
           font-size: 11.5px;
           font-weight: 650;
@@ -768,13 +768,13 @@ export default function ModelWordenPage() {
           cursor: pointer;
         }
         .nieuw-signup-hour-check:hover {
-          border-color: rgba(200, 166, 98, 0.7);
+          border-color: rgba(75, 151, 223, 0.7);
           color: var(--n-gold-2);
         }
         .nieuw-signup-hour-check.is-on {
           border-color: var(--n-gold);
           color: var(--n-gold-2);
-          background: rgba(212, 175, 106, 0.16);
+          background: rgba(79, 155, 227, 0.16);
         }
         @media (max-width: 860px) {
           .nieuw-booking-lead-one-line {

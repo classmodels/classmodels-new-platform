@@ -48,7 +48,7 @@ export function OpenModellendagHomeGate({ children }: { children: ReactNode }) {
 
   if (!OPEN_MODELLENDAG_ENABLED) return <>{children}</>;
   if (skip === null) {
-    return <div className="min-h-[100dvh]" style={{ background: '#0a0908' }} aria-hidden />;
+    return <div className="min-h-[100dvh]" style={{ background: '#1a1d23' }} aria-hidden />;
   }
   if (skip) return <>{children}</>;
 

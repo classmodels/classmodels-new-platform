@@ -78,9 +78,9 @@ export default function TicketsModeshowPage() {
           />
         </div>
 
-        <p style={{ margin: '12px 12px 0', fontSize: 13, color: '#857f74' }}>
+        <p style={{ margin: '12px 12px 0', fontSize: 13, color: '#707a89' }}>
           Winkel opent niet?{' '}
-          <a href={MYZYNN_SHOP} style={{ color: '#856b3f', fontWeight: 700 }} target="_blank" rel="noreferrer">
+          <a href={MYZYNN_SHOP} style={{ color: '#206eb6', fontWeight: 700 }} target="_blank" rel="noreferrer">
             Open de ticketshop in een nieuw tabblad
           </a>
           .

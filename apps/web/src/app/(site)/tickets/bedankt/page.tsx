@@ -88,7 +88,7 @@ function BedanktInner() {
           paddingTop: 48,
           paddingBottom: 80,
           maxWidth: 720,
-          color: '#f3ead8',
+          color: '#e0e4eb',
         }}
       >
         <p
@@ -97,7 +97,7 @@ function BedanktInner() {
             fontSize: 11,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: '#c2a164',
+            color: '#4796df',
             fontWeight: 700,
           }}
         >
@@ -108,7 +108,7 @@ function BedanktInner() {
             margin: '10px 0 20px',
             fontFamily: 'Georgia, serif',
             fontSize: 'clamp(1.8rem, 3vw, 2.4rem)',
-            color: '#f7f1e6',
+            color: '#ebeef2',
             fontWeight: 600,
             lineHeight: 1.15,
           }}
@@ -119,7 +119,7 @@ function BedanktInner() {
           <p
             style={{
               color: '#ffb4a8',
-              background: 'rgba(139,30,30,0.25)',
+              background: 'rgba(48,115,182,0.25)',
               border: '1px solid rgba(255,140,120,0.35)',
               padding: '12px 14px',
               borderRadius: 8,
@@ -131,16 +131,16 @@ function BedanktInner() {
         {order ? (
           <div
             style={{
-              border: '1px solid rgba(194,161,100,0.55)',
+              border: '1px solid rgba(71,150,223,0.55)',
               padding: 22,
-              background: 'linear-gradient(165deg, rgba(34,28,21,0.95), rgba(18,15,12,0.98))',
+              background: 'linear-gradient(165deg, rgba(36,41,48,0.95), rgba(30,33,39,0.98))',
               borderRadius: 10,
               boxShadow: '0 18px 40px rgba(0,0,0,0.35)',
             }}
           >
-            <p style={{ margin: '0 0 8px', color: 'rgba(243,234,216,0.72)' }}>
+            <p style={{ margin: '0 0 8px', color: 'rgba(224,228,235,0.72)' }}>
               Status:{' '}
-              <strong style={{ color: paid ? '#b8e0a8' : '#f7f1e6' }}>
+              <strong style={{ color: paid ? '#b8e0a8' : '#ebeef2' }}>
                 {paid ? 'Betaald' : order.status}
               </strong>
             </p>
@@ -148,7 +148,7 @@ function BedanktInner() {
               <p
                 style={{
                   margin: '0 0 8px',
-                  color: '#f7f1e6',
+                  color: '#ebeef2',
                   fontFamily: 'Georgia, serif',
                   fontSize: 22,
                 }}
@@ -156,20 +156,20 @@ function BedanktInner() {
                 {order.event.title}
               </p>
             ) : null}
-            <p style={{ margin: '0 0 8px', color: 'rgba(243,234,216,0.78)' }}>
+            <p style={{ margin: '0 0 8px', color: 'rgba(224,228,235,0.78)' }}>
               {order.firstName} · {order.email}
             </p>
-            <p style={{ margin: '0 0 16px', color: 'rgba(243,234,216,0.78)' }}>
+            <p style={{ margin: '0 0 16px', color: 'rgba(224,228,235,0.78)' }}>
               Totaal € {Number(order.totalAmount).toFixed(2).replace('.', ',')} · {order.tickets.length}{' '}
               ticket(s)
             </p>
             {paid ? (
-              <p style={{ margin: 0, color: 'rgba(243,234,216,0.88)', lineHeight: 1.65 }}>
+              <p style={{ margin: 0, color: 'rgba(224,228,235,0.88)', lineHeight: 1.65 }}>
                 Je tickets met QR-code zijn per e-mail verstuurd (controleer ook je spamfolder). Bewaar
                 de PDF of toon de QR aan de ingang.
               </p>
             ) : (
-              <p style={{ margin: 0, color: 'rgba(243,234,216,0.65)' }}>
+              <p style={{ margin: 0, color: 'rgba(224,228,235,0.65)' }}>
                 Als je net betaald hebt, kan de bevestiging even duren. Ververs deze pagina over een
                 minuut.
               </p>
@@ -179,7 +179,7 @@ function BedanktInner() {
                 style={{
                   marginTop: 18,
                   paddingLeft: 18,
-                  color: 'rgba(243,234,216,0.78)',
+                  color: 'rgba(224,228,235,0.78)',
                 }}
               >
                 {order.tickets.map((t) => (
@@ -187,7 +187,7 @@ function BedanktInner() {
                     {t.label || t.ticketType}:{' '}
                     <code
                       style={{
-                        color: '#e6c98a',
+                        color: '#8cc0f0',
                         background: 'rgba(0,0,0,0.35)',
                         padding: '2px 6px',
                         borderRadius: 4,
@@ -202,7 +202,7 @@ function BedanktInner() {
           </div>
         ) : null}
         <p style={{ marginTop: 28 }}>
-          <Link href="/tickets" style={{ color: '#d4af6a', fontWeight: 700 }}>
+          <Link href="/tickets" style={{ color: '#4f9be3', fontWeight: 700 }}>
             ← Terug naar tickets
           </Link>
         </p>
@@ -213,7 +213,7 @@ function BedanktInner() {
 
 export default function TicketsBedanktPage() {
   return (
-    <Suspense fallback={<div style={{ padding: 48, color: 'rgba(243,234,216,0.65)' }}>Laden…</div>}>
+    <Suspense fallback={<div style={{ padding: 48, color: 'rgba(224,228,235,0.65)' }}>Laden…</div>}>
       <BedanktInner />
     </Suspense>
   );

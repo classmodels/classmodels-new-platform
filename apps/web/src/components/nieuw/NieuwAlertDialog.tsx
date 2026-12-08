@@ -61,8 +61,8 @@ export function NieuwAlertDialog({
         <div
           style={{
             width: 'min(400px, 100%)',
-            background: '#0c0c10',
-            border: '1px solid rgba(212, 175, 106, 0.55)',
+            background: '#1d2026',
+            border: '1px solid rgba(79, 155, 227, 0.55)',
             boxShadow: '0 18px 50px rgba(0,0,0,0.7)',
             overflow: 'hidden',
           }}
@@ -74,7 +74,7 @@ export function NieuwAlertDialog({
               justifyContent: 'space-between',
               gap: 12,
               padding: '14px 16px',
-              borderBottom: '1px solid rgba(243, 238, 230, 0.14)',
+              borderBottom: '1px solid rgba(232, 236, 241, 0.14)',
             }}
           >
             <p
@@ -85,7 +85,7 @@ export function NieuwAlertDialog({
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: '#d4af6a',
+                color: '#4f9be3',
               }}
             >
               {title}
@@ -97,9 +97,9 @@ export function NieuwAlertDialog({
               style={{
                 width: 30,
                 height: 30,
-                border: '1px solid rgba(243, 238, 230, 0.28)',
+                border: '1px solid rgba(232, 236, 241, 0.28)',
                 background: 'transparent',
-                color: '#f3eee6',
+                color: '#e8ecf1',
                 fontSize: 18,
                 lineHeight: 1,
                 cursor: 'pointer',
@@ -110,8 +110,8 @@ export function NieuwAlertDialog({
             </button>
           </div>
 
-          <div style={{ padding: '20px 16px', color: '#cfc7ba', fontSize: 14, lineHeight: 1.55 }}>
-            <p style={{ margin: 0, color: '#f3eee6' }}>{body}</p>
+          <div style={{ padding: '20px 16px', color: '#bfc3ca', fontSize: 14, lineHeight: 1.55 }}>
+            <p style={{ margin: 0, color: '#e8ecf1' }}>{body}</p>
             {list.length > 0 ? (
               <ul
                 style={{
@@ -119,7 +119,7 @@ export function NieuwAlertDialog({
                   padding: '0 0 0 1.15em',
                   display: 'grid',
                   gap: 8,
-                  color: '#f3eee6',
+                  color: '#e8ecf1',
                 }}
               >
                 {list.map((item) => (
@@ -136,7 +136,7 @@ export function NieuwAlertDialog({
               flexWrap: 'wrap',
               gap: 10,
               padding: '12px 16px 14px',
-              borderTop: '1px solid rgba(243, 238, 230, 0.14)',
+              borderTop: '1px solid rgba(232, 236, 241, 0.14)',
             }}
           >
             <button
@@ -145,9 +145,9 @@ export function NieuwAlertDialog({
               style={{
                 minWidth: 110,
                 padding: '10px 16px',
-                border: '1px solid rgba(243, 238, 230, 0.35)',
+                border: '1px solid rgba(232, 236, 241, 0.35)',
                 background: 'transparent',
-                color: '#f3eee6',
+                color: '#e8ecf1',
                 fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: '0.1em',
@@ -165,8 +165,8 @@ export function NieuwAlertDialog({
                   minWidth: 140,
                   padding: '10px 16px',
                   border: 'none',
-                  background: '#d4af6a',
-                  color: '#0c0c10',
+                  background: '#4f9be3',
+                  color: '#1d2026',
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: '0.1em',

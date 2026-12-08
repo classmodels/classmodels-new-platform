@@ -110,81 +110,61 @@ export function AdminSidebarNav({ pathname, can }: Props) {
     pathname === '/admin' ||
     pathname === '/admin/';
 
-  const linkBase =
-    'flex items-center gap-2 rounded-md py-1.5 pl-2 pr-2 text-[12px] leading-snug transition outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60';
+  const rij = 'cm-b-rij flex w-full items-center gap-3 rounded px-3 py-2 text-left text-[13.5px] leading-snug';
 
   return (
-    <nav className="flex-1 overflow-y-auto px-2 pb-4 pt-1" aria-label="Admin menu">
-      <Link
-        href={dashboard.href}
-        prefetch={false}
-        className={[
-          linkBase,
-          dashActive ? 'bg-[#2271b1] text-white shadow-[inset_3px_0_0_0_#72aee6]' : 'text-zinc-200 hover:bg-white/[0.08]',
-        ].join(' ')}
-      >
-        <AdminNavIcon name="home" className={dashActive ? 'h-[18px] w-[18px] shrink-0 text-white' : 'h-[18px] w-[18px] shrink-0'} />
-        <span className="min-w-0 font-medium">{dashboard.label}</span>
+    <nav className="cm-b-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3" aria-label="Admin menu">
+      <Link href={dashboard.href} prefetch={false} data-aan={dashActive ? 'ja' : undefined} className={rij}>
+        <AdminNavIcon name="home" />
+        <span className="min-w-0">{dashboard.label}</span>
       </Link>
 
-      <div className="mt-2 space-y-0.5 border-t border-white/[0.06] pt-2">
-        {sections.map((sec) => {
-          const open = openIds.has(sec.id);
-          const sectionActive = sectionContainsPath(sec, pathname);
-          return (
-            <div key={sec.id} className="rounded-md">
-              <button
-                type="button"
-                onClick={() => toggle(sec.id)}
-                className={[
-                  'flex w-full items-center gap-2 rounded-md py-1.5 pl-2 pr-2 text-left text-[12px] font-semibold transition',
-                  sectionActive && !open ? 'text-white' : 'text-zinc-100',
-                  'hover:bg-white/[0.06]',
-                ].join(' ')}
-                aria-expanded={open}
+      {sections.map((sec) => {
+        const open = openIds.has(sec.id);
+        const sectionActive = sectionContainsPath(sec, pathname);
+        return (
+          <div key={sec.id} className="mt-0.5">
+            <button
+              type="button"
+              onClick={() => toggle(sec.id)}
+              className={[rij, sectionActive ? 'cm-b-tekst font-semibold' : ''].join(' ')}
+              aria-expanded={open}
+            >
+              <AdminNavIcon
+                name={sec.icon}
+                className={['h-[18px] w-[18px] shrink-0', sectionActive ? 'cm-b-blauw' : ''].join(' ')}
+              />
+              <span className="min-w-0 flex-1">{sec.label}</span>
+              <svg
+                className={['h-4 w-4 shrink-0 opacity-60 transition-transform', open ? 'rotate-180' : ''].join(' ')}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden
               >
-                <AdminNavIcon name={sec.icon} />
-                <span className="min-w-0 flex-1">{sec.label}</span>
-                <svg
-                  className={['h-4 w-4 shrink-0 text-zinc-500 transition-transform', open ? 'rotate-180' : ''].join(' ')}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden
-                >
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              {open ? (
-                <div className="ml-1.5 mt-0.5 rounded-md border border-white/[0.06] bg-[#2c3338] py-1.5 pl-1.5 pr-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                  <ul className="space-y-0.5">
-                    {sec.items.map((it) => {
-                      const active = isAdminNavItemActive(pathname, it.href);
-                      return (
-                        <li key={it.href}>
-                          <Link
-                            href={it.href}
-                            prefetch={false}
-                            className={[
-                              'block rounded py-1.5 pl-2 pr-2 text-[11.5px] transition',
-                              active
-                                ? 'bg-[#2271b1] font-medium text-white shadow-[inset_3px_0_0_0_#72aee6]'
-                                : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white',
-                            ].join(' ')}
-                          >
-                            {it.label}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {open ? (
+              <ul className="cm-b-rand mb-2 ml-[21px] mt-0.5 space-y-0.5 border-l pl-2">
+                {sec.items.map((it) => (
+                  <li key={it.href}>
+                    <Link
+                      href={it.href}
+                      prefetch={false}
+                      data-aan={isAdminNavItemActive(pathname, it.href) ? 'ja' : undefined}
+                      className="cm-b-rij block rounded px-3 py-1.5 text-[13px]"
+                    >
+                      {it.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
     </nav>
   );
 }

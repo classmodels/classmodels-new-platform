@@ -7,8 +7,8 @@ export default function NieuwModellenLayout({ children }: { children: ReactNode 
         <div
           style={{
             minHeight: '100vh',
-            background: '#0d0d11',
-            color: '#a49d90',
+            background: '#1d2126',
+            color: '#9098a4',
             padding: '48px 0',
           }}
         >

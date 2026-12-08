@@ -93,8 +93,8 @@ export function KlantRegistrerenForm() {
 
   const inputStyle: CSSProperties = {
     width: '100%',
-    background: '#0e0d0d',
-    border: '1px solid rgba(214, 202, 182, 0.12)',
+    background: '#1c2026',
+    border: '1px solid rgba(192, 197, 204, 0.12)',
     color: 'var(--n-ink)',
     padding: '8px 10px',
     fontSize: 12.5,

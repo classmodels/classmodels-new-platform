@@ -33,16 +33,16 @@ import '@/components/nieuw/nieuw.css';
  * - `?m=client`: klantenportaal — inloggen / account (bedrijven & merken).
  */
 
-const BG = '#0e0d0d';
-const CARD = '#1b1a1a';
-const LINE = 'rgba(214, 202, 182, 0.12)';
-const TEXT = '#ece6da';
-const TEXT_SOFT = 'rgba(232, 226, 214, 0.72)';
-const ACCENT = '#d4af6a';
-const BAR = '#0e0d0d';
-const BAR_TEXT = '#f3ead8';
-const CTA_BG = '#d4af6a';
-const CTA_TEXT = '#14110a';
+const BG = '#1c2026';
+const CARD = '#22272e';
+const LINE = 'rgba(192, 197, 204, 0.12)';
+const TEXT = '#dde2e9';
+const TEXT_SOFT = 'rgba(216, 222, 230, 0.72)';
+const ACCENT = '#4f9be3';
+const BAR = '#1c2026';
+const BAR_TEXT = '#e0e4eb';
+const CTA_BG = '#4f9be3';
+const CTA_TEXT = '#1e2127';
 
 function parseApiError(err: unknown, fallback: string): string {
   if (!(err instanceof Error)) return fallback;
@@ -181,7 +181,7 @@ function TopBar({ title, subtitle, onMenu }: { title: string; subtitle?: string;
             {title}
           </p>
           {subtitle ? (
-            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(243,234,216,0.75)' }}>
+            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(224,228,235,0.75)' }}>
               {subtitle}
             </p>
           ) : null}
@@ -191,7 +191,7 @@ function TopBar({ title, subtitle, onMenu }: { title: string; subtitle?: string;
             type="button"
             onClick={() => logout()}
             className="shrink-0 rounded-full px-3 py-1 text-[12px]"
-            style={{ color: BAR_TEXT, border: '1px solid rgba(243,234,216,0.4)' }}
+            style={{ color: BAR_TEXT, border: '1px solid rgba(224,228,235,0.4)' }}
           >
             Uitloggen
           </button>
@@ -423,9 +423,9 @@ function StartView() {
             className="flex w-full max-w-[420px] items-center justify-center rounded-xl px-4 py-3.5 text-center text-[0.95rem] font-bold leading-snug tracking-wide no-underline"
             style={{
               color: ACCENT,
-              background: 'rgba(212, 175, 106, 0.14)',
+              background: 'rgba(79, 155, 227, 0.14)',
               border: `1.5px solid ${ACCENT}`,
-              boxShadow: '0 0 0 1px rgba(212, 175, 106, 0.12), 0 8px 22px rgba(0, 0, 0, 0.25)',
+              boxShadow: '0 0 0 1px rgba(79, 155, 227, 0.12), 0 8px 22px rgba(0, 0, 0, 0.25)',
               backdropFilter: 'blur(6px)',
             }}
           >
@@ -656,9 +656,9 @@ function GuestView() {
         className={`fixed inset-y-0 left-0 z-50 flex w-[82vw] max-w-[320px] flex-col shadow-2xl transition-transform duration-200 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
-        style={{ background: BAR, borderRight: '1px solid rgba(243,234,216,0.15)' }}
+        style={{ background: BAR, borderRight: '1px solid rgba(224,228,235,0.15)' }}
       >
-        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(243,234,216,0.15)' }}>
+        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(224,228,235,0.15)' }}>
           <div className="flex h-12 items-center justify-between gap-2 pl-4 pr-1">
             <p
               className="notranslate m-0 truncate text-sm font-bold uppercase tracking-wide"
@@ -683,10 +683,10 @@ function GuestView() {
               key={m.label}
               href={m.href}
               className="flex items-center justify-between gap-2 px-4 py-3 text-[14.5px] font-medium"
-              style={{ color: '#e8e0cf', borderBottom: '1px solid rgba(243,234,216,0.1)' }}
+              style={{ color: '#d4dae3', borderBottom: '1px solid rgba(224,228,235,0.1)' }}
             >
               <span>{m.label}</span>
-              <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+              <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
                 ›
               </span>
             </Link>
@@ -697,12 +697,12 @@ function GuestView() {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14.5px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Modellenportaal</span>
-            <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+            <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
               ›
             </span>
           </Link>
@@ -711,12 +711,12 @@ function GuestView() {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14.5px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Klantenportaal</span>
-            <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+            <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
               ›
             </span>
           </Link>
@@ -1015,7 +1015,7 @@ function ModelView() {
         {/* Duidelijke vermelding: alleen voor modellen met een contract. */}
         <div
           className="mt-3 rounded-xl px-4 py-3"
-          style={{ background: 'rgba(212, 175, 106, 0.12)', border: `1px solid ${ACCENT}66` }}
+          style={{ background: 'rgba(79, 155, 227, 0.12)', border: `1px solid ${ACCENT}66` }}
         >
           <p className="m-0 text-[13.5px] leading-snug" style={{ color: TEXT }}>
             <strong style={{ color: ACCENT }}>Let op:</strong> alleen voor modellen met een contract
@@ -1091,7 +1091,7 @@ function ModelView() {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 accent-[#d4af6a]"
+                  className="h-4 w-4 accent-[#4f9be3]"
                 />
                 Aangemeld blijven
               </label>
@@ -1396,7 +1396,7 @@ function ClientView() {
 
         <div
           className="mt-3 rounded-xl px-4 py-3"
-          style={{ background: 'rgba(212, 175, 106, 0.12)', border: `1px solid ${ACCENT}66` }}
+          style={{ background: 'rgba(79, 155, 227, 0.12)', border: `1px solid ${ACCENT}66` }}
         >
           <p className="m-0 text-[13.5px] leading-snug" style={{ color: TEXT }}>
             <strong style={{ color: ACCENT }}>Voor bedrijven &amp; merken.</strong> Casting

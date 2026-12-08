@@ -511,7 +511,7 @@ export default function CommunicatieVerzendenPage() {
       <button
         type="submit"
         disabled={busy || !canSend || !recipients.length}
-        className="rounded bg-[#000b2b] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+        className="rounded bg-[#2f6fb4] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
       >
         {canSend ? 'Versturen' : 'Geen verzendrecht'}
       </button>

@@ -358,8 +358,8 @@ export function NieuwModelsGallery({
                 className="nieuw-btn nieuw-btn-ghost"
                 style={{
                   width: '100%',
-                  borderColor: favoritesOnly ? 'var(--n-gold, #c4a574)' : undefined,
-                  color: favoritesOnly ? 'var(--n-gold, #c4a574)' : undefined,
+                  borderColor: favoritesOnly ? 'var(--n-gold, #579ee1)' : undefined,
+                  color: favoritesOnly ? 'var(--n-gold, #579ee1)' : undefined,
                 }}
                 aria-pressed={favoritesOnly}
                 onClick={() => {
@@ -608,7 +608,7 @@ export function NieuwModelsGallery({
                             gap: 6,
                             marginTop: 6,
                             fontSize: 10,
-                            color: '#eee9df',
+                            color: '#e1e5ec',
                             cursor: 'pointer',
                           }}
                         >

@@ -761,13 +761,13 @@ export function ModelSetCardTab({
                     className="absolute overflow-hidden"
                     style={{ left: 20, width: 258, top: 12, bottom: 52 + 118 + 6 }}
                   >
-                    <p className="text-[10px] font-bold text-[#750f1a]">MODEL INFO</p>
-                    <hr className="my-1 border-[#750f1a]" />
+                    <p className="text-[10px] font-bold text-[#2f6fb4]">MODEL INFO</p>
+                    <hr className="my-1 border-[#2f6fb4]" />
                     <ul className="rounded text-[6.5px]">
                       {versoStatRows.map((e, idx) => (
                         <li
                           key={e.label}
-                          className={`flex justify-between gap-1 px-1.5 py-[2px] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#fdf5f6]'}`}
+                          className={`flex justify-between gap-1 px-1.5 py-[2px] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#f6f9fc]'}`}
                         >
                           <span className="text-zinc-500">{e.label}:</span>
                           <span className="font-medium text-zinc-800">{e.value}</span>
@@ -810,13 +810,13 @@ export function ModelSetCardTab({
                     <span>{birthYear ?? '—'}</span>
                   </div>
                   <div
-                    className="absolute text-[7.5px] leading-snug text-[#750f1a]"
+                    className="absolute text-[7.5px] leading-snug text-[#2f6fb4]"
                     style={{ left: 20, right: 20, bottom: 12, height: 40 }}
                   >
                     <p className="font-bold">Beschikbaar voor</p>
-                    <hr className="my-0.5 border-[#750f1a]/70" />
+                    <hr className="my-0.5 border-[#2f6fb4]/70" />
                     <p>{beschikbaarLine}</p>
-                    <hr className="mt-0.5 border-[#750f1a]/70" />
+                    <hr className="mt-0.5 border-[#2f6fb4]/70" />
                   </div>
                 </div>
               </div>

@@ -48,7 +48,7 @@ export function AdminBar() {
   };
 
   return (
-    <div className="fixed inset-x-0 top-0 z-[100] flex h-10 items-center gap-4 border-b border-white/10 bg-ink px-4 text-[13px] text-white shadow-sm">
+    <div className="cm-adminbalk fixed inset-x-0 top-0 z-[100] flex h-10 items-center gap-4 border-b border-white/10 bg-[#14171c] px-4 text-[13px] text-white shadow-sm">
       <span className="font-medium text-white/90">Admin</span>
       {can('content.strings.write') ? (
         <button
@@ -63,7 +63,7 @@ export function AdminBar() {
         <div className="flex items-center gap-1 text-white/80">
           <span className="text-white/50">Portaal</span>
           <select
-            className="ml-1 max-w-[140px] rounded border border-white/20 bg-ink px-2 py-0.5 text-white"
+            className="ml-1 max-w-[140px] rounded border border-white/20 bg-[#14171c] px-2 py-0.5 text-white"
             aria-label="Portaal wisselen"
             onChange={(e) => onPortal(e.target.value)}
             defaultValue=""

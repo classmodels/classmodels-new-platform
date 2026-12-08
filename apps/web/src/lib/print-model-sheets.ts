@@ -93,7 +93,7 @@ const PRINT_CSS = `
     margin: 0;
     padding: 0;
     font-family: Helvetica, Arial, sans-serif;
-    color: #1a1a1a;
+    color: #22262d;
     background: #fff;
   }
   .sheet {
@@ -357,7 +357,7 @@ function promptMailSheetDetails(opts: {
 
     const card = document.createElement('div');
     card.style.cssText =
-      'width:min(520px,100%);background:#fff;color:#1a1a1a;border-radius:12px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Georgia,serif;';
+      'width:min(520px,100%);background:#fff;color:#22262d;border-radius:12px;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-family:Georgia,serif;';
 
     const title = document.createElement('h2');
     title.textContent =
@@ -408,7 +408,7 @@ function promptMailSheetDetails(opts: {
     btnSend.type = 'button';
     btnSend.textContent = 'Versturen';
     btnSend.style.cssText =
-      'padding:9px 16px;border:1px solid #1a1a1a;background:#1a1a1a;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;';
+      'padding:9px 16px;border:1px solid #22262d;background:#22262d;color:#fff;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;';
 
     const cleanup = (result: { to: string; message: string } | null) => {
       document.removeEventListener('keydown', onKey);

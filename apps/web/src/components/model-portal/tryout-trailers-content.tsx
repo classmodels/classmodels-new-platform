@@ -118,7 +118,7 @@ export function TryoutTrailersContent({ headerActions }: { headerActions?: React
             position: 'relative',
             width: '100%',
             lineHeight: 0,
-            background: '#050505',
+            background: '#181b20',
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,7 +142,7 @@ export function TryoutTrailersContent({ headerActions }: { headerActions?: React
               top: SCREEN.top,
               width: SCREEN.width,
               height: SCREEN.height,
-              background: '#050505',
+              background: '#181b20',
               overflow: 'hidden',
             }}
           >

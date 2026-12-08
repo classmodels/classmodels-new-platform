@@ -1,23 +1,23 @@
 /* Class-Models — nieuwe site (/nieuw) — koel zwart + goud (geen bruine warmte) */
 .nieuw-root {
-  --n-bg: #0a0a0a;
-  --n-bg-2: #141414;
-  --n-bg-3: #1c1c1c;
+  --n-bg: #1b1e23;
+  --n-bg-2: #1f232a;
+  --n-bg-3: #23282f;
   --n-ink: #eae9e6;
   --n-mut: rgba(234, 233, 230, 0.7);
-  --n-dim: #8c8a86;
-  --n-gold: #d4af6a;
-  --n-gold-2: #e6c98a;
-  --n-gold-deep: #856b3f;
-  --n-gold-title: #9a8048;
+  --n-dim: #7d8695;
+  --n-gold: #4f9be3;
+  --n-gold-2: #8cc0f0;
+  --n-gold-deep: 3f86cc;
+  --n-gold-title: 5fa5e8;
   --n-hair: rgba(255, 255, 255, 0.1);
-  --n-gold-hair: rgba(212, 175, 106, 0.38);
+  --n-gold-hair: rgba(79, 155, 227, 0.38);
   --n-serif: 'Cormorant Garamond', Georgia, serif;
   --n-display: 'Montserrat', 'Arial Black', Impact, sans-serif;
   --n-sans: Inter, -apple-system, 'Segoe UI', sans-serif;
   --n-radius: 2px;
   background:
-    radial-gradient(ellipse 70% 50% at 85% 0%, rgba(212, 175, 106, 0.05), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 0%, rgba(79, 155, 227, 0.05), transparent 55%),
     var(--n-bg);
   color: var(--n-ink);
   font-family: var(--n-sans);
@@ -38,7 +38,7 @@
 .nieuw-root :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select):focus,
 .nieuw-root :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), textarea, select):focus-visible {
   border-color: var(--n-gold) !important;
-  box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.35);
+  box-shadow: 0 0 0 1px rgba(79, 155, 227, 0.35);
 }
 
 /* Gsm/app-pagina's: desktop-kop/footer weg, zelfde donkere Class-Models-kleuren als desktop */
@@ -142,7 +142,7 @@
   justify-content: center;
   gap: 8px;
   background: var(--n-gold);
-  color: #120f0a;
+  color: #1d2127;
   text-decoration: none;
   font-size: 10px;
   font-weight: 800;
@@ -264,7 +264,7 @@
 }
 .nieuw-sectie-alt {
   background:
-    linear-gradient(180deg, rgba(212, 175, 106, 0.04) 0%, transparent 28%),
+    linear-gradient(180deg, rgba(79, 155, 227, 0.04) 0%, transparent 28%),
     var(--n-bg-2);
   border-top: 1px solid var(--n-hair);
   border-bottom: 1px solid var(--n-hair);
@@ -313,7 +313,7 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.nieuw-link:hover { color: #dcbd7c; }
+.nieuw-link:hover { color: #72aee6; }
 
 /* Header — 100% schermbreedte; logo links, 3 pijlers gecentreerd, inloggen/back rechts */
 .nieuw-kop {
@@ -321,7 +321,7 @@
   top: 0;
   z-index: 80;
   width: 100%;
-  background: #000;
+  background: #14171c;
   border-bottom: none;
 }
 .nieuw-kop-inner {
@@ -337,19 +337,19 @@
   margin: 0;
   padding: 14px clamp(16px, 3vw, 40px);
   box-sizing: border-box;
-  background: #000;
+  background: #14171c;
 }
 /* Tweede balk: portaalmenu links + reviews/contact/cta rechts; subtiel goud lintje boven/onder */
 .nieuw-util-bar {
   position: relative;
   width: 100%;
-  background: #141210;
-  border-top: 1px solid rgba(212, 175, 106, 0.22);
-  border-bottom: 1px solid rgba(212, 175, 106, 0.22);
+  background: #1e2228;
+  border-top: 1px solid rgba(79, 155, 227, 0.22);
+  border-bottom: 1px solid rgba(79, 155, 227, 0.22);
   overflow: hidden;
   box-shadow:
-    inset 0 1px 0 rgba(212, 175, 106, 0.06),
-    inset 0 -1px 0 rgba(212, 175, 106, 0.06);
+    inset 0 1px 0 rgba(79, 155, 227, 0.06),
+    inset 0 -1px 0 rgba(79, 155, 227, 0.06);
 }
 .nieuw-util-bar::after {
   content: '';
@@ -361,9 +361,9 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(20, 18, 16, 0) 0%,
-    rgba(20, 18, 16, 0.55) 42%,
-    #141210 78%
+    rgba(30, 34, 40, 0) 0%,
+    rgba(30, 34, 40, 0.55) 42%,
+    #1e2228 78%
   );
   z-index: 1;
 }
@@ -408,7 +408,7 @@
   top: 22%;
   bottom: 22%;
   width: 1px;
-  background: rgba(238, 233, 223, 0.18);
+  background: rgba(225, 229, 236, 0.18);
 }
 .nieuw-util-nav a:hover { color: var(--n-ink); }
 .nieuw-util-nav a.actief { color: var(--n-gold); }
@@ -422,7 +422,7 @@
   position: relative;
   z-index: 3;
   padding-left: 12px;
-  background: #141210;
+  background: #1e2228;
 }
 .nieuw-util-actions a,
 .nieuw-util-actions .nieuw-back-btn {
@@ -443,14 +443,14 @@
   color: var(--n-gold);
 }
 .nieuw-util-actions .nieuw-cta-top {
-  color: #14110a;
+  color: #1e2127;
   background: var(--n-gold);
   border: 1px solid var(--n-gold);
   padding: 7px 14px;
 }
 .nieuw-util-actions .nieuw-cta-top:hover {
-  color: #14110a;
-  background: #dcbd7c;
+  color: #1e2127;
+  background: #72aee6;
 }
 .nieuw-merk {
   text-decoration: none;
@@ -477,9 +477,9 @@
   color: inherit;
 }
 .cm-logo {
-  --cm-logo-gold: var(--n-gold, #d4af6a);
+  --cm-logo-gold: var(--n-gold, #4f9be3);
   --cm-logo-ink: var(--n-ink, #eae9e6);
-  --cm-logo-dim: var(--n-dim, #8c8a86);
+  --cm-logo-dim: var(--n-dim, #7d8695);
   position: relative;
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
@@ -608,7 +608,7 @@
   justify-content: center;
   text-align: center;
   text-decoration: none;
-  border: 1px solid rgba(238, 233, 223, 0.38);
+  border: 1px solid rgba(225, 229, 236, 0.38);
   padding: 11px 18px;
   min-height: 42px;
   color: var(--n-mut);
@@ -624,7 +624,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(238, 233, 223, 0.07);
+  background: rgba(225, 229, 236, 0.07);
   transition: background 0.2s;
   pointer-events: none;
 }
@@ -659,17 +659,17 @@
 }
 .nieuw-pillar:hover {
   color: var(--n-ink);
-  border-color: rgba(238, 233, 223, 0.55);
+  border-color: rgba(225, 229, 236, 0.55);
 }
 .nieuw-pillar:hover::before {
-  background: rgba(238, 233, 223, 0.12);
+  background: rgba(225, 229, 236, 0.12);
 }
 .nieuw-pillar.actief {
   color: var(--n-gold);
-  border-color: rgba(200, 166, 98, 0.65);
+  border-color: rgba(75, 151, 223, 0.65);
 }
 .nieuw-pillar.actief::before {
-  background: rgba(200, 166, 98, 0.22);
+  background: rgba(75, 151, 223, 0.22);
 }
 
 .nieuw-kop-actions {
@@ -713,13 +713,13 @@
   color: var(--n-gold);
 }
 .nieuw-kop-actions .nieuw-cta-top {
-  color: #14110a;
+  color: #1e2127;
   background: var(--n-gold);
   border: 1px solid var(--n-gold);
 }
 .nieuw-kop-actions .nieuw-cta-top:hover {
-  color: #14110a;
-  background: #dcbd7c;
+  color: #1e2127;
+  background: #72aee6;
 }
 
 /* Inloggen / Back in topbalk (rechts) */
@@ -735,7 +735,7 @@
   text-transform: uppercase;
   padding: 7px 14px;
   background: transparent;
-  border: 1px solid rgba(238, 233, 223, 0.45);
+  border: 1px solid rgba(225, 229, 236, 0.45);
   cursor: pointer;
   font-family: inherit;
   transition: color 0.2s, border-color 0.2s;
@@ -882,8 +882,8 @@
 .nieuw-models-field input[type='number'] {
   width: 100%;
   box-sizing: border-box;
-  background: #141419;
-  border: 1px solid rgba(238, 233, 223, 0.12);
+  background: #21252b;
+  border: 1px solid rgba(225, 229, 236, 0.12);
   color: var(--n-ink);
   padding: 6px 8px;
   font-size: 11px;
@@ -922,7 +922,7 @@
   z-index: 0;
 }
 .nieuw-models-age-track {
-  background: rgba(238, 233, 223, 0.22);
+  background: rgba(225, 229, 236, 0.22);
 }
 .nieuw-models-age-fill {
   left: var(--age-left);
@@ -969,7 +969,7 @@
   height: 14px;
   margin-top: -6px;
   border-radius: 50%;
-  border: 1px solid #120f0a;
+  border: 1px solid #1d2127;
   background: var(--n-gold) !important;
   box-shadow: none;
   cursor: pointer;
@@ -979,7 +979,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1px solid #120f0a;
+  border: 1px solid #1d2127;
   background: var(--n-gold) !important;
   box-shadow: none;
   cursor: pointer;
@@ -1090,7 +1090,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  color: #6f6a5f;
+  color: #5d6571;
   font-family: var(--n-serif);
   font-size: 42px;
 }
@@ -1124,7 +1124,7 @@
   top: 10px;
   left: 10px;
   z-index: 2;
-  background: rgba(13,13,17,0.82);
+  background: rgba(29,33,38,0.82);
   color: var(--n-gold);
   font-size: 9px;
   font-weight: 600;
@@ -1151,9 +1151,9 @@
   max-height: 92vh;
   overflow-y: auto;
   background: #121218;
-  border: 1px solid rgba(238, 233, 223, 0.14);
+  border: 1px solid rgba(225, 229, 236, 0.14);
   padding: 22px;
-  color: #eee9df;
+  color: #e1e5ec;
 }
 .nieuw-model-detail-top {
   display: flex;
@@ -1172,9 +1172,9 @@
   color: var(--n-gold);
 }
 .nieuw-model-detail-close {
-  border: 1px solid rgba(238, 233, 223, 0.2);
+  border: 1px solid rgba(225, 229, 236, 0.2);
   background: #1a1a22;
-  color: #eee9df;
+  color: #e1e5ec;
   width: 34px;
   height: 34px;
   font-size: 20px;
@@ -1197,8 +1197,8 @@
 }
 .nieuw-model-detail-photo {
   overflow: hidden;
-  border: 1px solid rgba(238, 233, 223, 0.14);
-  background: #0d0d11;
+  border: 1px solid rgba(225, 229, 236, 0.14);
+  background: #1d2126;
 }
 .nieuw-model-detail-photo img {
   display: block;
@@ -1212,10 +1212,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid rgba(238, 233, 223, 0.12);
+  border-top: 1px solid rgba(225, 229, 236, 0.12);
   background: #1a1a22;
   padding: 8px 10px;
-  color: #eee9df;
+  color: #e1e5ec;
 }
 .nieuw-model-detail-nav button {
   background: transparent;
@@ -1254,7 +1254,7 @@
   }
 }
 .nieuw-model-detail-field {
-  border: 1px solid rgba(238, 233, 223, 0.12);
+  border: 1px solid rgba(225, 229, 236, 0.12);
   background: #1a1a22;
   padding: 10px 12px;
 }
@@ -1271,7 +1271,7 @@
   font-family: var(--n-serif);
   font-size: 15px;
   line-height: 1.35;
-  color: #eee9df;
+  color: #e1e5ec;
   white-space: pre-wrap;
 }
 .nieuw-model-detail-actions {
@@ -1284,7 +1284,7 @@
 .nieuw-model-detail-admin {
   margin-top: 18px;
   padding: 12px;
-  border: 1px solid rgba(238, 233, 223, 0.16);
+  border: 1px solid rgba(225, 229, 236, 0.16);
   background: rgba(255, 255, 255, 0.04);
 }
 .nieuw-model-detail-admin-dl {
@@ -1298,7 +1298,7 @@
   gap: 8px;
   font-size: 12px;
   line-height: 1.45;
-  color: #eee9df;
+  color: #e1e5ec;
 }
 .nieuw-model-detail-admin-row dt {
   margin: 0;
@@ -1306,7 +1306,7 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--n-gold, #c4a574);
+  color: var(--n-gold, #579ee1);
 }
 .nieuw-model-detail-admin-row dd {
   margin: 0;
@@ -1316,18 +1316,18 @@
 .nieuw-model-detail-admin-groups {
   margin-top: 4px;
   padding-top: 10px;
-  border-top: 1px solid rgba(238, 233, 223, 0.12);
+  border-top: 1px solid rgba(225, 229, 236, 0.12);
 }
 .nieuw-model-detail-admin-check {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #eee9df;
+  color: #e1e5ec;
   cursor: pointer;
 }
 .nieuw-model-detail-admin-check input {
-  accent-color: var(--n-gold, #c4a574);
+  accent-color: var(--n-gold, #579ee1);
 }
 .nieuw-model-inactive-badge {
   position: absolute;
@@ -1339,8 +1339,8 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #1a1208;
-  background: #c4a574;
+  color: #1f2329;
+  background: #579ee1;
 }
 
 /* Sections / booking frame */
@@ -1349,7 +1349,7 @@
   position: relative;
 }
 .nieuw-sectie + .nieuw-sectie {
-  border-top: 1px solid rgba(243, 238, 230, 0.08);
+  border-top: 1px solid rgba(232, 236, 241, 0.08);
   margin-top: 8px;
 }
 .nieuw-hero + .nieuw-sectie {
@@ -1492,7 +1492,7 @@
   max-height: 310px;
   overflow: hidden;
   border: 1px solid var(--n-hair);
-  background: #0d0d11;
+  background: #1d2126;
 }
 .nieuw-portal-hero-media {
   position: absolute;
@@ -1514,11 +1514,11 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(13, 13, 17, 0.02) 0%,
-    rgba(13, 13, 17, 0.1) 34%,
-    rgba(13, 13, 17, 0.6) 48%,
-    rgba(13, 13, 17, 0.94) 58%,
-    #0d0d11 68%
+    rgba(29, 33, 38, 0.02) 0%,
+    rgba(29, 33, 38, 0.1) 34%,
+    rgba(29, 33, 38, 0.6) 48%,
+    rgba(29, 33, 38, 0.94) 58%,
+    #1d2126 68%
   );
   pointer-events: none;
 }
@@ -1561,7 +1561,7 @@
   font-weight: 800;
   font-size: clamp(20px, 2.4vw, 30px);
   line-height: 1.22;
-  color: #f2eee6;
+  color: #e8ebf0;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   max-width: none;
@@ -1604,7 +1604,7 @@
   font-family: var(--n-sans) !important;
   font-size: 13.5px !important;
   line-height: 1.65 !important;
-  color: #e8e2d6 !important;
+  color: #d8dee6 !important;
   font-weight: 400;
 }
 
@@ -1622,9 +1622,9 @@
   .nieuw-portal-hero-media::after {
     background: linear-gradient(
       180deg,
-      rgba(13, 13, 17, 0.05) 0%,
-      rgba(13, 13, 17, 0.45) 55%,
-      #0d0d11 100%
+      rgba(29, 33, 38, 0.05) 0%,
+      rgba(29, 33, 38, 0.45) 55%,
+      #1d2126 100%
     );
   }
   .nieuw-portal-hero-copy,
@@ -1670,10 +1670,10 @@
 }
 .nieuw-root .push-inbox-row--unread {
   border-color: rgba(255, 255, 255, 0.16) !important;
-  background: #222222 !important;
+  background: #262b32 !important;
 }
 .nieuw-root .push-inbox-row--read {
-  background: #161616 !important;
+  background: #20242b !important;
   border-color: var(--n-hair) !important;
   opacity: 0.88;
 }
@@ -1778,9 +1778,9 @@
 /* ---------- Klantenportaal — strak zakelijk, koel zwart + goud ---------- */
 .cm-kp {
   /* Neutrale tinten-trap: diep → kaart → verhoogd */
-  --kp-deep: #0a0a0a;
-  --kp-card: #141414;
-  --kp-raised: #1c1c1c;
+  --kp-deep: #1b1e23;
+  --kp-card: #1f232a;
+  --kp-raised: #23282f;
   --kp-edge: rgba(255, 255, 255, 0.1);
   --kp-body: rgba(234, 233, 230, 0.7);
   --kp-ink: #eae9e6;
@@ -1967,10 +1967,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent 72%, rgba(27, 26, 26, 0.55) 100%);
+  background: linear-gradient(90deg, transparent 72%, rgba(34, 39, 46, 0.55) 100%);
 }
 .cm-kp-split > .cm-kp-media--rechts::after {
-  background: linear-gradient(270deg, transparent 72%, rgba(27, 26, 26, 0.55) 100%);
+  background: linear-gradient(270deg, transparent 72%, rgba(34, 39, 46, 0.55) 100%);
 }
 .cm-kp-split > .cm-kp-body {
   padding: 23px 26px 28px;
@@ -1981,7 +1981,7 @@
   .cm-kp-split { grid-template-columns: 1fr; }
   .cm-kp-split > .cm-kp-media { min-height: 180px; order: 0 !important; }
   .cm-kp-split > .cm-kp-media::after {
-    background: linear-gradient(180deg, transparent 70%, rgba(27, 26, 26, 0.55) 100%) !important;
+    background: linear-gradient(180deg, transparent 70%, rgba(34, 39, 46, 0.55) 100%) !important;
   }
 }
 /* Twee losse kaarten naast elkaar */
@@ -2017,7 +2017,7 @@
   height: 16px;
   margin-top: 1px;
   background: var(--n-gold);
-  color: #171310;
+  color: #20242a;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -2076,7 +2076,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  border: 1px solid rgba(212, 175, 106, 0.35);
+  border: 1px solid rgba(79, 155, 227, 0.35);
   border-radius: 2px;
   color: var(--n-gold);
   font-size: 13px;
@@ -2098,7 +2098,7 @@
   align-items: center;
   justify-content: center;
   background: #000;
-  border: 1px solid rgba(201, 162, 74, 0.6);
+  border: 1px solid rgba(55, 140, 220, 0.6);
   border-radius: 2px;
   height: 64px;
   padding: 6px;
@@ -2260,7 +2260,7 @@
   height: 24px;
   margin-left: 18px;
   place-items: center;
-  border: 1px solid rgba(212, 175, 106, 0.35);
+  border: 1px solid rgba(79, 155, 227, 0.35);
   color: var(--n-gold);
   font-size: 14px;
 }
@@ -2352,7 +2352,7 @@
   padding-right: 28px !important;
 }
 .cm-kp-booking select option {
-  background: #141414;
+  background: #1f232a;
   color: #eae9e6;
 }
 .cm-kp-booking input[type='checkbox'] {
@@ -2388,7 +2388,7 @@
   bottom: 2px;
   left: 50%;
   width: 1px;
-  background: rgba(214, 202, 182, 0.16);
+  background: rgba(192, 197, 204, 0.16);
   transform: translateX(-50%);
 }
 .cm-kp-account-col {
@@ -2408,7 +2408,7 @@
   display: grid;
   gap: 2px;
   padding: 4px 0 6px;
-  border-bottom: 1px solid rgba(214, 202, 182, 0.07);
+  border-bottom: 1px solid rgba(192, 197, 204, 0.07);
   min-width: 0;
 }
 .cm-kp-account-field span {
@@ -2476,12 +2476,12 @@
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .cm-kp-type-opt:hover {
-  border-color: rgba(212, 175, 106, 0.45);
+  border-color: rgba(79, 155, 227, 0.45);
 }
 .cm-kp-type-opt--on {
-  border-color: rgba(212, 175, 106, 0.7);
+  border-color: rgba(79, 155, 227, 0.7);
   background: var(--kp-raised);
-  box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(79, 155, 227, 0.2);
 }
 .cm-kp-type-opt-naam {
   font-size: 11px;
@@ -2520,7 +2520,7 @@
 .cm-kp-slot-btn {
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(212, 175, 106, 0.45);
+  border: 1px solid rgba(79, 155, 227, 0.45);
   border-radius: 2px;
   background: var(--kp-raised);
   color: var(--n-gold);
@@ -2530,7 +2530,7 @@
   flex-shrink: 0;
 }
 .cm-kp-slot-btn:hover {
-  border-color: rgba(212, 175, 106, 0.75);
+  border-color: rgba(79, 155, 227, 0.75);
 }
 .cm-kp-slot-spacer { width: 26px; height: 26px; }
 .cm-kp-slot-field {
@@ -2645,12 +2645,12 @@
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .cm-kp-extra-opt:hover {
-  border-color: rgba(212, 175, 106, 0.45);
+  border-color: rgba(79, 155, 227, 0.45);
 }
 .cm-kp-extra-opt--on {
-  border-color: rgba(212, 175, 106, 0.7);
+  border-color: rgba(79, 155, 227, 0.7);
   background: var(--kp-raised);
-  box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(79, 155, 227, 0.2);
 }
 .cm-kp-opdracht-right .cm-kp-check-grid--stack {
   gap: 8px;
@@ -2875,7 +2875,7 @@
 }
 .cm-kp-price-box tfoot tr:first-child td {
   padding-top: 14px;
-  border-top: 1px solid rgba(212, 175, 106, 0.28);
+  border-top: 1px solid rgba(79, 155, 227, 0.28);
   border-bottom: none;
   font-weight: 600;
   color: var(--kp-ink);
@@ -2935,7 +2935,7 @@
 }
 .cm-kp-rates-table .cm-kp-rates-section th {
   padding: 15px 8px 7px;
-  border-bottom: 1px solid rgba(212, 175, 106, 0.3);
+  border-bottom: 1px solid rgba(79, 155, 227, 0.3);
   color: var(--n-gold);
   font-family: var(--n-serif);
   font-size: 11px;
@@ -3102,7 +3102,7 @@
 .nieuw-root .nieuw-booking button.bg-zinc-900,
 .nieuw-root .nieuw-booking .bg-zinc-900.text-white {
   background: var(--n-gold) !important;
-  color: #14110a !important;
+  color: #1e2127 !important;
 }
 
 /*
@@ -3188,7 +3188,7 @@
 .nieuw-root.nieuw-booking button.bg-zinc-900,
 .nieuw-root.nieuw-booking .bg-zinc-900.text-white {
   background: var(--n-gold) !important;
-  color: #14110a !important;
+  color: #1e2127 !important;
 }
 
 .nieuw-root .nieuw-themed .font-serif,
@@ -3224,7 +3224,7 @@
 .nieuw-root .nieuw-panel :is(.bg-burgundy, .bg-burgundyDeep),
 .nieuw-root .nieuw-booking :is(.bg-burgundy, .bg-burgundyDeep) {
   background: var(--n-gold) !important;
-  color: #14110a !important;
+  color: #1e2127 !important;
 }
 .nieuw-root .nieuw-themed :is(.text-burgundy, .text-red-700, .text-red-800),
 .nieuw-root .nieuw-booking :is(.text-burgundy, .text-red-700, .text-red-800),
@@ -3335,7 +3335,7 @@
 }
 .nieuw-root .model-portal-home .push-menu-badge.bg-burgundy {
   background: var(--n-gold) !important;
-  color: #14110a !important;
+  color: #1e2127 !important;
 }
 .nieuw-root .model-portal-home .push-menu-badge.bg-zinc-200 {
   background: var(--n-bg) !important;
@@ -3463,7 +3463,7 @@
 .nieuw-login-field input:focus {
   outline: none;
   border-color: var(--n-gold);
-  box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.35);
+  box-shadow: 0 0 0 1px rgba(79, 155, 227, 0.35);
 }
 .nieuw-login-field input:-webkit-autofill,
 .nieuw-login-field input:-webkit-autofill:hover,
@@ -3577,7 +3577,7 @@
   overflow-y: scroll !important;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(180, 140, 70, 0.95) rgba(228, 220, 205, 0.95);
+  scrollbar-color: rgba(38, 128, 212, 0.95) rgba(208, 215, 225, 0.95);
 }
 .nieuw-agenda-scroll::-webkit-scrollbar {
   -webkit-appearance: none;
@@ -3585,18 +3585,18 @@
   display: block;
 }
 .nieuw-agenda-scroll::-webkit-scrollbar-track {
-  background: rgba(228, 220, 205, 0.95);
+  background: rgba(208, 215, 225, 0.95);
   border-radius: 6px;
-  border: 1px solid rgba(200, 166, 98, 0.35);
+  border: 1px solid rgba(75, 151, 223, 0.35);
 }
 .nieuw-agenda-scroll::-webkit-scrollbar-thumb {
-  background: rgba(180, 140, 70, 0.95);
+  background: rgba(38, 128, 212, 0.95);
   border-radius: 6px;
-  border: 2px solid rgba(228, 220, 205, 0.95);
+  border: 2px solid rgba(208, 215, 225, 0.95);
   min-height: 36px;
 }
 .nieuw-agenda-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 110, 45, 1);
+  background: rgba(32, 110, 182, 1);
 }
 
 /* Agenda-kader start op dezelfde lijn als de linker checklist-kaders */
@@ -3694,7 +3694,7 @@
   color: var(--n-mut);
 }
 .nieuw-checklist .v {
-  color: #14110a;
+  color: #1e2127;
   background: var(--n-gold);
   width: 22px;
   height: 22px;
@@ -3763,7 +3763,7 @@
   margin-bottom: 32px;
 }
 .nieuw-footer-grid > div + div {
-  border-left: 1px solid rgba(212, 175, 106, 0.55);
+  border-left: 1px solid rgba(79, 155, 227, 0.55);
   padding-left: 32px;
 }
 .nieuw-footer h5 {
@@ -3816,7 +3816,7 @@
 .nieuw-sidebar a:last-child { border-bottom: none; }
 .nieuw-sidebar a:hover, .nieuw-sidebar a.actief {
   color: var(--n-ink);
-  background: rgba(200,166,98,0.07);
+  background: rgba(75,151,223,0.07);
 }
 .nieuw-sidebar a.actief { box-shadow: inset 2px 0 0 var(--n-gold); }
 
@@ -3946,7 +3946,7 @@
 .nieuw-root .nieuw-themed :is(.bg-burgundy, .bg-burgundyDeep) :is(h3, span, p, label),
 .nieuw-root .nieuw-themed :is(.bg-burgundy, .bg-burgundyDeep).text-white,
 .nieuw-root .nieuw-themed :is(.bg-burgundy, .bg-burgundyDeep) .text-white {
-  color: #14110a !important;
+  color: #1e2127 !important;
 }
 /* Aside-info kaarten: gouden kop + zwarte vette titel (op voorgrond) */
 .nieuw-root .nieuw-themed .model-portal-home .portal-aside-card > div:first-child,
@@ -3979,12 +3979,12 @@
 /* Agenda: «Bezet»-sloten in goud/muted i.p.v. roze/rood */
 .nieuw-root .nieuw-booking :is(.bg-red-50, .bg-red-100),
 .nieuw-root .nieuw-themed :is(.bg-red-50, .bg-red-100) {
-  background: rgba(200, 166, 98, 0.12) !important;
+  background: rgba(75, 151, 223, 0.12) !important;
   color: var(--n-gold) !important;
 }
 .nieuw-root .nieuw-booking :is(.bg-red-200, .bg-red-300),
 .nieuw-root .nieuw-themed :is(.bg-red-200, .bg-red-300) {
-  background: rgba(200, 166, 98, 0.45) !important;
+  background: rgba(75, 151, 223, 0.45) !important;
 }
 .nieuw-root .nieuw-booking :is(.border-red-200, .border-red-300, .border-red-400),
 .nieuw-root .nieuw-themed :is(.border-red-200, .border-red-300, .border-red-400) {
@@ -4021,7 +4021,7 @@
 .nieuw-root .nieuw-themed label.bg-ink,
 .nieuw-root .nieuw-themed .bg-ink {
   background: var(--n-gold) !important;
-  color: #14110a !important;
+  color: #1e2127 !important;
   border-color: var(--n-gold) !important;
 }
 
@@ -4105,7 +4105,7 @@
 }
 .nieuw-opdrachten-upsell {
   border: 1px solid var(--n-gold-hair);
-  background: rgba(212, 175, 106, 0.06);
+  background: rgba(79, 155, 227, 0.06);
 }
 .nieuw-opdrachten-upsell > div {
   border: none !important;
@@ -4145,7 +4145,7 @@
   align-items: center;
   justify-content: center;
   background: var(--n-gold);
-  color: #171310;
+  color: #20242a;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
@@ -4170,7 +4170,7 @@
 }
 .nieuw-opdrachten-filter.is-active {
   border-color: var(--n-gold-hair);
-  background: rgba(212, 175, 106, 0.1);
+  background: rgba(79, 155, 227, 0.1);
   color: var(--n-ink);
 }
 .nieuw-opdrachten-filter.is-active .nieuw-opdrachten-filter-label strong {
@@ -4217,7 +4217,7 @@
   transition: border-color 0.2s;
 }
 .nieuw-opdracht-card.is-match {
-  border-color: rgba(212, 175, 106, 0.28);
+  border-color: rgba(79, 155, 227, 0.28);
 }
 .nieuw-opdracht-card:hover {
   border-color: var(--n-gold-hair);
@@ -4264,9 +4264,9 @@
 }
 .nieuw-opdracht-badge.tone-open { color: var(--n-ink); border-color: var(--n-hair); }
 .nieuw-opdracht-badge.tone-submitted {
-  color: #e6c98a;
-  border-color: rgba(212, 175, 106, 0.45);
-  background: rgba(212, 175, 106, 0.08);
+  color: #8cc0f0;
+  border-color: rgba(79, 155, 227, 0.45);
+  background: rgba(79, 155, 227, 0.08);
 }
 .nieuw-opdracht-badge.tone-accepted {
   color: #b8dfc4;
@@ -4687,7 +4687,7 @@
   position: fixed;
   inset: 0;
   z-index: 420;
-  background: rgba(6, 6, 8, 0.82);
+  background: rgba(25, 28, 33, 0.82);
   display: grid;
   place-items: center;
   padding: 24px 16px;
@@ -4705,8 +4705,8 @@
   position: relative;
   width: min(760px, 92vw);
   max-height: min(84vh, 900px);
-  background: #121214;
-  border: 1px solid rgba(201, 169, 110, 0.2);
+  background: #1f2329;
+  border: 1px solid rgba(86, 158, 225, 0.2);
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
   padding: 18px;
 }
@@ -4723,7 +4723,7 @@
   max-width: 100%;
   max-height: 72vh;
   object-fit: contain;
-  border: 1px solid rgba(201, 169, 110, 0.22);
+  border: 1px solid rgba(86, 158, 225, 0.22);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   display: block;
 }
@@ -4734,9 +4734,9 @@
   z-index: 440;
   width: 40px;
   height: 40px;
-  border: 1px solid rgba(201, 169, 110, 0.35);
-  background: rgba(18, 18, 22, 0.92);
-  color: #e8e2d6;
+  border: 1px solid rgba(86, 158, 225, 0.35);
+  background: rgba(31, 35, 42, 0.92);
+  color: #d8dee6;
   font-size: 26px;
   line-height: 1;
   cursor: pointer;
@@ -4763,11 +4763,11 @@
   position: relative;
   width: min(640px, 100%);
   margin-bottom: 24px;
-  background: #141416;
-  border: 1px solid rgba(201, 169, 110, 0.18);
+  background: #20242a;
+  border: 1px solid rgba(86, 158, 225, 0.18);
   border-radius: 4px;
   padding: 28px 28px 24px;
-  color: #c8c2b6;
+  color: #b9bec5;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
 }
 .nieuw-ts-kicker {
@@ -4776,7 +4776,7 @@
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #a8925c;
+  color: #2a85da;
 }
 .nieuw-ts-title {
   margin: 8px 0 0;
@@ -4784,20 +4784,20 @@
   font-size: clamp(20px, 2.6vw, 26px);
   font-weight: 500;
   line-height: 1.25;
-  color: #d3af6a;
+  color: #5ba1e2;
   max-width: none;
   white-space: nowrap;
 }
 .nieuw-ts-title em {
   font-style: italic;
-  color: #c9a96e;
+  color: #569ee1;
   font-weight: 500;
 }
 .nieuw-ts-intro {
   margin: 16px 0 0;
   font-size: 12.5px;
   line-height: 1.55;
-  color: #9a9488;
+  color: #868e9c;
   max-width: 48ch;
   font-weight: 400;
 }
@@ -4813,7 +4813,7 @@
 .nieuw-ts-section {
   margin-top: 28px;
   padding-top: 22px;
-  border-top: 1px solid rgba(201, 169, 110, 0.14);
+  border-top: 1px solid rgba(86, 158, 225, 0.14);
 }
 .nieuw-ts-section-last {
   margin-bottom: 4px;
@@ -4824,7 +4824,7 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #d4c4a0;
+  color: #8abcea;
 }
 .nieuw-ts-grid-fields {
   display: grid;
@@ -4845,14 +4845,14 @@
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: none;
-  color: #8f897e;
+  color: #7a8493;
 }
 .nieuw-ts-field input,
 .nieuw-ts-field textarea {
   width: 100%;
-  background: #0e0e10;
-  border: 1px solid rgba(201, 169, 110, 0.16);
-  color: #e4dfd4;
+  background: #1d2126;
+  border: 1px solid rgba(86, 158, 225, 0.16);
+  color: #d4dae4;
   padding: 9px 11px;
   font-size: 13px;
   border-radius: 2px;
@@ -4861,7 +4861,7 @@
 .nieuw-ts-field input:focus,
 .nieuw-ts-field textarea:focus {
   outline: none;
-  border-color: rgba(201, 169, 110, 0.45);
+  border-color: rgba(86, 158, 225, 0.45);
 }
 .nieuw-ts-field textarea {
   resize: vertical;
@@ -4879,7 +4879,7 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
-  color: #b7b0a3;
+  color: #a5abb5;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -4894,14 +4894,14 @@
   gap: 6px;
   font-size: 11.5px;
   font-weight: 400;
-  color: #9a9488;
+  color: #868e9c;
   cursor: pointer;
   text-transform: none;
   letter-spacing: 0;
   line-height: 1.35;
 }
 .nieuw-ts-radio input {
-  accent-color: #c9a96e;
+  accent-color: #569ee1;
   width: 13px;
   height: 13px;
   margin: 0;
@@ -4913,7 +4913,7 @@
   gap: 10px;
   margin-top: 22px;
   padding-top: 18px;
-  border-top: 1px solid rgba(201, 169, 110, 0.14);
+  border-top: 1px solid rgba(86, 158, 225, 0.14);
 }
 .nieuw-ts-actions .nieuw-btn {
   font-size: 12px;
@@ -4937,8 +4937,8 @@
   align-items: start;
 }
 .nieuw-signup-panel {
-  border: 1px solid rgba(200, 166, 98, 0.45);
-  background: #0c0b0a;
+  border: 1px solid rgba(75, 151, 223, 0.45);
+  background: #1b1f24;
   padding: 26px 24px 28px;
 }
 .nieuw-signup-step {
@@ -4994,8 +4994,8 @@
   gap: 10px;
   margin: 2px 0 14px;
   padding: 12px 12px;
-  border: 1px solid rgba(200, 166, 98, 0.45);
-  background: rgba(212, 175, 106, 0.06);
+  border: 1px solid rgba(75, 151, 223, 0.45);
+  background: rgba(79, 155, 227, 0.06);
   color: var(--n-ink);
   font-size: 13px;
   cursor: pointer;
@@ -5051,18 +5051,18 @@
   min-height: 132px;
   padding: 22px 16px;
   background:
-    linear-gradient(180deg, rgba(212, 175, 106, 0.06), rgba(0, 0, 0, 0.18)),
-    #100f0d;
-  border: 1px dashed rgba(200, 166, 98, 0.55);
+    linear-gradient(180deg, rgba(79, 155, 227, 0.06), rgba(0, 0, 0, 0.18)),
+    #1d2026;
+  border: 1px dashed rgba(75, 151, 223, 0.55);
   color: var(--n-ink);
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .nieuw-signup-photo-drop:hover {
-  border-color: rgba(200, 166, 98, 0.95);
+  border-color: rgba(75, 151, 223, 0.95);
   background:
-    linear-gradient(180deg, rgba(212, 175, 106, 0.1), rgba(0, 0, 0, 0.22)),
-    #12110e;
+    linear-gradient(180deg, rgba(79, 155, 227, 0.1), rgba(0, 0, 0, 0.22)),
+    #1d2127;
 }
 .nieuw-signup-photo-icon {
   display: grid;
@@ -5070,7 +5070,7 @@
   width: 34px;
   height: 34px;
   margin-bottom: 2px;
-  border: 1px solid rgba(200, 166, 98, 0.7);
+  border: 1px solid rgba(75, 151, 223, 0.7);
   color: var(--n-gold-2);
   font-size: 22px;
   line-height: 1;
@@ -5090,14 +5090,14 @@
   gap: 14px;
   align-items: center;
   padding: 12px;
-  background: #100f0d;
-  border: 1px solid rgba(200, 166, 98, 0.45);
+  background: #1d2026;
+  border: 1px solid rgba(75, 151, 223, 0.45);
 }
 .nieuw-signup-photo-preview img {
   width: 96px;
   height: 96px;
   object-fit: cover;
-  border: 1px solid rgba(238, 233, 223, 0.18);
+  border: 1px solid rgba(225, 229, 236, 0.18);
 }
 .nieuw-signup-photo-preview-meta {
   display: flex;
@@ -5130,14 +5130,14 @@
   width: 100%;
   margin-top: 7px;
   padding: 11px 12px;
-  background: #141210;
-  border: 1px solid rgba(238, 233, 223, 0.28);
+  background: #1e2228;
+  border: 1px solid rgba(225, 229, 236, 0.28);
   color: var(--n-ink);
   font-size: 14px;
   outline: none;
 }
 .nieuw-signup-input:focus {
-  border-color: rgba(200, 166, 98, 0.75);
+  border-color: rgba(75, 151, 223, 0.75);
 }
 .nieuw-signup-textarea {
   resize: vertical;
@@ -5152,12 +5152,12 @@
   margin: 0 0 10px;
   padding: 14px 14px;
   background: transparent;
-  border: 1px solid rgba(238, 233, 223, 0.22);
+  border: 1px solid rgba(225, 229, 236, 0.22);
   color: var(--n-ink);
   cursor: pointer;
 }
 .nieuw-signup-choice.is-on {
-  border-color: rgba(200, 166, 98, 0.9);
+  border-color: rgba(75, 151, 223, 0.9);
 }
 .nieuw-signup-choice strong {
   display: block;
@@ -5171,7 +5171,7 @@
   line-height: 1.4;
 }
 .nieuw-signup-choice.is-on small {
-  color: rgba(200, 166, 98, 0.92);
+  color: rgba(75, 151, 223, 0.92);
 }
 .nieuw-signup-radio {
   flex: none;
@@ -5179,7 +5179,7 @@
   height: 16px;
   margin-top: 3px;
   border-radius: 50%;
-  border: 1.5px solid rgba(238, 233, 223, 0.45);
+  border: 1.5px solid rgba(225, 229, 236, 0.45);
   box-shadow: inset 0 0 0 0 transparent;
 }
 .nieuw-signup-choice.is-on .nieuw-signup-radio {
@@ -5205,8 +5205,8 @@
 .nieuw-signup-picked {
   margin: 0 0 14px;
   padding: 9px 12px;
-  border: 1px solid rgba(200, 166, 98, 0.4);
-  background: rgba(212, 175, 106, 0.08);
+  border: 1px solid rgba(75, 151, 223, 0.4);
+  background: rgba(79, 155, 227, 0.08);
   color: var(--n-gold-2);
   font-size: 12.5px;
   font-weight: 600;
@@ -5215,9 +5215,9 @@
 .nieuw-signup-error {
   margin: 0 0 12px;
   padding: 10px 12px;
-  border: 1px solid rgba(200, 120, 90, 0.45);
-  background: rgba(120, 40, 20, 0.25);
-  color: #f3d7cc;
+  border: 1px solid rgba(68, 148, 222, 0.45);
+  background: rgba(42, 101, 159, 0.25);
+  color: #d9dee6;
   font-size: 13px;
 }
 .nieuw-signup-panel-head {
@@ -5263,7 +5263,7 @@
   min-height: 30px;
   padding: 0 10px;
   background: transparent;
-  border: 1px solid rgba(238, 233, 223, 0.22);
+  border: 1px solid rgba(225, 229, 236, 0.22);
   color: var(--n-ink);
   font-size: 11px;
   font-weight: 600;
@@ -5272,7 +5272,7 @@
   cursor: pointer;
 }
 .nieuw-signup-day-arrow:hover:not(:disabled) {
-  border-color: rgba(200, 166, 98, 0.85);
+  border-color: rgba(75, 151, 223, 0.85);
   color: var(--n-gold);
 }
 .nieuw-signup-day-arrow:disabled {
@@ -5287,11 +5287,11 @@
 }
 .nieuw-signup-day-frame {
   width: 100%;
-  border: 1px solid rgba(238, 233, 223, 0.2);
+  border: 1px solid rgba(225, 229, 236, 0.2);
   background: transparent;
 }
 .nieuw-signup-day-frame.is-on {
-  border-color: rgba(200, 166, 98, 0.85);
+  border-color: rgba(75, 151, 223, 0.85);
 }
 .nieuw-signup-day-frame.is-past {
   border-color: rgba(180, 70, 70, 0.45);
@@ -5374,7 +5374,7 @@
   min-width: 44px;
   padding: 5px 7px;
   background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(238, 233, 223, 0.24);
+  border: 1px solid rgba(225, 229, 236, 0.24);
   color: var(--n-ink);
   font-size: 11.5px;
   font-weight: 650;
@@ -5383,13 +5383,13 @@
   cursor: pointer;
 }
 .nieuw-signup-hour-check:hover {
-  border-color: rgba(200, 166, 98, 0.7);
+  border-color: rgba(75, 151, 223, 0.7);
   color: var(--n-gold-2);
 }
 .nieuw-signup-hour-check.is-on {
   border-color: var(--n-gold);
   color: var(--n-gold-2);
-  background: rgba(212, 175, 106, 0.16);
+  background: rgba(79, 155, 227, 0.16);
 }
 .nieuw-signup-hour-check.is-taken,
 .nieuw-signup-hour-check.is-taken:hover,

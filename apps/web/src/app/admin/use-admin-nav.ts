@@ -120,6 +120,7 @@ export function useAdminNavSections(can: (permission: string) => boolean) {
         icon: 'wrench',
         items: [
           { href: '/admin/statistieken', label: 'Statistieken', permission: 'admin.agenda.read' },
+          { href: '/admin/assistent', label: 'Elyra Assistent', permission: '*' },
           { href: '/admin/historiek', label: t('admin.history'), permission: 'admin.audit.read' },
           { href: '/admin/snippets', label: t('admin.snippets'), permission: 'admin.snippets.read' },
         ],

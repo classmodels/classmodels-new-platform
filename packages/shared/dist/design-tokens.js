@@ -6,13 +6,13 @@ exports.cmDesign = void 0;
  */
 exports.cmDesign = {
     colors: {
-        ink: '#080516',
-        burgundy: '#6f121b',
-        burgundyDeep: '#851018',
-        muted: '#667085',
-        /** Iets warmere neutrale rand / vlakken (burgundy-tint i.p.v. koud grijs-blauw). */
-        line: '#e0d6d9',
-        panel: '#f9f5f6',
+        ink: '#14171c',
+        burgundy: '#2f6fb4',
+        burgundyDeep: '#255a94',
+        muted: '#5f6776',
+        /** Neutrale rand / vlakken (zelfde waarden als Elyra Assistent). */
+        line: '#e2e5ea',
+        panel: '#f7f8fa',
         white: '#ffffff',
         success: '#15934a',
         danger: '#b42318',

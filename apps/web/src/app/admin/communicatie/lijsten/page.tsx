@@ -205,7 +205,7 @@ export default function CommunicatieLijstenPage() {
           <button
             type="button"
             onClick={() => void createList()}
-            className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white"
+            className="rounded bg-[#2f6fb4] px-3 py-1.5 text-xs font-medium text-white"
           >
             Aanmaken
           </button>

@@ -11,13 +11,13 @@ import {
   WAAROM_CHECKLIST,
 } from '@/components/guest-portal/guest-portal-data';
 import { getApiBase } from '@/lib/api';
-const CARD = '#1b1a1a';
-const LINE = 'rgba(214, 202, 182, 0.12)';
-const TEXT = '#ece6da';
-const TEXT_SOFT = 'rgba(232, 226, 214, 0.72)';
-const ACCENT = '#d4af6a';
-const CTA_BG = '#d4af6a';
-const CTA_TEXT = '#14110a';
+const CARD = '#22272e';
+const LINE = 'rgba(192, 197, 204, 0.12)';
+const TEXT = '#dde2e9';
+const TEXT_SOFT = 'rgba(216, 222, 230, 0.72)';
+const ACCENT = '#4f9be3';
+const CTA_BG = '#4f9be3';
+const CTA_TEXT = '#1e2127';
 
 const F = GUEST_SIMPLE_FUNNEL;
 

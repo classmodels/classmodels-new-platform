@@ -16,7 +16,7 @@ function DrawerPortalRows({ onNavigate }: { onNavigate: () => void }) {
   const router = useRouter();
   /** De portalen: iets lichtere bruine rijen onderaan het donkere menu. */
   const portalRowClass =
-    'flex w-full items-center justify-between gap-2 border-t border-white/15 bg-[#33291d] py-3.5 pl-3 pr-3 text-left text-[13.5px] font-semibold text-[#f3ead8] hover:bg-[#3d3223]';
+    'flex w-full items-center justify-between gap-2 border-t border-white/15 bg-[#2b3038] py-3.5 pl-3 pr-3 text-left text-[13.5px] font-semibold text-[#e0e4eb] hover:bg-[#2f353e]';
   const logoutRowClass =
     'flex w-full items-center justify-between gap-2 border-t border-white/[0.14] py-3.5 pl-3 pr-3 text-left text-[13.5px] font-semibold text-red-400 hover:bg-white/[0.07]';
 
@@ -110,7 +110,7 @@ function AppBarBackRow() {
     <>
       {/* Vast onder de app-balk zodat Terug/Beginpagina altijd zichtbaar blijven. */}
       <div
-        className="fixed inset-x-0 z-30 flex items-center justify-between gap-2.5 border-b border-[rgba(214,202,182,0.12)] bg-[#0e0d0d] px-4 py-2.5"
+        className="fixed inset-x-0 z-30 flex items-center justify-between gap-2.5 border-b border-[rgba(192,197,204,0.12)] bg-[#1c2026] px-4 py-2.5"
         style={{ top: 'calc(48px + env(safe-area-inset-top, 0px))' }}
       >
         <button
@@ -119,13 +119,13 @@ function AppBarBackRow() {
             if (typeof window !== 'undefined' && window.history.length > 1) router.back();
             else router.push('/');
           }}
-          className="rounded-full border border-[rgba(214,202,182,0.22)] bg-[#1b1a1a] px-4 py-1.5 text-[13px] font-semibold text-[#f3eee6]"
+          className="rounded-full border border-[rgba(192,197,204,0.22)] bg-[#22272e] px-4 py-1.5 text-[13px] font-semibold text-[#e8ecf1]"
         >
           ← Terug
         </button>
         <Link
           href="/"
-          className="rounded-full border border-[#d4af6a] bg-[#d4af6a] px-4 py-1.5 text-[13px] font-semibold text-[#14110a]"
+          className="rounded-full border border-[#4f9be3] bg-[#4f9be3] px-4 py-1.5 text-[13px] font-semibold text-[#1e2127]"
         >
           Beginpagina
         </Link>
@@ -167,10 +167,10 @@ export function MobileAppBar({
   }, [open, close]);
 
   /* Nieuwe gsm-stijl: warme donkerbruine balk (bordeauxrood is verleden tijd). */
-  const barBg = tone === 'dark' ? 'bg-[#1e2329]' : 'bg-[#221c15]';
+  const barBg = tone === 'dark' ? 'bg-[#171a1f]' : 'bg-[#242930]';
   /** Drawer altijd donkergrijs (app-stijl); admin-nav heeft eigen donkere kleuren. */
-  const drawerBg = tone === 'dark' ? 'bg-[#1e2329] text-zinc-200' : 'cm-drawer-dark bg-[#221c15] text-[#e8e0cf]';
-  const drawerHead = tone === 'dark' ? 'bg-[#171b20] text-white' : 'bg-[#1a150f] text-[#f3ead8]';
+  const drawerBg = tone === 'dark' ? 'bg-[#171a1f] text-zinc-200' : 'cm-drawer-dark bg-[#242930] text-[#d4dae3]';
+  const drawerHead = tone === 'dark' ? 'bg-[#14171c] text-white' : 'bg-[#21252b] text-[#e0e4eb]';
 
   return (
     <div className="lg:hidden">
@@ -185,9 +185,9 @@ export function MobileAppBar({
             className="flex h-10 w-10 shrink-0 items-center justify-center"
           >
             <span className="flex flex-col gap-[5px]">
-              <span className="block h-[2px] w-5 bg-white" />
-              <span className="block h-[2px] w-5 bg-white" />
-              <span className="block h-[2px] w-5 bg-white" />
+              <span className="block h-[2px] w-5 bg-[#ffffff]" />
+              <span className="block h-[2px] w-5 bg-[#ffffff]" />
+              <span className="block h-[2px] w-5 bg-[#ffffff]" />
             </span>
           </button>
           <div className="min-w-0 flex-1">

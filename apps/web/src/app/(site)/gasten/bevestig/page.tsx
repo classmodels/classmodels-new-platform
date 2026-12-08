@@ -164,10 +164,10 @@ function BevestigInner() {
             marginTop: 16,
             borderRadius: 8,
             border: '1px solid #fde68a',
-            background: '#fffbeb',
+            background: '#f3f5f7',
             padding: '10px 12px',
             fontSize: 14,
-            color: '#92400e',
+            color: '#4f9be3',
           }}
         >
           {preview.message ?? 'Deze afspraak is geannuleerd.'}
@@ -179,10 +179,10 @@ function BevestigInner() {
             marginTop: 16,
             borderRadius: 8,
             border: '1px solid #fde68a',
-            background: '#fffbeb',
+            background: '#f3f5f7',
             padding: '10px 12px',
             fontSize: 14,
-            color: '#92400e',
+            color: '#4f9be3',
           }}
         >
           {blockedMsg}
@@ -194,10 +194,10 @@ function BevestigInner() {
             marginTop: 16,
             borderRadius: 8,
             border: '1px solid #fde68a',
-            background: '#fffbeb',
+            background: '#f3f5f7',
             padding: '10px 12px',
             fontSize: 14,
-            color: '#92400e',
+            color: '#4f9be3',
           }}
         >
           {msg}

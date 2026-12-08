@@ -217,7 +217,7 @@ export default function CommunicatieGeschiedenisDetailPage() {
           <details className="mt-2">
             <summary className="cursor-pointer text-burgundy underline">Toon verzonden e-mailinhoud</summary>
             <div
-              className="mt-2 max-h-64 overflow-y-auto rounded border border-line bg-zinc-50 p-3 text-xs prose prose-sm max-w-none"
+              className="mt-2 max-h-64 overflow-y-auto rounded border border-line p-3 text-xs cm-licht prose prose-sm max-w-none"
               dangerouslySetInnerHTML={{ __html: data.bodyHtml }}
             />
           </details>

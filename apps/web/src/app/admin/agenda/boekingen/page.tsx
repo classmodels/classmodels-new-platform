@@ -557,7 +557,7 @@ export default function AdminAgendaBoekingenPage() {
                 onChange={(e) => setCustomTo(e.target.value)}
               />
             </label>
-            <button type="submit" className="rounded bg-[#000b2b] px-3 py-1 font-medium text-white">
+            <button type="submit" className="rounded bg-[#2f6fb4] px-3 py-1 font-medium text-white">
               Toepassen
             </button>
           </form>
@@ -659,7 +659,7 @@ export default function AdminAgendaBoekingenPage() {
             <button
               type="button"
               disabled={!visibleBookings.length}
-              className="rounded border border-line bg-[#000b2b] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-40"
+              className="rounded border border-line bg-[#2f6fb4] px-2 py-1 text-[11px] font-medium text-white disabled:opacity-40"
               onClick={printSelected}
               title={
                 selectedIds.size
@@ -865,7 +865,7 @@ export default function AdminAgendaBoekingenPage() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-lg bg-[#000b2b] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                    className="rounded-lg bg-[#2f6fb4] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
                     onClick={() => void saveDetail()}
                     disabled={saving}
                   >

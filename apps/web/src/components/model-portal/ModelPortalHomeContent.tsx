@@ -55,7 +55,7 @@ function AsideInfoCard({
 }) {
   return (
     <div className="portal-aside-card border border-zinc-300 bg-white">
-      <div className="border-b-2 border-burgundy bg-[var(--n-gold,#d4af6a)] px-3 py-2">
+      <div className="border-b-2 border-burgundy bg-[var(--n-gold,#4f9be3)] px-3 py-2">
         <CmText
           contentKey={titleKey}
           as="h3"

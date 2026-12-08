@@ -11,13 +11,13 @@ function CheckInHintInner() {
   return (
     <NieuwShell portal="gasten">
       <div className="nieuw-wrap" style={{ paddingTop: 48, paddingBottom: 80, maxWidth: 640 }}>
-        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, color: '#191919' }}>Ticket QR</h1>
-        <p style={{ color: '#525049', lineHeight: 1.6 }}>
+        <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 28, color: '#22262d' }}>Ticket QR</h1>
+        <p style={{ color: '#464c55', lineHeight: 1.6 }}>
           Dit is de QR-link van je ticket. Check-in gebeurt door het Class-Models-team via de admin.
         </p>
-        <p style={{ color: '#525049', lineHeight: 1.6, marginTop: 12 }}>
+        <p style={{ color: '#464c55', lineHeight: 1.6, marginTop: 12 }}>
           Gastregistratie vóór aankomst verloopt via{' '}
-          <Link href={code ? `/tickets/claim?code=${encodeURIComponent(code)}` : '/tickets/claim'} style={{ color: '#856b3f', fontWeight: 700 }}>
+          <Link href={code ? `/tickets/claim?code=${encodeURIComponent(code)}` : '/tickets/claim'} style={{ color: '#206eb6', fontWeight: 700 }}>
             ticketregistratie (claim)
           </Link>
           . Scan de QR op je PDF-ticket of open de claimlink uit je e-mail.
@@ -26,13 +26,13 @@ function CheckInHintInner() {
           <p style={{ marginTop: 16 }}>
             Code: <code style={{ fontSize: 16 }}>{code}</code>
             {' · '}
-            <Link href={`/tickets/claim?code=${encodeURIComponent(code)}`} style={{ color: '#856b3f', fontWeight: 700 }}>
+            <Link href={`/tickets/claim?code=${encodeURIComponent(code)}`} style={{ color: '#206eb6', fontWeight: 700 }}>
               Registreer dit ticket
             </Link>
           </p>
         ) : null}
         <p style={{ marginTop: 24 }}>
-          <Link href="/tickets" style={{ color: '#856b3f', fontWeight: 700 }}>
+          <Link href="/tickets" style={{ color: '#206eb6', fontWeight: 700 }}>
             Naar ticketshop
           </Link>
         </p>

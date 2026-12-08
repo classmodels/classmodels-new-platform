@@ -28,14 +28,14 @@ export function AppChrome({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <AdminBar />
-      {showBar ? <div className="h-10 shrink-0" aria-hidden /> : null}
+      {showBar ? <div className="cm-adminbalk h-10 shrink-0" aria-hidden /> : null}
       {/* Publieke site heeft eigen navigatie (NieuwShell). */}
       {!onAdmin && !onPublicSite ? (
         <div className={onBeginPage ? 'hidden md:block' : undefined}>
           <SiteHeader />
         </div>
       ) : null}
-      <main className={`relative z-0 min-h-0 flex-1 ${onBeginPage ? 'flex flex-col bg-[#0d0d11]' : ''}`}>
+      <main className={`relative z-0 min-h-0 flex-1 ${onBeginPage ? 'flex flex-col bg-[#1d2126]' : ''}`}>
         {children}
       </main>
     </div>

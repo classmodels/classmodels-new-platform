@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import './kleuren.css';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { AppChrome } from '@/components/app-chrome';
@@ -52,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#221c15',
+  themeColor: '#242930',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

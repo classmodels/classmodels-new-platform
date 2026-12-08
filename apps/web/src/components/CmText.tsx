@@ -174,7 +174,7 @@ export function CmText({ contentKey, as = 'span', className, fallback = '', ...r
               <input
                 type="color"
                 className="h-6 w-7 cursor-pointer border-0 bg-transparent p-0"
-                defaultValue="#6f121b"
+                defaultValue="#2f6fb4"
                 onPointerDown={() => {
                   colorRangeRef.current = cloneSelectionRange();
                 }}

@@ -11,7 +11,7 @@ export default function NieuwLayout({ children }: { children: ReactNode }) {
       />
       <Suspense
         fallback={
-          <div style={{ background: '#0d0d11', color: '#a49d90', minHeight: '100vh', padding: 48 }}>
+          <div style={{ background: '#1d2126', color: '#9098a4', minHeight: '100vh', padding: 48 }}>
             Laden…
           </div>
         }

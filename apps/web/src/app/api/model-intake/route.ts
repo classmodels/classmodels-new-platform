@@ -42,7 +42,7 @@ async function isAdmin(request: Request) {
 }
 
 async function qrDataUrl(text: string) {
-  return QRCode.toDataURL(text, { margin: 1, width: 280, color: { dark: '#14120e', light: '#ffffff' } });
+  return QRCode.toDataURL(text, { margin: 1, width: 280, color: { dark: '#1f2329', light: '#ffffff' } });
 }
 
 async function molliePost(key: string, body: Record<string, unknown>) {
@@ -192,15 +192,15 @@ function esc(value: string) {
 }
 
 function mailRule() {
-  return '<div style="border-top:1px solid #e3d9c8;margin:26px 0 18px;line-height:0;font-size:0;">&nbsp;</div>';
+  return '<div style="border-top:1px solid #ccd4df;margin:26px 0 18px;line-height:0;font-size:0;">&nbsp;</div>';
 }
 
 function mailHeading(title: string) {
-  return `<p style="margin:0 0 10px;color:#8a7340;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;letter-spacing:1.8px;text-transform:uppercase;">${esc(title)}</p>`;
+  return `<p style="margin:0 0 10px;color:#206eb6;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;letter-spacing:1.8px;text-transform:uppercase;">${esc(title)}</p>`;
 }
 
 function mailParagraph(text: string) {
-  return `<p style="margin:0 0 12px;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:25px;">${esc(text)}</p>`;
+  return `<p style="margin:0 0 12px;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:25px;">${esc(text)}</p>`;
 }
 
 function reportMail(record: IntakeRecord, report: ModelReport, origin: string) {
@@ -211,17 +211,17 @@ function reportMail(record: IntakeRecord, report: ModelReport, origin: string) {
   const measures = report.measures
     .map(
       (row) => `<tr>
-        <td style="padding:9px 0;border-bottom:1px solid #efe8dc;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:14px;">${esc(row.part)}</td>
-        <td style="padding:9px 0;border-bottom:1px solid #efe8dc;color:#262420;font-family:Georgia,'Times New Roman',serif;font-size:15px;text-align:right;">${esc(row.value)} ${esc(row.unit)}</td>
+        <td style="padding:9px 0;border-bottom:1px solid #e0e4eb;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:14px;">${esc(row.part)}</td>
+        <td style="padding:9px 0;border-bottom:1px solid #e0e4eb;color:#282d35;font-family:Georgia,'Times New Roman',serif;font-size:15px;text-align:right;">${esc(row.value)} ${esc(row.unit)}</td>
       </tr>
-      <tr><td colspan="2" style="padding:0 0 10px;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;">${esc(row.meaning)}</td></tr>`,
+      <tr><td colspan="2" style="padding:0 0 10px;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;">${esc(row.meaning)}</td></tr>`,
     )
     .join('');
   const points = (items: ModelReport['strengths']) =>
     items
       .map(
-        (item) => `<p style="margin:0 0 4px;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;"><strong>${esc(item.title)}</strong></p>
-        <p style="margin:0 0 14px;color:#4a463f;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">${esc(item.observation)} ${esc(item.meaning)}</p>`,
+        (item) => `<p style="margin:0 0 4px;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;"><strong>${esc(item.title)}</strong></p>
+        <p style="margin:0 0 14px;color:#3e434b;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">${esc(item.observation)} ${esc(item.meaning)}</p>`,
       )
       .join('');
   const directions = report.directions
@@ -229,24 +229,24 @@ function reportMail(record: IntakeRecord, report: ModelReport, origin: string) {
       const value = item.score === null ? 'nader te bepalen' : `${item.score}%`;
       const note = [item.qualification, item.why, item.limit, item.unknown].filter(Boolean).join(' ');
       return `<tr>
-        <td style="padding:11px 0;border-bottom:1px solid #efe8dc;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;">${esc(item.label)}<br><span style="color:#6f6a62;font-size:12px;line-height:18px;">${esc(note)}</span></td>
-        <td style="padding:11px 0 11px 12px;border-bottom:1px solid #efe8dc;color:#8a7340;font-family:Georgia,'Times New Roman',serif;font-size:18px;text-align:right;white-space:nowrap;vertical-align:top;">${esc(value)}</td>
+        <td style="padding:11px 0;border-bottom:1px solid #e0e4eb;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;">${esc(item.label)}<br><span style="color:#5e6673;font-size:12px;line-height:18px;">${esc(note)}</span></td>
+        <td style="padding:11px 0 11px 12px;border-bottom:1px solid #e0e4eb;color:#206eb6;font-family:Georgia,'Times New Roman',serif;font-size:18px;text-align:right;white-space:nowrap;vertical-align:top;">${esc(value)}</td>
       </tr>`;
     })
     .join('');
 
   const body = `
-    <p style="margin:0 0 6px;color:#8a7340;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;">Modelanalyse · dossier</p>
-    <h1 style="margin:0 0 8px;color:#191919;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:normal;">Voorlopige bevindingen</h1>
-    <p style="margin:0 0 18px;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;">${esc(name)} · ${esc(when)}</p>
+    <p style="margin:0 0 6px;color:#206eb6;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;">Modelanalyse · dossier</p>
+    <h1 style="margin:0 0 8px;color:#22262d;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:normal;">Voorlopige bevindingen</h1>
+    <p style="margin:0 0 18px;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;">${esc(name)} · ${esc(when)}</p>
     ${mailParagraph(`Geachte ${name},`)}
     ${mailParagraph('De eerste resultaten van deze analyse zijn gunstig. De aangeleverde beelden laten een leesbaar morfologisch profiel zien dat in aanmerking komt voor een persoonlijke bespreking bij Class-Models.')}
     ${mailParagraph('Onderstaand dossier bundelt de proportionele lezing, de gelaatsmorfologie en de indicatie per opdrachtgebied. Het betreft een voorlopige, gestandaardiseerde beoordeling op basis van drie stilstaande opnamen. Tijdens uw afspraak worden deze bevindingen met u doorgenomen.')}
     ${report.summary ? mailParagraph(report.summary) : ''}
     ${mailRule()}
     ${mailHeading('Algemene profielindex')}
-    <p style="margin:0;color:#8a7340;font-family:Georgia,'Times New Roman',serif;font-size:42px;line-height:46px;">${esc(score)}</p>
-    <p style="margin:8px 0 0;color:#4a463f;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">${esc(report.overallNote || 'Gemiddelde aansluiting over de beoordeelde opdrachtgebieden.')}</p>
+    <p style="margin:0;color:#206eb6;font-family:Georgia,'Times New Roman',serif;font-size:42px;line-height:46px;">${esc(score)}</p>
+    <p style="margin:8px 0 0;color:#3e434b;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">${esc(report.overallNote || 'Gemiddelde aansluiting over de beoordeelde opdrachtgebieden.')}</p>
     ${mailRule()}
     ${mailHeading('Antropometrische maten')}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${measures}</table>
@@ -266,7 +266,7 @@ function reportMail(record: IntakeRecord, report: ModelReport, origin: string) {
     ${mailParagraph(`U betaalde voor deze analyse een bedrag van € ${PRICE_LABEL}. Bij het nakomen van uw afspraak wordt dit bedrag integraal terugbetaald tijdens uw afspraak bij Class-Models. Dit bedrag vermijdt dat wij tijd vrijmaken en u niet komt opdagen. De afspraak is volledig gratis en vrijblijvend, en verplicht u tot niets.`)}
     ${mailParagraph('Class-Models heeft een kopie van deze mail ontvangen. Dit dossier wordt bij het maken en tijdens het verloop van uw afspraak besproken.')}
     <p style="margin:18px 0 0;">
-      <a href="${esc(book)}" style="display:inline-block;background:#191919;color:#f7f4ed;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;text-decoration:none;padding:14px 22px;">Maak uw afspraak</a>
+      <a href="${esc(book)}" style="display:inline-block;background:#22262d;color:#eff1f5;font-family:Arial,Helvetica,sans-serif;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;text-decoration:none;padding:14px 22px;">Maak uw afspraak</a>
     </p>
   `;
 
@@ -347,16 +347,16 @@ function fullButton(href: string, label: string, background: string, color: stri
 }
 
 function choiceBlock(resume: string, visit: string) {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:8px 0 18px;border:1px solid #e3d9c8;background:#fbfaf7;">
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:8px 0 18px;border:1px solid #ccd4df;background:#fbfaf7;">
     <tr><td style="padding:22px 18px;">
-      <p style="margin:0 0 6px;text-align:center;color:#191919;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:24px;font-weight:bold;">Uw modelanalyse staat nog open</p>
-      <p style="margin:0 0 16px;text-align:center;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">Ontdek uw sterke punten en mogelijke modelrichtingen.</p>
-      ${fullButton(resume, 'Mijn modelanalyse afronden – € 4,99', '#d4af6a', '#120f0a')}
-      <p style="margin:10px 0 0;text-align:center;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;">Terugbetaald bij het nakomen van uw afspraak.</p>
-      <div style="border-top:1px solid #e3d9c8;margin:22px 0;line-height:0;font-size:0;">&nbsp;</div>
-      <p style="margin:0 0 6px;text-align:center;color:#191919;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:24px;font-weight:bold;">Of liever meteen kennismaken?</p>
-      <p style="margin:0 0 16px;text-align:center;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">Gratis testshoot en intakegesprek, zonder verplichtingen.</p>
-      ${fullButton(visit, 'Gratis online afspraak maken', '#191919', '#d4af6a')}
+      <p style="margin:0 0 6px;text-align:center;color:#22262d;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:24px;font-weight:bold;">Uw modelanalyse staat nog open</p>
+      <p style="margin:0 0 16px;text-align:center;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">Ontdek uw sterke punten en mogelijke modelrichtingen.</p>
+      ${fullButton(resume, 'Mijn modelanalyse afronden – € 4,99', '#4f9be3', '#1d2127')}
+      <p style="margin:10px 0 0;text-align:center;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;">Terugbetaald bij het nakomen van uw afspraak.</p>
+      <div style="border-top:1px solid #ccd4df;margin:22px 0;line-height:0;font-size:0;">&nbsp;</div>
+      <p style="margin:0 0 6px;text-align:center;color:#22262d;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:24px;font-weight:bold;">Of liever meteen kennismaken?</p>
+      <p style="margin:0 0 16px;text-align:center;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">Gratis testshoot en intakegesprek, zonder verplichtingen.</p>
+      ${fullButton(visit, 'Gratis online afspraak maken', '#22262d', '#4f9be3')}
     </td></tr>
   </table>`;
 }
@@ -366,8 +366,8 @@ function reminderMail(record: IntakeRecord, origin: string) {
   const resume = `${origin.replace(/\/$/, '')}/gasten/model-worden?intake=${encodeURIComponent(record.id)}#profiel`;
   const visit = 'https://www.class-models.be/gasten/model-worden';
   const body = `
-    <p style="margin:0 0 6px;color:#8a7340;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;">Modelanalyse · Class-Models</p>
-    <h1 style="margin:0 0 16px;color:#191919;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:normal;">Uw modelanalyse wacht nog op u</h1>
+    <p style="margin:0 0 6px;color:#206eb6;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:1.8px;text-transform:uppercase;">Modelanalyse · Class-Models</p>
+    <h1 style="margin:0 0 16px;color:#22262d;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:normal;">Uw modelanalyse wacht nog op u</h1>
     ${mailParagraph(name ? `Beste ${name},` : 'Beste,')}
     ${mailParagraph('U heeft onlangs de eerste stap gezet om te ontdekken welke mogelijkheden u heeft als model bij Class-Models.')}
     ${mailParagraph('We hebben gemerkt dat uw modelanalyse nog niet volledig werd afgerond en dat de bijbehorende betaling van € 4,99 nog niet werd voltooid.')}
@@ -378,7 +378,7 @@ function reminderMail(record: IntakeRecord, origin: string) {
     ${mailParagraph('Maar welke mogelijkheden passen het beste bij u?')}
     ${mailParagraph('Met onze persoonlijke modelanalyse krijgt u een eerste, gestructureerde beoordeling van uw profiel, op basis van de aangeleverde foto’s.')}
     ${mailParagraph('U krijgt onder andere inzicht in:')}
-    <ul style="margin:0 0 12px;padding-left:18px;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:25px;">
+    <ul style="margin:0 0 12px;padding-left:18px;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:25px;">
       <li><strong>Uw uitstraling en presentatie:</strong> welke kenmerken vallen op?</li>
       <li><strong>Uw gelaatskenmerken en lichaamsverhoudingen:</strong> hoe worden deze op basis van uw foto’s beoordeeld?</li>
       <li><strong>Uw mogelijkheden binnen verschillende modelrichtingen:</strong> zoals reclame, lifestyle, fashion, beauty, e-commerce en modeshows.</li>
@@ -408,8 +408,8 @@ function reminderMail(record: IntakeRecord, origin: string) {
     ${mailParagraph('Geef uzelf de kans om dat te ontdekken.')}
     ${mailParagraph('Of u nu kiest voor een uitgebreide eerste modelanalyse of liever rechtstreeks een gratis afspraak maakt: bij Class-Models helpen we u graag om die eerste stap te zetten.')}
     ${mailParagraph('Met vriendelijke groeten,')}
-    <p style="margin:0 0 12px;color:#262420;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;"><strong>Het team van Class-Models</strong><br>Professioneel modellenbureau<br>Provinciebaan 3, 2235 Hulshout<br><a href="https://www.class-models.be/" style="color:#8a7340;">www.class-models.be</a><br><a href="mailto:info@class-models.be" style="color:#8a7340;">info@class-models.be</a></p>
-    <p style="margin:18px 0 0;color:#6f6a62;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;">Deze herinnering ontvangt u omdat u een modelanalyse gestart heeft die nog niet volledig werd afgerond. Een analyse is een voorlopige beoordeling en biedt geen garantie op modellenopdrachten.</p>
+    <p style="margin:0 0 12px;color:#282d35;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;"><strong>Het team van Class-Models</strong><br>Professioneel modellenbureau<br>Provinciebaan 3, 2235 Hulshout<br><a href="https://www.class-models.be/" style="color:#206eb6;">www.class-models.be</a><br><a href="mailto:info@class-models.be" style="color:#206eb6;">info@class-models.be</a></p>
+    <p style="margin:18px 0 0;color:#5e6673;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;">Deze herinnering ontvangt u omdat u een modelanalyse gestart heeft die nog niet volledig werd afgerond. Een analyse is een voorlopige beoordeling en biedt geen garantie op modellenopdrachten.</p>
   `;
   const text = [
     name ? `Beste ${name},` : 'Beste,',

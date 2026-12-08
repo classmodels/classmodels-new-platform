@@ -383,7 +383,7 @@ function AdminFicheControls({
             ? 'mb-2 text-[10px] font-bold uppercase tracking-wide'
             : 'text-[10px] font-bold uppercase tracking-wide text-zinc-600'
         }
-        style={dark ? { color: 'var(--n-gold, #c4a574)' } : undefined}
+        style={dark ? { color: 'var(--n-gold, #579ee1)' } : undefined}
       >
         Beheer (admin){trashed ? ' — verwijderd' : inactive ? ' — inactief' : ''}
       </p>
@@ -419,7 +419,7 @@ function AdminFicheControls({
                 ? 'mb-2 text-[10px] font-bold uppercase tracking-wide'
                 : 'mt-2 text-[10px] font-bold uppercase tracking-wide text-zinc-600'
             }
-            style={dark ? { color: 'var(--n-gold, #c4a574)' } : undefined}
+            style={dark ? { color: 'var(--n-gold, #579ee1)' } : undefined}
           >
             Groepen
           </p>
@@ -677,7 +677,7 @@ export function ModelDetailDialog({
                     aspectRatio: '3 / 4',
                     display: 'grid',
                     placeItems: 'center',
-                    color: '#6f6a5f',
+                    color: '#5d6571',
                     fontSize: 13,
                   }}
                 >

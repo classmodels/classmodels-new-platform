@@ -22,6 +22,7 @@ import { PluginsModule } from './plugins/plugins.module';
 import { PartnersModule } from './partners/partners.module';
 import { ModeshowTicketsModule } from './modeshow-tickets/modeshow-tickets.module';
 import { OpenModellendagModule } from './open-modellendag/open-modellendag.module';
+import { AssistantModule } from './assistant/assistant.module';
 import { ModelIntakeReminderScheduler } from './model-intake-reminder.scheduler';
 
 @Module({
@@ -49,6 +50,7 @@ import { ModelIntakeReminderScheduler } from './model-intake-reminder.scheduler'
     PartnersModule,
     ModeshowTicketsModule,
     OpenModellendagModule,
+    AssistantModule,
   ],
   providers: [ModelIntakeReminderScheduler],
 })

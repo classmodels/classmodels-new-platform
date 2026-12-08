@@ -116,9 +116,9 @@ export function SiteIntroOverlay({ onDone, videoSrc, storageKey }: SiteIntroOver
         onClick={finish}
         className="absolute bottom-6 right-4 z-[1000] rounded-full px-4 py-2 text-[13px] font-semibold"
         style={{
-          color: '#f3ead8',
+          color: '#e0e4eb',
           background: 'rgba(0,0,0,0.55)',
-          border: '1px solid rgba(243,234,216,0.45)',
+          border: '1px solid rgba(224,228,235,0.45)',
         }}
       >
         Overslaan ≫

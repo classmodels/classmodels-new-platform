@@ -719,7 +719,7 @@ export function ModelTryoutModeshowTab({
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: 16,
-                  background: 'rgba(8, 8, 11, 0.72)',
+                  background: 'rgba(26, 30, 35, 0.72)',
                   boxSizing: 'border-box',
                 }}
                 onClick={(ev) => {
@@ -730,7 +730,7 @@ export function ModelTryoutModeshowTab({
                   style={{
                     width: 'min(440px, 100%)',
                     background: '#16161e',
-                    border: '1px solid rgba(212, 175, 106, 0.45)',
+                    border: '1px solid rgba(79, 155, 227, 0.45)',
                     borderRadius: 4,
                     overflow: 'hidden',
                   }}
@@ -742,8 +742,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'space-between',
                       gap: 12,
                       padding: '12px 14px',
-                      borderBottom: '1px solid rgba(243, 238, 230, 0.12)',
-                      background: '#101016',
+                      borderBottom: '1px solid rgba(232, 236, 241, 0.12)',
+                      background: '#20252c',
                     }}
                   >
                     <p
@@ -754,7 +754,7 @@ export function ModelTryoutModeshowTab({
                         fontWeight: 700,
                         letterSpacing: '0.1em',
                         textTransform: 'uppercase',
-                        color: '#d4af6a',
+                        color: '#4f9be3',
                       }}
                     >
                       Niet deelnemen
@@ -767,9 +767,9 @@ export function ModelTryoutModeshowTab({
                         width: 28,
                         height: 28,
                         borderRadius: 4,
-                        border: '1px solid rgba(243, 238, 230, 0.25)',
+                        border: '1px solid rgba(232, 236, 241, 0.25)',
                         background: 'transparent',
-                        color: '#f3eee6',
+                        color: '#e8ecf1',
                         fontSize: 18,
                         lineHeight: 1,
                         cursor: 'pointer',
@@ -779,7 +779,7 @@ export function ModelTryoutModeshowTab({
                     </button>
                   </div>
                   <div style={{ padding: '16px', display: 'grid', gap: 10 }}>
-                    <p style={{ margin: 0, color: '#9e9689', fontSize: 13, lineHeight: 1.55 }}>
+                    <p style={{ margin: 0, color: '#89919e', fontSize: 13, lineHeight: 1.55 }}>
                       Geef kort aan waarom u niet wilt deelnemen. Dit helpt Class-Models bij de organisatie.
                     </p>
                     <textarea
@@ -790,9 +790,9 @@ export function ModelTryoutModeshowTab({
                       style={{
                         width: '100%',
                         boxSizing: 'border-box',
-                        background: '#101016',
-                        border: '1px solid rgba(243, 238, 230, 0.18)',
-                        color: '#f3eee6',
+                        background: '#20252c',
+                        border: '1px solid rgba(232, 236, 241, 0.18)',
+                        color: '#e8ecf1',
                         padding: '10px 12px',
                         fontSize: 13,
                         resize: 'vertical',
@@ -806,8 +806,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'flex-end',
                       gap: 8,
                       padding: '12px 14px',
-                      borderTop: '1px solid rgba(243, 238, 230, 0.12)',
-                      background: '#101016',
+                      borderTop: '1px solid rgba(232, 236, 241, 0.12)',
+                      background: '#20252c',
                     }}
                   >
                     <button
@@ -848,7 +848,7 @@ export function ModelTryoutModeshowTab({
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: 16,
-                  background: 'rgba(8, 8, 11, 0.72)',
+                  background: 'rgba(26, 30, 35, 0.72)',
                   boxSizing: 'border-box',
                 }}
                 onClick={(ev) => {
@@ -859,7 +859,7 @@ export function ModelTryoutModeshowTab({
                   style={{
                     width: 'min(420px, 100%)',
                     background: '#16161e',
-                    border: '1px solid rgba(212, 175, 106, 0.45)',
+                    border: '1px solid rgba(79, 155, 227, 0.45)',
                     borderRadius: 4,
                     boxShadow: '0 18px 50px rgba(0,0,0,0.65)',
                     overflow: 'hidden',
@@ -872,8 +872,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'space-between',
                       gap: 12,
                       padding: '12px 14px',
-                      borderBottom: '1px solid rgba(243, 238, 230, 0.12)',
-                      background: '#101016',
+                      borderBottom: '1px solid rgba(232, 236, 241, 0.12)',
+                      background: '#20252c',
                     }}
                   >
                     <p
@@ -884,7 +884,7 @@ export function ModelTryoutModeshowTab({
                         fontWeight: 700,
                         letterSpacing: '0.1em',
                         textTransform: 'uppercase',
-                        color: '#d4af6a',
+                        color: '#4f9be3',
                       }}
                     >
                       Voorwaarden vereist
@@ -897,9 +897,9 @@ export function ModelTryoutModeshowTab({
                         width: 28,
                         height: 28,
                         borderRadius: 4,
-                        border: '1px solid rgba(243, 238, 230, 0.25)',
+                        border: '1px solid rgba(232, 236, 241, 0.25)',
                         background: 'transparent',
-                        color: '#f3eee6',
+                        color: '#e8ecf1',
                         fontSize: 18,
                         lineHeight: 1,
                         cursor: 'pointer',
@@ -908,8 +908,8 @@ export function ModelTryoutModeshowTab({
                       ×
                     </button>
                   </div>
-                  <div style={{ padding: '18px 16px', color: '#9e9689', fontSize: 13, lineHeight: 1.55 }}>
-                    <p style={{ margin: 0, color: '#f3eee6' }}>
+                  <div style={{ padding: '18px 16px', color: '#89919e', fontSize: 13, lineHeight: 1.55 }}>
+                    <p style={{ margin: 0, color: '#e8ecf1' }}>
                       U moet eerst de algemene voorwaarden accepteren voor u verder kunt gaan naar de betaling.
                     </p>
                   </div>
@@ -920,8 +920,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'flex-end',
                       gap: 8,
                       padding: '12px 14px',
-                      borderTop: '1px solid rgba(243, 238, 230, 0.12)',
-                      background: '#101016',
+                      borderTop: '1px solid rgba(232, 236, 241, 0.12)',
+                      background: '#20252c',
                     }}
                   >
                     <button
@@ -963,7 +963,7 @@ export function ModelTryoutModeshowTab({
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: 16,
-                  background: 'rgba(8, 8, 11, 0.78)',
+                  background: 'rgba(26, 30, 35, 0.78)',
                   boxSizing: 'border-box',
                 }}
                 onClick={(ev) => {
@@ -978,7 +978,7 @@ export function ModelTryoutModeshowTab({
                     flexDirection: 'column',
                     overflow: 'hidden',
                     background: '#16161e',
-                    border: '1px solid rgba(212, 175, 106, 0.38)',
+                    border: '1px solid rgba(79, 155, 227, 0.38)',
                     borderRadius: 4,
                     boxShadow: '0 24px 80px rgba(0,0,0,0.7)',
                   }}
@@ -990,8 +990,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'space-between',
                       gap: 12,
                       padding: '12px 14px',
-                      background: '#d4af6a',
-                      color: '#1a140c',
+                      background: '#4f9be3',
+                      color: '#20242a',
                       flexShrink: 0,
                     }}
                   >
@@ -1017,7 +1017,7 @@ export function ModelTryoutModeshowTab({
                         borderRadius: 4,
                         border: '1px solid rgba(0,0,0,0.25)',
                         background: 'rgba(255,255,255,0.25)',
-                        color: '#1a140c',
+                        color: '#20242a',
                         fontSize: 18,
                         lineHeight: 1,
                         cursor: 'pointer',
@@ -1048,8 +1048,8 @@ export function ModelTryoutModeshowTab({
                       justifyContent: 'flex-end',
                       gap: 8,
                       padding: '12px 14px',
-                      borderTop: '1px solid rgba(243, 238, 230, 0.12)',
-                      background: '#101016',
+                      borderTop: '1px solid rgba(232, 236, 241, 0.12)',
+                      background: '#20252c',
                       flexShrink: 0,
                     }}
                   >

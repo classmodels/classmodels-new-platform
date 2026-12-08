@@ -179,7 +179,7 @@ function AnnuleerInner() {
       <h1 className="nieuw-h2" style={{ fontSize: 28 }}>
         Afspraak annuleren
       </h1>
-      {previewErr ? <p style={{ marginTop: 12, color: '#92400e' }}>{previewErr}</p> : null}
+      {previewErr ? <p style={{ marginTop: 12, color: '#e0875a' }}>{previewErr}</p> : null}
       {preview && !preview.alreadyCancelled ? (
         <p className="nieuw-lead" style={{ marginTop: 12, textAlign: 'left' }}>
           <strong>{preview.calendarTitle}</strong>
@@ -244,7 +244,7 @@ function AnnuleerInner() {
             marginTop: 16,
             borderRadius: 8,
             border: '1px solid #fecaca',
-            background: '#fef2f2',
+            background: '#f4f8fc',
             padding: '10px 12px',
             fontSize: 14,
             color: '#991b1b',

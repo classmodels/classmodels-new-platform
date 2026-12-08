@@ -528,7 +528,7 @@ export default function AdminAgendaMailSmsPage() {
           </button>
           {html ? (
             <div
-              className="max-h-[80vh] overflow-auto rounded-lg border border-line bg-white p-2 shadow-sm"
+              className="max-h-[80vh] overflow-auto rounded-lg border border-line p-2 cm-licht"
               dangerouslySetInnerHTML={{ __html: html }}
             />
           ) : null}
@@ -547,7 +547,7 @@ export default function AdminAgendaMailSmsPage() {
             </p>
             <button
               type="button"
-              className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white"
+              className="rounded bg-burgundy px-3 py-1.5 text-xs font-medium text-white"
               onClick={() => void openNew()}
             >
               + Nieuw sjabloon
@@ -675,7 +675,7 @@ export default function AdminAgendaMailSmsPage() {
               <button
                 type="button"
                 disabled={testBusy || !testSel.size}
-                className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                className="rounded bg-burgundy px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
                 onClick={() => void sendTestMails()}
               >
                 {testBusy ? 'Bezig…' : `Verstuur testmail (${testSel.size})`}
@@ -762,7 +762,7 @@ export default function AdminAgendaMailSmsPage() {
               <button
                 type="button"
                 disabled={sendBusy || !sendTemplateId || !sendBookingId}
-                className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                className="rounded bg-burgundy px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
                 onClick={() => void sendToBooking()}
               >
                 {sendBusy ? 'Bezig…' : 'Verstuur naar afspraak'}
@@ -954,7 +954,7 @@ export default function AdminAgendaMailSmsPage() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="submit" className="rounded bg-[#000b2b] px-4 py-2 text-xs font-medium text-white">
+                <button type="submit" className="rounded bg-burgundy px-4 py-2 text-xs font-medium text-white">
                   Opslaan
                 </button>
                 <button type="button" className="rounded border border-line px-4 py-2 text-xs" onClick={() => setEditing(null)}>
@@ -994,7 +994,7 @@ export default function AdminAgendaMailSmsPage() {
               autoComplete="new-password"
             />
           </label>
-          <button type="submit" className="rounded bg-[#000b2b] px-4 py-2 text-xs font-medium text-white">
+          <button type="submit" className="rounded bg-burgundy px-4 py-2 text-xs font-medium text-white">
             Opslaan
           </button>
         </form>

@@ -17,7 +17,7 @@ export function PremiumUpsellBanner({
       className="rounded-sm px-3 py-2.5 text-xs leading-relaxed"
       style={{
         border: '1px solid var(--n-gold-hair)',
-        background: 'rgba(212, 175, 106, 0.12)',
+        background: 'rgba(79, 155, 227, 0.12)',
         color: 'var(--n-ink)',
       }}
     >

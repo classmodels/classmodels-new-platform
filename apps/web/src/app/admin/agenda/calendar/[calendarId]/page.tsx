@@ -116,7 +116,7 @@ export default function AdminAgendaCalendarDetailPage() {
   const [slotStepMinutes, setSlotStepMinutes] = useState('');
   const [capacity, setCapacity] = useState('1');
   const [sortOrder, setSortOrder] = useState('100');
-  const [color, setColor] = useState('#6f121b');
+  const [color, setColor] = useState('#2f6fb4');
   const [planningTextOnColor, setPlanningTextOnColor] = useState<'white' | 'black'>('white');
   const [dayStart, setDayStart] = useState('08:00');
   const [dayEnd, setDayEnd] = useState('18:00');

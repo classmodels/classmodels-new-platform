@@ -92,7 +92,7 @@ function PhotographerLogin() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-lg bg-[#7a1f2b] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-lg bg-[#2d6ba9] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           {busy ? 'Bezig…' : 'Inloggen'}
         </button>
@@ -126,7 +126,7 @@ export default function PhotographerLayout({ children }: { children: ReactNode }
         </p>
         <button
           type="button"
-          className="text-sm font-medium text-[#7a1f2b] underline"
+          className="text-sm font-medium text-[#2d6ba9] underline"
           onClick={() => {
             logout();
           }}

@@ -48,8 +48,8 @@ export function CmProgressOverlay({
         <div
           style={{
             width: 'min(380px, 100%)',
-            background: '#0c0c10',
-            border: '1px solid rgba(212, 175, 106, 0.55)',
+            background: '#1d2026',
+            border: '1px solid rgba(79, 155, 227, 0.55)',
             boxShadow: '0 18px 50px rgba(0,0,0,0.7)',
             overflow: 'hidden',
           }}
@@ -57,7 +57,7 @@ export function CmProgressOverlay({
           <div
             style={{
               padding: '14px 16px',
-              borderBottom: '1px solid rgba(243, 238, 230, 0.14)',
+              borderBottom: '1px solid rgba(232, 236, 241, 0.14)',
             }}
           >
             <p
@@ -67,17 +67,17 @@ export function CmProgressOverlay({
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: '#d4af6a',
+                color: '#4f9be3',
               }}
             >
               Even geduld
             </p>
           </div>
           <div style={{ padding: '20px 16px 22px' }}>
-            <p style={{ margin: '0 0 6px', color: '#f3eee6', fontSize: 14, fontWeight: 600 }}>
+            <p style={{ margin: '0 0 6px', color: '#e8ecf1', fontSize: 14, fontWeight: 600 }}>
               {label}
             </p>
-            <p style={{ margin: '0 0 16px', color: '#cfc7ba', fontSize: 13, lineHeight: 1.5 }}>
+            <p style={{ margin: '0 0 16px', color: '#bfc3ca', fontSize: 13, lineHeight: 1.5 }}>
               {wait}
             </p>
             {!showIndeterminate && pct != null ? (
@@ -87,7 +87,7 @@ export function CmProgressOverlay({
                   textAlign: 'center',
                   fontSize: 22,
                   fontWeight: 700,
-                  color: '#d4af6a',
+                  color: '#4f9be3',
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >
@@ -98,7 +98,7 @@ export function CmProgressOverlay({
               style={{
                 width: '100%',
                 height: 10,
-                background: 'rgba(243, 238, 230, 0.12)',
+                background: 'rgba(232, 236, 241, 0.12)',
                 overflow: 'hidden',
               }}
             >
@@ -108,7 +108,7 @@ export function CmProgressOverlay({
                   style={{
                     height: '100%',
                     width: '40%',
-                    background: '#d4af6a',
+                    background: '#4f9be3',
                   }}
                 />
               ) : (
@@ -116,7 +116,7 @@ export function CmProgressOverlay({
                   style={{
                     height: '100%',
                     width: `${pct}%`,
-                    background: '#d4af6a',
+                    background: '#4f9be3',
                     transition: 'width 0.15s ease-out',
                   }}
                 />

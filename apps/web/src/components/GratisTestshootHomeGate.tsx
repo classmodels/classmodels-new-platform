@@ -34,7 +34,7 @@ export function GratisTestshootHomeGate({ children }: { children: ReactNode }) {
   if (intoSite) return <>{children}</>;
 
   if (loading || campaign === undefined) {
-    return <div className="min-h-[100dvh]" style={{ background: '#0a0908' }} aria-hidden />;
+    return <div className="min-h-[100dvh]" style={{ background: '#1a1d23' }} aria-hidden />;
   }
 
   if (user) return <>{children}</>;

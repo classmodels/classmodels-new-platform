@@ -3,13 +3,13 @@
  */
 export declare const cmDesign: {
     readonly colors: {
-        readonly ink: "#080516";
-        readonly burgundy: "#6f121b";
-        readonly burgundyDeep: "#851018";
-        readonly muted: "#667085";
-        /** Iets warmere neutrale rand / vlakken (burgundy-tint i.p.v. koud grijs-blauw). */
-        readonly line: "#e0d6d9";
-        readonly panel: "#f9f5f6";
+        readonly ink: "#14171c";
+        readonly burgundy: "#2f6fb4";
+        readonly burgundyDeep: "#255a94";
+        readonly muted: "#5f6776";
+        /** Neutrale rand / vlakken (zelfde waarden als Elyra Assistent). */
+        readonly line: "#e2e5ea";
+        readonly panel: "#f7f8fa";
         readonly white: "#ffffff";
         readonly success: "#15934a";
         readonly danger: "#b42318";

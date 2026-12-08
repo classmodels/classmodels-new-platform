@@ -27,7 +27,7 @@ export function SiteHeader() {
     // Vast bovenaan zodat de rij bij het scrollen zichtbaar blijft.
     return (
       <>
-        <header className="fixed inset-x-0 top-0 z-30 border-b border-[#ddd5c7] bg-[#f1eee8]">
+        <header className="fixed inset-x-0 top-0 z-30 border-b border-[#c8d0dc] bg-[#f3f5f8]">
           <div className="flex items-center justify-between gap-2.5 px-4 py-2.5">
             <button
               type="button"
@@ -35,14 +35,14 @@ export function SiteHeader() {
                 if (typeof window !== 'undefined' && window.history.length > 1) router.back();
                 else router.push('/');
               }}
-              className="rounded-full border border-[#c9bfae] bg-white px-4 py-1.5 text-[13px] font-semibold text-[#372c1f]"
+              className="rounded-full border border-[#b5bac2] bg-white px-4 py-1.5 text-[13px] font-semibold text-[#2c323a]"
               aria-label="Terug"
             >
               ← <CmText contentKey="site.header.nav.back" as="span" fallback="Terug" />
             </button>
             <Link
               href="/"
-              className="rounded-full border border-[#372c1f] bg-[#372c1f] px-4 py-1.5 text-[13px] font-semibold text-[#f6efe2]"
+              className="rounded-full border border-[#2c323a] bg-[#2c323a] px-4 py-1.5 text-[13px] font-semibold text-[#e8ebf0]"
             >
               Beginpagina
             </Link>

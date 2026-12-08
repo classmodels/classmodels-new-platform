@@ -191,7 +191,7 @@ function CheckList({ items }: { items: ReactNode[] }) {
               height: 15,
               borderRadius: '50%',
               border: '1px solid var(--n-gold-hair)',
-              background: 'rgba(212, 175, 106, 0.12)',
+              background: 'rgba(79, 155, 227, 0.12)',
               color: 'var(--n-gold)',
               fontSize: 10,
               fontWeight: 700,

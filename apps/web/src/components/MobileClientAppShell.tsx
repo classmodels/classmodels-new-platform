@@ -6,14 +6,14 @@ import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { parseKlantenTab, type KlantenTabId } from '@/components/nieuw/KlantenPortalClient';
 
-const BG = '#0e0d0d';
-const CARD = '#1b1a1a';
-const LINE = 'rgba(214, 202, 182, 0.12)';
-const TEXT = '#ece6da';
-const BAR = '#0e0d0d';
-const BAR_TEXT = '#f3ead8';
-const CTA_BG = '#d4af6a';
-const CTA_TEXT = '#14110a';
+const BG = '#1c2026';
+const CARD = '#22272e';
+const LINE = 'rgba(192, 197, 204, 0.12)';
+const TEXT = '#dde2e9';
+const BAR = '#1c2026';
+const BAR_TEXT = '#e0e4eb';
+const CTA_BG = '#4f9be3';
+const CTA_TEXT = '#1e2127';
 
 const KLANTEN_TABS: { id: KlantenTabId; label: string; href: string }[] = [
   { id: 'waar-staat', label: 'Waar staat Class-Models voor?', href: '/klanten' },
@@ -64,7 +64,7 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
             <p className="notranslate m-0 truncate text-sm font-bold uppercase leading-tight tracking-wide">
               Klantenportaal
             </p>
-            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(243,234,216,0.75)' }}>
+            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(224,228,235,0.75)' }}>
               {title}
             </p>
           </div>
@@ -73,7 +73,7 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => logout()}
               className="shrink-0 rounded-full px-3 py-1 text-[12px]"
-              style={{ color: BAR_TEXT, border: '1px solid rgba(243,234,216,0.4)' }}
+              style={{ color: BAR_TEXT, border: '1px solid rgba(224,228,235,0.4)' }}
             >
               Uitloggen
             </button>
@@ -95,9 +95,9 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
         className={`fixed inset-y-0 left-0 z-50 flex w-[82vw] max-w-[320px] flex-col shadow-2xl transition-transform duration-200 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
-        style={{ background: BAR, borderRight: '1px solid rgba(243,234,216,0.15)' }}
+        style={{ background: BAR, borderRight: '1px solid rgba(224,228,235,0.15)' }}
       >
-        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(243,234,216,0.15)' }}>
+        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(224,228,235,0.15)' }}>
           <div className="flex h-12 items-center justify-between gap-2 pl-4 pr-1">
             <p className="notranslate m-0 truncate text-sm font-bold uppercase tracking-wide" style={{ color: BAR_TEXT }}>
               Menu
@@ -120,13 +120,13 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
               href={t.href}
               className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium"
               style={{
-                color: t.id === tab ? BAR_TEXT : '#e8e0cf',
-                borderBottom: '1px solid rgba(243,234,216,0.1)',
-                background: t.id === tab ? 'rgba(243,234,216,0.12)' : undefined,
+                color: t.id === tab ? BAR_TEXT : '#d4dae3',
+                borderBottom: '1px solid rgba(224,228,235,0.1)',
+                background: t.id === tab ? 'rgba(224,228,235,0.12)' : undefined,
               }}
             >
               <span>{t.label}</span>
-              <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+              <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
                 ›
               </span>
             </Link>
@@ -135,10 +135,10 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
             <Link
               href="/?m=client"
               className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium"
-              style={{ color: '#e8e0cf', borderBottom: '1px solid rgba(243,234,216,0.1)' }}
+              style={{ color: '#d4dae3', borderBottom: '1px solid rgba(224,228,235,0.1)' }}
             >
               <span>Inloggen / account</span>
-              <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+              <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
                 ›
               </span>
             </Link>
@@ -148,8 +148,8 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Model worden?</span>
@@ -160,8 +160,8 @@ export function MobileClientAppShell({ children }: { children: ReactNode }) {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Modellenportaal</span>

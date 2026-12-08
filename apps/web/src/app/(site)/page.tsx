@@ -94,7 +94,7 @@ const jsonLd = {
 
 export default function NieuwHomePage() {
   return (
-    <Suspense fallback={<div className="min-h-[100dvh]" style={{ background: '#0a0908' }} />}>
+    <Suspense fallback={<div className="min-h-[100dvh]" style={{ background: '#1a1d23' }} />}>
       <OpenModellendagHomeGate>
         <GratisTestshootHomeGate>
         <MobileHomeGate>

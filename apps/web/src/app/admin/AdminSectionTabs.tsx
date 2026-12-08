@@ -23,16 +23,15 @@ export function AdminSectionTabs({
   }, null);
 
   return (
-    <nav className="mb-4 flex flex-wrap gap-1 border-b border-zinc-200 pb-2" aria-label={section.label}>
+    <nav className="cm-b-scroll mb-5 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap" aria-label={section.label}>
       {section.items.map((item) => {
         const on = item.href === active?.href;
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded px-3 py-1.5 text-xs font-medium ${
-              on ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900'
-            }`}
+            data-aan={on ? 'ja' : undefined}
+            className="cm-b-chip rounded-full px-3.5 py-1.5 text-[13px]"
             aria-current={on ? 'page' : undefined}
           >
             {item.label}

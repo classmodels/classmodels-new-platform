@@ -64,7 +64,7 @@ type Dashboard = {
   };
 };
 
-const PIE_COLORS = ['#6f121b', '#9a1c28', '#c4a574', '#2d6a4f', '#457b9d', '#6c757d', '#e9c46a'];
+const PIE_COLORS = ['#2f6fb4', '#255a94', '#579ee1', '#2d6a4f', '#457b9d', '#6c757d', '#e9c46a'];
 
 /** Site-groen (design tokens) + donkerder voor overlappende balk “bezoekers”. */
 const CHART_PAGE_VIEWS = '#15934a';
@@ -281,7 +281,7 @@ export default function AdminStatistiekenPage() {
                   <XAxis dataKey="label" tick={{ fontSize: 10 }} />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="count" stroke="#6f121b" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="count" stroke="#2f6fb4" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -305,7 +305,7 @@ export default function AdminStatistiekenPage() {
                       ifOverflow="visible"
                     />
                   ) : null}
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0d6d9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e5ea" />
                   <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#667085' }} axisLine={false} tickLine={false} />
                   <YAxis
                     orientation="right"
@@ -318,7 +318,7 @@ export default function AdminStatistiekenPage() {
                   <Tooltip
                     formatter={(value: number, name: string) => [value, name === 'pageViews' ? 'Weergaven' : 'Bezoekers']}
                     labelFormatter={(label) => String(label)}
-                    contentStyle={{ borderRadius: 8, borderColor: '#e0d6d9' }}
+                    contentStyle={{ borderRadius: 8, borderColor: '#e2e5ea' }}
                   />
                   <Legend
                     verticalAlign="bottom"
@@ -341,7 +341,7 @@ export default function AdminStatistiekenPage() {
                   <XAxis dataKey="label" />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#6f121b" />
+                  <Bar dataKey="count" fill="#2f6fb4" />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -353,7 +353,7 @@ export default function AdminStatistiekenPage() {
                   <XAxis dataKey="hour" />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#9a1c28" />
+                  <Bar dataKey="count" fill="#255a94" />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -381,7 +381,7 @@ export default function AdminStatistiekenPage() {
                   <XAxis type="number" allowDecimals={false} />
                   <YAxis type="category" dataKey="status" width={75} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#c4a574" />
+                  <Bar dataKey="count" fill="#579ee1" />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

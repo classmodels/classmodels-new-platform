@@ -844,7 +844,7 @@ export default function AdminAgendaPlanningPage() {
               </button>
               <button
                 type="button"
-                className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white"
+                className="rounded bg-[#2f6fb4] px-3 py-1.5 text-xs font-medium text-white"
                 onClick={applyPicker}
               >
                 Toepassen
@@ -959,7 +959,7 @@ export default function AdminAgendaPlanningPage() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="rounded bg-[#000b2b] px-3 py-1.5 text-xs font-medium text-white"
+                    className="rounded bg-[#2f6fb4] px-3 py-1.5 text-xs font-medium text-white"
                     onClick={mailList}
                   >
                     Mail geselecteerde lijst
@@ -1067,7 +1067,7 @@ export default function AdminAgendaPlanningPage() {
                         return (
                           <div
                             key={key}
-                            className={`border-r border-line last:border-r-0 ${weekend ? 'bg-amber-50/50' : 'bg-[#fffef5]'}`}
+                            className={`border-r border-line last:border-r-0 ${weekend ? 'bg-amber-50/50' : 'bg-panel'}`}
                           >
                             <div className="sticky top-0 z-10 border-b border-line bg-white/90 px-1 py-1 text-center text-[10px] font-semibold capitalize">
                               {dfDay.format(d)}
@@ -1305,7 +1305,7 @@ export default function AdminAgendaPlanningPage() {
                   <button
                     type="button"
                     disabled={draftBusy}
-                    className="rounded-lg bg-[#000b2b] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                    className="rounded-lg bg-[#2f6fb4] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                     onClick={() => void submitDraft()}
                   >
                     {draftBusy ? 'Bezig…' : 'Opslaan'}
@@ -1359,7 +1359,7 @@ export default function AdminAgendaPlanningPage() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-lg bg-[#000b2b] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                    className="rounded-lg bg-[#2f6fb4] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
                     onClick={saveDetail}
                     disabled={saving}
                   >

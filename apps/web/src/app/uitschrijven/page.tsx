@@ -89,7 +89,7 @@ function UitschrijvenInner() {
                 type="button"
                 disabled={busy}
                 onClick={() => void confirm()}
-                className="w-full rounded bg-[#6b1f3a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#5a1a31] disabled:opacity-50"
+                className="w-full rounded bg-[#2a649d] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#25598c] disabled:opacity-50"
               >
                 {busy ? 'Bezig…' : 'Bevestig uitschrijving'}
               </button>

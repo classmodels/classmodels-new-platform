@@ -6,14 +6,14 @@ import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/auth-context';
 import { MODEL_PORTAL_TABS, parseModelPortalTab } from '@/components/model-portal/model-portal-nav';
 
-const BG = '#0e0d0d';
-const CARD = '#1b1a1a';
-const LINE = 'rgba(214, 202, 182, 0.12)';
-const TEXT = '#ece6da';
-const BAR = '#0e0d0d';
-const BAR_TEXT = '#f3ead8';
-const CTA_BG = '#d4af6a';
-const CTA_TEXT = '#14110a';
+const BG = '#1c2026';
+const CARD = '#22272e';
+const LINE = 'rgba(192, 197, 204, 0.12)';
+const TEXT = '#dde2e9';
+const BAR = '#1c2026';
+const BAR_TEXT = '#e0e4eb';
+const CTA_BG = '#4f9be3';
+const CTA_TEXT = '#1e2127';
 
 function tabHref(id: string): string {
   return id === 'home' ? '/modellen' : `/modellen?tab=${id}`;
@@ -56,7 +56,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
             <p className="notranslate m-0 truncate text-sm font-bold uppercase leading-tight tracking-wide">
               Modellenportaal
             </p>
-            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(243,234,216,0.75)' }}>
+            <p className="m-0 truncate text-[11px] leading-tight" style={{ color: 'rgba(224,228,235,0.75)' }}>
               {title}
             </p>
           </div>
@@ -64,7 +64,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
             <Link
               href="/modellen?tab=premium"
               className="shrink-0 rounded-sm px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide"
-              style={{ background: '#d4af6a', color: '#14110a', border: '1px solid #c9a24a' }}
+              style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
             >
               Word premium
             </Link>
@@ -73,7 +73,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => logout()}
               className="shrink-0 rounded-full px-3 py-1 text-[12px]"
-              style={{ color: BAR_TEXT, border: '1px solid rgba(243,234,216,0.4)' }}
+              style={{ color: BAR_TEXT, border: '1px solid rgba(224,228,235,0.4)' }}
             >
               Uitloggen
             </button>
@@ -95,9 +95,9 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
         className={`fixed inset-y-0 left-0 z-50 flex w-[82vw] max-w-[320px] flex-col shadow-2xl transition-transform duration-200 ease-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
-        style={{ background: BAR, borderRight: '1px solid rgba(243,234,216,0.15)' }}
+        style={{ background: BAR, borderRight: '1px solid rgba(224,228,235,0.15)' }}
       >
-        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(243,234,216,0.15)' }}>
+        <div className="cm-appbar-safe shrink-0" style={{ borderBottom: '1px solid rgba(224,228,235,0.15)' }}>
           <div className="flex h-12 items-center justify-between gap-2 pl-4 pr-1">
             <p className="notranslate m-0 truncate text-sm font-bold uppercase tracking-wide" style={{ color: BAR_TEXT }}>
               Menu
@@ -120,13 +120,13 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
               href={tabHref(t.id)}
               className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-medium"
               style={{
-                color: t.id === tab ? BAR_TEXT : '#e8e0cf',
-                borderBottom: '1px solid rgba(243,234,216,0.1)',
-                background: t.id === tab ? 'rgba(243,234,216,0.12)' : undefined,
+                color: t.id === tab ? BAR_TEXT : '#d4dae3',
+                borderBottom: '1px solid rgba(224,228,235,0.1)',
+                background: t.id === tab ? 'rgba(224,228,235,0.12)' : undefined,
               }}
             >
               <span>{t.label}</span>
-              <span aria-hidden style={{ color: 'rgba(243,234,216,0.5)' }}>
+              <span aria-hidden style={{ color: 'rgba(224,228,235,0.5)' }}>
                 ›
               </span>
             </Link>
@@ -135,7 +135,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
             <Link
               href="/modellen?tab=premium"
               className="mx-3 mt-3 mb-1 block rounded-sm px-4 py-3 text-center text-[14px] font-bold"
-              style={{ background: '#d4af6a', color: '#14110a', border: '1px solid #c9a24a' }}
+              style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
             >
               Word premium
             </Link>
@@ -145,8 +145,8 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Model worden?</span>
@@ -157,8 +157,8 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
             className="flex items-center justify-between gap-2 px-4 py-3 text-[14px] font-semibold"
             style={{
               color: BAR_TEXT,
-              borderBottom: '1px solid rgba(243,234,216,0.1)',
-              background: 'rgba(243,234,216,0.08)',
+              borderBottom: '1px solid rgba(224,228,235,0.1)',
+              background: 'rgba(224,228,235,0.08)',
             }}
           >
             <span>Klantenportaal</span>
@@ -172,7 +172,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
                 logout();
               }}
               className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[14px] font-semibold"
-              style={{ color: '#f0a8a0', borderBottom: '1px solid rgba(243,234,216,0.1)' }}
+              style={{ color: '#f0a8a0', borderBottom: '1px solid rgba(224,228,235,0.1)' }}
             >
               <span>Uitloggen</span>
             </button>
@@ -212,7 +212,7 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
           <Link
             href="/modellen?tab=premium"
             className="mb-4 flex w-full items-center justify-center rounded-sm px-4 py-3.5 text-[15px] font-bold shadow-sm"
-            style={{ background: '#d4af6a', color: '#14110a', border: '1px solid #c9a24a' }}
+            style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
           >
             Word premium
           </Link>

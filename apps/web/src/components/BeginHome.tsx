@@ -14,5 +14,5 @@ export function BeginHome() {
     router.replace('/');
   }, [router]);
 
-  return <div className="min-h-[60vh] bg-[#0d0d11]" aria-hidden />;
+  return <div className="min-h-[60vh] bg-[#1d2126]" aria-hidden />;
 }
