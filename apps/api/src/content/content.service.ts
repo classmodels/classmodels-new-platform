@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { INTERNAL_PREFIX } from '../auth/internal-secret';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULT_LOCALE = 'nl';
@@ -17,13 +18,13 @@ export class ContentService {
     const loc = this.normLocale(locale);
     const [primary, fallback] = await Promise.all([
       this.prisma.contentString.findMany({
-        where: { locale: loc },
+        where: { locale: loc, NOT: { key: { startsWith: INTERNAL_PREFIX } } },
         orderBy: { key: 'asc' },
       }),
       loc === DEFAULT_LOCALE
         ? Promise.resolve([])
         : this.prisma.contentString.findMany({
-            where: { locale: DEFAULT_LOCALE },
+            where: { locale: DEFAULT_LOCALE, NOT: { key: { startsWith: INTERNAL_PREFIX } } },
             orderBy: { key: 'asc' },
           }),
     ]);

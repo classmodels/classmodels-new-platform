@@ -59,14 +59,26 @@ function orderDir(id: string) {
 }
 
 const SETTINGS_KEY = 'cm.internal.model-intake';
-const SETTINGS_SECRET = scryptSync('cm-model-intake-runtime-v1', 'class-models-intake', 32);
-const RUNTIME_TOKEN = 'cm-model-intake-runtime-v1';
+/** Geheim tussen deze server en de API. Staat alleen in de omgeving, nooit in de code. */
+const internalSecret = () => (process.env.CM_INTERNAL_SECRET || '').trim();
+/** Alleen nog om oude gegevens te kunnen lezen en tot de API vernieuwd is. Geeft nergens meer toegang. */
+const OLD_TOKEN = 'cm-model-intake-runtime-v1';
+const keys = new Map<string, Buffer>();
+function sealKey(version: string) {
+  const source = version === 'v1' ? OLD_TOKEN : internalSecret();
+  if (source.length < 20) throw new Error('CM_INTERNAL_SECRET ontbreekt.');
+  let key = keys.get(source);
+  if (!key) keys.set(source, (key = scryptSync(source, 'class-models-intake', 32)));
+  return key;
+}
 const LIVE_API = (process.env.NEXT_PUBLIC_API_URL || 'https://api.class-models.be').replace(/\/$/, '');
 
 function runtimeHeaders(json = false): Record<string, string> {
-  return json
-    ? { 'x-cm-model-intake': RUNTIME_TOKEN, 'Content-Type': 'application/json' }
-    : { 'x-cm-model-intake': RUNTIME_TOKEN };
+  return {
+    'x-cm-internal': internalSecret(),
+    'x-cm-model-intake': OLD_TOKEN,
+    ...(json ? { 'Content-Type': 'application/json' } : {}),
+  };
 }
 
 function pickText(primary: string, secondary: string, third: string) {
@@ -90,22 +102,22 @@ function flagMap(value: unknown): Record<string, 'archived' | 'deleted'> {
 
 function seal(value: string) {
   const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', SETTINGS_SECRET, iv);
+  const cipher = createCipheriv('aes-256-gcm', sealKey('v2'), iv);
   const enc = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return `enc:v1:${iv.toString('base64')}:${cipher.getAuthTag().toString('base64')}:${enc.toString('base64')}`;
+  return `enc:v2:${iv.toString('base64')}:${cipher.getAuthTag().toString('base64')}:${enc.toString('base64')}`;
 }
 
 function open(payload: string) {
   const parts = payload.split(':');
-  if (parts.length !== 5 || parts[0] !== 'enc' || parts[1] !== 'v1') throw new Error('seal');
-  const decipher = createDecipheriv('aes-256-gcm', SETTINGS_SECRET, Buffer.from(parts[2], 'base64'));
+  if (parts.length !== 5 || parts[0] !== 'enc' || (parts[1] !== 'v1' && parts[1] !== 'v2')) throw new Error('seal');
+  const decipher = createDecipheriv('aes-256-gcm', sealKey(parts[1]), Buffer.from(parts[2], 'base64'));
   decipher.setAuthTag(Buffer.from(parts[3], 'base64'));
   return Buffer.concat([decipher.update(Buffer.from(parts[4], 'base64')), decipher.final()]).toString('utf8');
 }
 
 async function remoteSettings(): Promise<IntakeSettings | null> {
   try {
-    const res = await fetch(`${LIVE_API}/content/strings?locale=nl`, { cache: 'no-store' });
+    const res = await fetch(`${LIVE_API}/model-intake-settings/strings?locale=nl`, { headers: runtimeHeaders(), cache: 'no-store' });
     if (!res.ok) return null;
     const rows = (await res.json()) as Array<{ key?: string; value?: string }>;
     const row = rows.find((item) => item.key === SETTINGS_KEY);
@@ -383,7 +395,7 @@ export async function rememberPaymentReminder(paymentId: string, token: string) 
 async function listArchived() {
   if (archiveCache && Date.now() - archiveCache.at < 8000) return archiveCache.rows;
   try {
-    const res = await fetch(`${LIVE_API}/content/strings?locale=en`, { cache: 'no-store' });
+    const res = await fetch(`${LIVE_API}/model-intake-settings/strings?locale=en`, { headers: runtimeHeaders(), cache: 'no-store' });
     if (!res.ok) return [] as IntakeRecord[];
     const rows = (await res.json()) as Array<{ key?: string; value?: string }>;
     const parsed = rows

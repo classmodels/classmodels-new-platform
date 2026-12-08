@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { JwtPayload } from '../auth/jwt.strategy';
 import { Permissions } from '../auth/permissions.decorator';
 import { PermissionsGuard } from '../auth/permissions.guard';
+import { MaisonAi } from './maison.ai';
 import { MaisonService } from './maison.service';
 import { MaisonStore } from './maison.store';
 
@@ -85,6 +86,7 @@ export class AdminMaisonController {
   constructor(
     private readonly maison: MaisonService,
     private readonly store: MaisonStore,
+    private readonly ai: MaisonAi,
   ) {}
 
   @Get()
@@ -97,6 +99,12 @@ export class AdminMaisonController {
   @Permissions('admin.users.write', 'admin.billing.read')
   settings(@Body() body: any) {
     return this.store.saveSettings(body);
+  }
+
+  @Post('sleutel')
+  @Permissions('admin.users.write', 'admin.billing.read')
+  key(@Body() body: any) {
+    return this.ai.saveKey(body?.key);
   }
 
   @Post('tegoed/:userId')

@@ -8,14 +8,13 @@ import {
   Param,
   Post,
   StreamableFile,
-  UnauthorizedException,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { PrismaService } from '../prisma/prisma.service';
-import { MODEL_INTAKE_RUNTIME_TOKEN } from './admin-model-intake-settings.controller';
+import { assertInternal } from '../auth/internal-secret';
 
 const SLOTS = ['full', 'face', 'side'] as const;
 
@@ -72,8 +71,8 @@ export class AdminModelIntakeController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('model-intake/runtime')
-  async list(@Headers('x-cm-model-intake') header?: string) {
-    this.assertRuntime(header);
+  async list(@Headers('x-cm-internal') header?: string) {
+    assertInternal(header);
     await this.prisma.ensureModelIntake();
     const rows = await this.prisma.$queryRaw<IntakeRow[]>`
       SELECT id, createdAt, firstName, lastName, email, gender, ageGroup, heightCm, childAge,
@@ -85,8 +84,8 @@ export class AdminModelIntakeController {
   }
 
   @Get('model-intake/runtime/by-payment/:paymentId')
-  async byPayment(@Headers('x-cm-model-intake') header: string | undefined, @Param('paymentId') paymentId: string) {
-    this.assertRuntime(header);
+  async byPayment(@Headers('x-cm-internal') header: string | undefined, @Param('paymentId') paymentId: string) {
+    assertInternal(header);
     await this.prisma.ensureModelIntake();
     const rows = await this.prisma.$queryRaw<IntakeRow[]>`
       SELECT id, createdAt, firstName, lastName, email, gender, ageGroup, heightCm, childAge,
@@ -100,8 +99,8 @@ export class AdminModelIntakeController {
   }
 
   @Get('model-intake/runtime/:id')
-  async one(@Headers('x-cm-model-intake') header: string | undefined, @Param('id') id: string) {
-    this.assertRuntime(header);
+  async one(@Headers('x-cm-internal') header: string | undefined, @Param('id') id: string) {
+    assertInternal(header);
     const row = await this.find(id);
     if (!row) throw new NotFoundException();
     return toRecord(row);
@@ -109,11 +108,11 @@ export class AdminModelIntakeController {
 
   @Get('model-intake/runtime/:id/photo/:slot')
   async photo(
-    @Headers('x-cm-model-intake') header: string | undefined,
+    @Headers('x-cm-internal') header: string | undefined,
     @Param('id') id: string,
     @Param('slot') slot: string,
   ) {
-    this.assertRuntime(header);
+    assertInternal(header);
     if (!SLOTS.includes(slot as (typeof SLOTS)[number])) throw new NotFoundException();
     await this.prisma.ensureModelIntake();
     const rows = await this.prisma.$queryRaw<Array<{ mime: string; data: string }>>`
@@ -135,11 +134,11 @@ export class AdminModelIntakeController {
     }),
   )
   async upsert(
-    @Headers('x-cm-model-intake') header: string | undefined,
+    @Headers('x-cm-internal') header: string | undefined,
     @Body() body: { meta?: string },
     @UploadedFiles() files?: Express.Multer.File[],
   ) {
-    this.assertRuntime(header);
+    assertInternal(header);
     let meta: Record<string, unknown>;
     try {
       meta = JSON.parse(String(body?.meta || '')) as Record<string, unknown>;
@@ -211,10 +210,6 @@ export class AdminModelIntakeController {
       `;
     }
     return { ok: true, id };
-  }
-
-  private assertRuntime(header?: string) {
-    if (header !== MODEL_INTAKE_RUNTIME_TOKEN) throw new UnauthorizedException();
   }
 
   private async find(id: string) {

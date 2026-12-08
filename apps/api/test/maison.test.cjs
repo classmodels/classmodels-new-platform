@@ -166,3 +166,25 @@ test('scores: te weinig gezien geeft geen cijfer', () => {
   assert.equal(heightScore(160, 'vrouw'), 3);
   assert.equal(heightScore(176, ''), null);
 });
+
+test('de OpenAI-sleutel staat versleuteld en alleen een geldige wordt bewaard', async () => {
+  const { store, svc } = await world();
+  const { MaisonAi } = require(`${dist}/maison/maison.ai`);
+  const ai = new MaisonAi({ ensureModelIntakeSettings: async () => {}, $queryRawUnsafe: async () => [] }, store);
+  const real = globalThis.fetch;
+  const key = 'sk-proj-' + 'a'.repeat(40);
+  try {
+    globalThis.fetch = async () => ({ ok: false, status: 401 });
+    await assert.rejects(ai.saveKey(key));
+    await assert.rejects(ai.saveKey('xai-123'));
+    assert.equal(await store.aiKey(), '');
+    globalThis.fetch = async () => ({ ok: true, status: 200 });
+    await ai.saveKey(key);
+  } finally { globalThis.fetch = real; }
+  assert.equal(await ai.key(), key);
+  const raw = await store.rows('SELECT data FROM MaisonSettings WHERE id = 2');
+  assert.ok(!raw[0].data.includes('sk-'));
+  await store.saveSettings({ enabled: true });
+  assert.ok(!JSON.stringify(await svc.adminOverview()).includes(key));
+  assert.equal(await ai.key(), key);
+});

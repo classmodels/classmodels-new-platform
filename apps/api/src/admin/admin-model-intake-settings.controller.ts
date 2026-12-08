@@ -1,11 +1,9 @@
-import { Body, Controller, Get, Headers, Patch, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Patch, Query, UseGuards } from '@nestjs/common';
+import { assertInternal, INTERNAL_PREFIX } from '../auth/internal-secret';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Permissions } from '../auth/permissions.decorator';
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { PrismaService } from '../prisma/prisma.service';
-
-/** Alleen de website-server kent dit. Staat niet in de browser. */
-export const MODEL_INTAKE_RUNTIME_TOKEN = 'cm-model-intake-runtime-v1';
 
 type SettingsRow = {
   openaiKey: string | null;
@@ -45,8 +43,8 @@ export class AdminModelIntakeSettingsController {
   }
 
   @Patch('model-intake-settings/runtime')
-  runtimeSave(@Headers('x-cm-model-intake') header: string | undefined, @Body() body: Partial<SettingsRow>) {
-    if (header !== MODEL_INTAKE_RUNTIME_TOKEN) throw new UnauthorizedException();
+  runtimeSave(@Headers('x-cm-internal') header: string | undefined, @Body() body: Partial<SettingsRow>) {
+    assertInternal(header);
     return this.save(body);
   }
 
@@ -87,9 +85,19 @@ export class AdminModelIntakeSettingsController {
     return { ok: true, hasOpenai: Boolean(openaiKey) };
   }
 
+  /** De interne teksten, die niet meer in de publieke lijst staan. */
+  @Get('model-intake-settings/strings')
+  strings(@Headers('x-cm-internal') header: string | undefined, @Query('locale') locale?: string) {
+    assertInternal(header);
+    return this.prisma.contentString.findMany({
+      where: { key: { startsWith: INTERNAL_PREFIX }, locale: locale === 'en' ? 'en' : 'nl' },
+      select: { key: true, value: true },
+    });
+  }
+
   @Get('model-intake-settings/runtime')
-  async runtime(@Headers('x-cm-model-intake') header?: string) {
-    if (header !== MODEL_INTAKE_RUNTIME_TOKEN) throw new UnauthorizedException();
+  async runtime(@Headers('x-cm-internal') header?: string) {
+    assertInternal(header);
     const row = await this.read();
     return {
       openaiKey: row?.openaiKey || '',

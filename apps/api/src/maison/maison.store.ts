@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { seal, unseal } from '../assistant/assistant.store';
 import { PrismaService } from '../prisma/prisma.service';
 
 const now = () => new Date().toISOString();
@@ -76,6 +77,17 @@ export class MaisonStore {
       if (!row) await this.run('INSERT INTO MaisonSettings (id, data) VALUES (1, ?)', data);
     }
     return s;
+  }
+
+  /** De OpenAI-sleutel: versleuteld, in een eigen rij, en nooit mee met de instellingen naar de browser. */
+  async aiKey(): Promise<string> {
+    const [row] = await this.rows<{ data: string }>('SELECT data FROM MaisonSettings WHERE id = 2');
+    return (row && unseal(row.data)) || '';
+  }
+
+  async saveAiKey(key: string) {
+    await this.run('DELETE FROM MaisonSettings WHERE id = 2');
+    if (key) await this.run('INSERT INTO MaisonSettings (id, data) VALUES (2, ?)', seal(key));
   }
 
   // ------------------------------------------------------------------ tegoed

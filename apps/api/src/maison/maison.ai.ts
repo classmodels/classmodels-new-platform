@@ -1,16 +1,37 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { MaisonStore } from './maison.store';
 
 const OPENAI = 'https://api.openai.com/v1';
 
-/** Praat met OpenAI. De sleutel is die van de backsite (Modellenanalyses) en verlaat de server niet. */
+/** Praat met OpenAI. De sleutel staat in de backsite bij Maison Match en verlaat de server niet. */
 @Injectable()
 export class MaisonAi {
   private readonly log = new Logger(MaisonAi.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly store: MaisonStore,
+  ) {}
+
+  /** Bewaart de sleutel pas als OpenAI ze aanvaardt. Een lege sleutel wist ze. */
+  async saveKey(input: unknown) {
+    const key = typeof input === 'string' ? input.trim() : '';
+    if (key) {
+      if (!/^sk-[\w-]{20,400}$/.test(key)) throw new BadRequestException('Dit is geen OpenAI-sleutel. Ze begint met sk-');
+      const res = await fetch(`${OPENAI}/models`, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(20_000) }).catch(() => null);
+      if (!res) throw new BadRequestException('OpenAI is even niet bereikbaar. Probeer straks opnieuw.');
+      // 403: een sleutel met beperkte rechten mag de lijst niet zien, maar kan wel geldig zijn.
+      if (res.status === 401) throw new BadRequestException('OpenAI aanvaardt deze sleutel niet. Kopieer ze opnieuw.');
+      if (!res.ok && res.status !== 403) throw new BadRequestException('OpenAI is even niet bereikbaar. Probeer straks opnieuw.');
+    }
+    await this.store.saveAiKey(key);
+    return { ok: true };
+  }
 
   async key(): Promise<string> {
+    const own = await this.store.aiKey();
+    if (own) return own;
     const env = process.env.OPENAI_API_KEY?.trim();
     if (env) return env;
     await this.prisma.ensureModelIntakeSettings();
@@ -34,7 +55,9 @@ export class MaisonAi {
     const err = new BadRequestException(
       /moderation|content_policy|safety/i.test(code)
         ? 'Deze foto of wens mag niet bewerkt worden. Kies een andere.'
-        : 'De AI is even niet bereikbaar. Probeer later opnieuw.',
+        : code === 'insufficient_quota'
+          ? 'Het AI-tegoed van Class-Models is op. Verwittig Class-Models.'
+          : 'De AI is even niet bereikbaar. Probeer later opnieuw.',
     );
     throw Object.assign(err, { param: data?.error?.param });
   }

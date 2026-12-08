@@ -25,6 +25,8 @@ export default function AdminMaisonMatchPage() {
   const [msg, setMsg] = useState('');
   const [print, setPrint] = useState<{ id: string; name: string; email: string; count: string; note: string } | null>(null);
   const [sending, setSending] = useState(false);
+  const [key, setKey] = useState('');
+  const [checking, setChecking] = useState(false);
   const write = can('admin.users.write') && can('admin.billing.read');
 
   const load = useCallback(async () => {
@@ -61,7 +63,7 @@ export default function AdminMaisonMatchPage() {
       {msg ? <p className="rounded border border-line bg-white px-4 py-3 text-sm text-ink" role="status">{msg}</p> : null}
       {!d.ready ? (
         <p className="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          De OpenAI-sleutel ontbreekt. Vul ze in bij Modellenanalyses, Instellingen.
+          De AI werkt nog niet. Vul hieronder je OpenAI-sleutel in.
         </p>
       ) : null}
 
@@ -116,6 +118,43 @@ export default function AdminMaisonMatchPage() {
             </button>
           </div>
         </section>
+      ) : null}
+
+      {write ? (
+        <form
+          className="rounded-lg border border-line bg-white p-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (checking || !key.trim()) return;
+            setChecking(true);
+            void act(
+              async () => {
+                await adminFetch('/admin/maison/sleutel', token, { method: 'POST', body: JSON.stringify({ key: key.trim() }) });
+                setKey('');
+              },
+              'De sleutel is bewaard.',
+            ).finally(() => setChecking(false));
+          }}
+        >
+          <h2 className="text-[15px] font-semibold text-ink">OpenAI-sleutel</h2>
+          <p className="mt-1 text-sm text-muted">
+            {d.ready ? 'Er is een sleutel ingesteld. Plak een nieuwe om ze te vervangen.' : 'Plak je sleutel van platform.openai.com.'}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input
+              type="password"
+              autoComplete="new-password"
+              aria-label="OpenAI-sleutel"
+              className="min-w-0 flex-1 border border-line px-3 py-2 text-ink"
+              placeholder="sk-…"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+            />
+            <button type="submit" disabled={checking || !key.trim()} className="rounded bg-burgundy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+              {checking ? 'Controleren…' : 'Bewaren'}
+            </button>
+          </div>
+        </form>
       ) : null}
 
       <section className="rounded-lg border border-line bg-white">
