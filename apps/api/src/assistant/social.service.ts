@@ -216,7 +216,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       stream: undefined as never,
     };
     const saved = await this.media.saveFile(file as Express.Multer.File, null, folder.id);
-    const id = String(saved.id ?? saved.assetId ?? '');
+    const id = String(saved.id ?? '');
     if (!id) throw new BadRequestException('De foto kon niet bewaard worden.');
     return { id, name: originalName, url: this.photoUrl(id) };
   }
