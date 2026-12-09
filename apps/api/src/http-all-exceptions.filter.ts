@@ -43,7 +43,10 @@ export class HttpAllExceptionsFilter implements ExceptionFilter {
       });
     }
 
-    if (code === 'P2021' || /does not exist|existiert nicht|n\'existe pas|Table .* doesn\'t exist/i.test(rawMsg)) {
+    if (
+      code === 'P2021' ||
+      /Table .* doesn.?t exist|existiert nicht|n\'existe pas|relation \".+\" does not exist|Unknown table/i.test(rawMsg)
+    ) {
       return res.status(HttpStatus.SERVICE_UNAVAILABLE).json({
         message:
           'Database-tabellen ontbreken nog (migratie). Herstart/deploy de API zodat prisma migrate + ensure-schema draaien, of run npm run db:deploy.',

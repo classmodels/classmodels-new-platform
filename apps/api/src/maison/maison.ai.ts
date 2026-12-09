@@ -60,7 +60,13 @@ export class MaisonAi {
           : 'De AI is even niet bereikbaar. Probeer later opnieuw.',
     );
     const detail = String(data?.error?.message ?? '').replace(/sk-\S+/g, 'sk-…').slice(0, 300);
-    throw Object.assign(err, { detail: `${res.status} ${detail}`, noModel: code === 'model_not_found' || res.status === 404 || (res.status === 403 && /model|verif/i.test(detail)) });
+    // OpenAI antwoordt vaak 400 met "does not exist or you do not have access" i.p.v. code model_not_found.
+    const noModel =
+      code === 'model_not_found' ||
+      res.status === 404 ||
+      /does not exist|not have access|unknown model|invalid model/i.test(detail) ||
+      (res.status === 403 && /model|verif/i.test(detail));
+    throw Object.assign(err, { detail: `${res.status} ${detail}`, noModel });
   }
 
   /** OpenAI stopt geregeld met modellen. Bestaat het eerste niet (meer) voor deze sleutel, dan het volgende. */
@@ -120,17 +126,31 @@ export class MaisonAi {
 
   /** Nieuwe foto maken (geen bestaande bewerken). Voor reclame op Facebook/Instagram. */
   async generate(prompt: string, size = '1024x1536'): Promise<Buffer> {
-    const data = await this.first([process.env.MAISON_IMAGE_MODEL, 'gpt-image-2.6-sunburst', 'gpt-image-2', 'gpt-image-1'], (model) =>
-      this.call('/images/generations', {
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          prompt,
-          size,
-          quality: 'high',
-          output_format: 'jpeg',
-        }),
-      }),
+    const data = await this.first(
+      [process.env.MAISON_IMAGE_MODEL, 'gpt-image-1.5', 'gpt-image-1', 'dall-e-3'],
+      (model) => {
+        const dalle = /^dall-e/i.test(model);
+        // dall-e-3: 1024x1792 i.p.v. 1024x1536; response_format i.p.v. output_format.
+        const body = dalle
+          ? {
+              model,
+              prompt,
+              size: size === '1024x1536' || size === '1024x1792' ? '1024x1792' : '1024x1024',
+              quality: 'hd',
+              response_format: 'b64_json',
+            }
+          : {
+              model,
+              prompt,
+              size,
+              quality: 'high',
+              output_format: 'jpeg',
+            };
+        return this.call('/images/generations', {
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      },
     );
     const b64 = data?.data?.[0]?.b64_json;
     if (typeof b64 !== 'string') throw new BadRequestException('De AI gaf geen foto terug.');
