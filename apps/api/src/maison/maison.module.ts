@@ -13,5 +13,6 @@ import { MaisonStore } from './maison.store';
   imports: [PrismaModule, AuthModule, MediaModule, PaymentsModule, PortalModule],
   controllers: [MaisonController, AdminMaisonController],
   providers: [MaisonAi, MaisonStore, MaisonService],
+  exports: [MaisonAi],
 })
 export class MaisonModule {}

@@ -105,6 +105,18 @@ export class AssistantController {
     return this.social.configure(body ?? {});
   }
 
+  /** Upload of AI-foto in map Reclame. Body: { imageBase64, name? } of { prompt, branch? }. */
+  @Post('social/photo')
+  photo(@Body() body: any) {
+    return this.social.savePhoto(body ?? {});
+  }
+
+  /** Tekst (en bij ads titel) schrijven bij een foto. Body: { photoId, branch?, wish?, earlier?, ad? }. */
+  @Post('social/caption')
+  caption(@Body() body: any) {
+    return this.social.captionFromPhoto(body ?? {});
+  }
+
   @Post('social/posts')
   post(@Body() body: any) {
     return this.social.savePost(body ?? {});

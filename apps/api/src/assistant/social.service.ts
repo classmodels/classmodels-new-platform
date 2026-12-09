@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import sharp from 'sharp';
+import { MaisonAi } from '../maison/maison.ai';
 import { MediaService } from '../media/media.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AssistantStore, cryptoId, now, seal, signAsset, unseal } from './assistant.store';
@@ -44,6 +45,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly store: AssistantStore,
     private readonly media: MediaService,
+    private readonly ai: MaisonAi,
   ) {}
 
   onModuleInit() {
@@ -188,6 +190,109 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     const asset = typeof id === 'string' ? await this.prisma.mediaAsset.findFirst({ where: { id, hardDeleted: false, folder: { slug: SOCIAL_FOLDER } }, select: { id: true } }) : null;
     if (!asset) throw new BadRequestException('Deze foto staat niet in de map Reclame.');
     return asset.id;
+  }
+
+  private async reclameFolder() {
+    return this.prisma.mediaFolder.upsert({
+      where: { slug: SOCIAL_FOLDER },
+      update: {},
+      create: { slug: SOCIAL_FOLDER, label: 'Reclame (mag op Facebook en Instagram)' },
+    });
+  }
+
+  private async storeJpeg(buffer: Buffer, originalName: string) {
+    const folder = await this.reclameFolder();
+    const jpeg = await sharp(buffer).rotate().resize(1440, 1800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
+    const file = {
+      fieldname: 'file',
+      originalname: originalName.replace(/\.[^.]+$/, '') + '.jpg',
+      encoding: '7bit',
+      mimetype: 'image/jpeg',
+      size: jpeg.length,
+      buffer: jpeg,
+      destination: '',
+      filename: '',
+      path: '',
+      stream: undefined as never,
+    };
+    const saved = await this.media.saveFile(file as Express.Multer.File, null, folder.id);
+    const id = String(saved.id ?? saved.assetId ?? '');
+    if (!id) throw new BadRequestException('De foto kon niet bewaard worden.');
+    return { id, name: originalName, url: this.photoUrl(id) };
+  }
+
+  /** Upload (base64) of AI-foto maken; komt in map Reclame. */
+  async savePhoto(input: Json) {
+    const prompt = String(input.prompt ?? '').trim();
+    const raw = String(input.imageBase64 ?? input.image ?? '').replace(/^data:image\/[a-zA-Z+]+;base64,/, '').trim();
+    if (raw) {
+      let buf: Buffer;
+      try {
+        buf = Buffer.from(raw, 'base64');
+      } catch {
+        throw new BadRequestException('Deze foto kon niet gelezen worden.');
+      }
+      if (buf.length < 100 || buf.length > 12_000_000) throw new BadRequestException('Kies een foto tussen 1 KB en 12 MB.');
+      const name = String(input.name ?? 'upload-reclame.jpg').trim().slice(0, 120) || 'upload-reclame.jpg';
+      return this.storeJpeg(buf, name);
+    }
+    if (!prompt) throw new BadRequestException('Geef een prompt of upload een foto.');
+    const branch = String(input.branch ?? '').trim();
+    const full =
+      `Fotorealistische reclamefoto voor Class-Models (Belgisch modellenbureau). ` +
+      `Geen tekst in beeld, geen logo, geen watermerk, geen naaktheid. ` +
+      `Onderwerp: ${branch || 'model worden'}. Wens: ${prompt}`.slice(0, 1200);
+    const made = await this.ai.generate(full, '1024x1536');
+    return this.storeJpeg(made, `ai-${Date.now()}.jpg`);
+  }
+
+  /** Schrijft Facebook/Instagram-tekst (en optioneel advertentietitel) bij een foto. */
+  async captionFromPhoto(input: Json) {
+    const photoId = await this.assertPhoto(input.photoId);
+    const branch = String(input.branch ?? 'Model worden').trim() || 'Model worden';
+    const wish = String(input.wish ?? '').trim();
+    const earlier = Array.isArray(input.earlier) ? input.earlier.map((x: unknown) => String(x ?? '').trim()).filter(Boolean).slice(0, 5) : [];
+    const ad = input.ad === true;
+    const bytes = await this.photo(photoId);
+    const small = await sharp(bytes).resize(900, 1125, { fit: 'inside' }).jpeg({ quality: 80 }).toBuffer();
+    const result = await this.ai.json<{ text: string; headline?: string }>(
+      {
+        system:
+          'Je schrijft voor Class-Models, Belgisch modellenbureau (class-models.be), in het Nederlands van Vlaanderen. ' +
+          'Warm, eerlijk, ruim opgezet. Verzin nooit prijzen, data, beloftes, namen of resultaten. ' +
+          'Geen lichaam, gewicht of afkomst. Kopieer nooit eerdere berichten; openingszin en invalshoek moeten anders zijn. ' +
+          (ad
+            ? 'Antwoord alleen JSON: {"headline":"max 40 tekens","text":"max 90 woorden met witregels"}. '
+            : 'Antwoord alleen JSON: {"text":"max 60 woorden, daarna 2-4 hashtags"}. Verwijs naar class-models.be.'),
+        user: [
+          `Onderwerp: ${branch}.`,
+          wish ? `Extra prompt / richting: ${wish}` : '',
+          earlier.length ? `Maak iets anders dan:\n${earlier.join('\n---\n')}` : '',
+          'Schrijf bij wat je op de foto ziet; laat tekst en beeld bij elkaar passen.',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      },
+      [small],
+      ad
+        ? {
+            type: 'object',
+            additionalProperties: false,
+            required: ['headline', 'text'],
+            properties: { headline: { type: 'string' }, text: { type: 'string' } },
+          }
+        : {
+            type: 'object',
+            additionalProperties: false,
+            required: ['text'],
+            properties: { text: { type: 'string' } },
+          },
+    );
+    const text = String(result.text ?? '').trim();
+    if (!text) throw new BadRequestException('Er kwam geen tekst uit de foto.');
+    let headline = String(result.headline ?? '').trim();
+    if (headline.length > 60) headline = headline.slice(0, 60);
+    return { photoId, text, ...(ad ? { headline: headline || branch } : {}) };
   }
 
   // --------------------------------------------------------------- berichten

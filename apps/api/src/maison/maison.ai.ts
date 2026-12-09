@@ -117,4 +117,23 @@ export class MaisonAi {
     if (typeof b64 !== 'string') throw new BadRequestException('De AI gaf geen foto terug.');
     return Buffer.from(b64, 'base64');
   }
+
+  /** Nieuwe foto maken (geen bestaande bewerken). Voor reclame op Facebook/Instagram. */
+  async generate(prompt: string, size = '1024x1536'): Promise<Buffer> {
+    const data = await this.first([process.env.MAISON_IMAGE_MODEL, 'gpt-image-2.6-sunburst', 'gpt-image-2', 'gpt-image-1'], (model) =>
+      this.call('/images/generations', {
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          prompt,
+          size,
+          quality: 'high',
+          output_format: 'jpeg',
+        }),
+      }),
+    );
+    const b64 = data?.data?.[0]?.b64_json;
+    if (typeof b64 !== 'string') throw new BadRequestException('De AI gaf geen foto terug.');
+    return Buffer.from(b64, 'base64');
+  }
 }
