@@ -33,6 +33,7 @@ export const ASSISTANT_ROUTES: Rule[] = [
   write('DELETE', `admin/agenda/(open-days|closed-days)/${ID}`),
   write('PATCH', `admin/briefs/${ID}`),
   write('PATCH', `admin/briefs/model-responses/${ID}`, ['status']),
+  write('DELETE', `admin/briefs/model-responses/${ID}`),
   write('POST', 'admin/comms/preview'),
   write('POST', 'admin/comms/send'),
   write('POST', `admin/comms/campaigns/${ID}/(process-batch|retry-failed)`),
