@@ -131,6 +131,18 @@ export class AdminBulkCommsController {
     return this.comms.processCampaignBatch(id, { retryFailed: true });
   }
 
+  @Delete('campaigns/:id')
+  @Permissions('admin.push.send')
+  deleteCampaign(@Param('id') id: string) {
+    return this.comms.deleteCampaigns([id]);
+  }
+
+  @Post('campaigns/delete')
+  @Permissions('admin.push.send')
+  deleteCampaigns(@Body() body: { ids?: string[] }) {
+    return this.comms.deleteCampaigns(Array.isArray(body?.ids) ? body.ids : []);
+  }
+
   @Get('unsubscribes')
   @Permissions('admin.push.send')
   unsubscribes() {

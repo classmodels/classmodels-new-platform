@@ -36,8 +36,13 @@ export const ASSISTANT_ROUTES: Rule[] = [
   write('POST', 'admin/comms/preview'),
   write('POST', 'admin/comms/send'),
   write('POST', `admin/comms/campaigns/${ID}/(process-batch|retry-failed)`),
+  write('POST', 'admin/comms/campaigns/delete', ['ids']),
+  write('DELETE', `admin/comms/campaigns/${ID}`),
   write('POST', 'admin/push/broadcast', ['title', 'body', 'audienceKind', 'listId']),
   write('POST', 'admin/tryout-modeshow/(mail|push)'),
+  write('POST', `admin/tryout-modeshow/registrations/${ID}/reset`),
+  write('PATCH', `admin/tryout-modeshow/registrations/${ID}`, ['interestStatus']),
+  write('DELETE', `admin/tryout-modeshow/registrations/${ID}`),
   write('PATCH', `admin/reviews/${ID}`, ['approved', 'visible']),
   write('POST', `admin/modeshow-tickets/orders/${ID}/resend`),
 ];

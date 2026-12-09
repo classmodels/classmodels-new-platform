@@ -203,7 +203,7 @@ export class AssistantService {
       })),
       ...tryout.map((t) => ({
         id: t.id, kind: 'tryout', group: 'Try-out modeshow', color: null, name: fullName(t.user), email: t.user.email, phone: t.user.phone,
-        at: t.updatedAt, startAt: null, status: interest[t.interestStatus] ?? t.interestStatus,
+        at: t.updatedAt, startAt: null, status: interest[t.interestStatus] ?? t.interestStatus, statusKey: t.interestStatus,
       })),
       ...openDay.map((o) => ({ id: o.id, kind: 'openday', group: 'Open modellendag', color: null, name: o.name, email: o.email, phone: o.phone, at: o.createdAt, startAt: null, status: `${o.timeSlot}, ${o.age} jaar` })),
       ...orders.map((o) => ({

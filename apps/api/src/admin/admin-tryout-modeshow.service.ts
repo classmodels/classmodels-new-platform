@@ -323,6 +323,25 @@ export class AdminTryoutModeshowService {
     return { ok: true, deletedId: id };
   }
 
+  /** Handmatig status zetten (betaald / geïnteresseerd / afgewezen) — zelfde data als de site. */
+  async setRegistrationInterest(id: string, interestStatus: 'interested' | 'paid' | 'declined') {
+    const existing = await this.prisma.tryoutModeshowRegistration.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException('Inschrijving niet gevonden');
+    await this.prisma.tryoutModeshowRegistration.update({
+      where: { id },
+      data: {
+        interestStatus,
+        declineReason: interestStatus === 'declined' ? existing.declineReason : null,
+        ...(interestStatus === 'paid'
+          ? { paymentStatus: 'paid', termsAcceptedAt: existing.termsAcceptedAt ?? new Date() }
+          : interestStatus === 'interested'
+            ? { paymentStatus: null, molliePaymentId: null, isFree: false }
+            : { paymentStatus: null, molliePaymentId: null }),
+      },
+    });
+    return { ok: true, id, interestStatus };
+  }
+
   /** Inschrijving ongedaan maken: terugzetten naar geen keuze (rij blijft of wordt gewist). */
   async resetRegistration(id: string, opts?: { deleteRow?: boolean }) {
     const existing = await this.prisma.tryoutModeshowRegistration.findUnique({ where: { id } });

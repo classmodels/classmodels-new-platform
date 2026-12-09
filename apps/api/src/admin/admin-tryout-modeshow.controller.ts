@@ -138,6 +138,11 @@ class CreateTryoutCouponDto {
   note?: string | null;
 }
 
+class PatchTryoutRegistrationDto {
+  @IsIn(['interested', 'paid', 'declined'])
+  interestStatus!: 'interested' | 'paid' | 'declined';
+}
+
 class PatchTryoutCouponDto {
   @IsOptional()
   @IsIn(['percent', 'fixed'])
@@ -200,6 +205,12 @@ export class AdminTryoutModeshowController {
   @Permissions('admin.billing.write')
   deleteRegistration(@Param('id') id: string) {
     return this.tryoutAdmin.deleteRegistration(id);
+  }
+
+  @Patch('registrations/:id')
+  @Permissions('admin.billing.write')
+  patchRegistration(@Param('id') id: string, @Body() dto: PatchTryoutRegistrationDto) {
+    return this.tryoutAdmin.setRegistrationInterest(id, dto.interestStatus);
   }
 
   @Post('registrations/:id/reset')

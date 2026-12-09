@@ -22,9 +22,11 @@ export type SocialSettings = {
   /** De assistent mag zelf advertenties starten, binnen het maandbedrag. */
   adsAutopilot: boolean;
   monthlyCapCents: number;
+  /** Vrije notities voor de toon/genre van gegenereerde advertenties. */
+  adStyleNotes: string;
 };
 
-const DEFAULTS: SocialSettings = { autopilot: false, postsPerWeek: 3, adsAutopilot: false, monthlyCapCents: 0 };
+const DEFAULTS: SocialSettings = { autopilot: false, postsPerWeek: 3, adsAutopilot: false, monthlyCapCents: 0, adStyleNotes: '' };
 export const SOCIAL_FOLDER = 'reclame';
 const SITE = /^https:\/\/(www\.)?class-models\.be(\/|$)/i;
 
@@ -79,6 +81,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
       adsAutopilot: s.adsAutopilot,
       monthlyCapCents: s.monthlyCapCents,
       monthPlannedCents: await this.planned(),
+      adStyleNotes: s.adStyleNotes ?? '',
     };
   }
 
@@ -88,6 +91,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     if (typeof input.adsAutopilot === 'boolean') s.adsAutopilot = input.adsAutopilot;
     if (Number.isInteger(input.postsPerWeek)) s.postsPerWeek = Math.min(14, Math.max(0, input.postsPerWeek));
     if (Number.isInteger(input.monthlyCapCents)) s.monthlyCapCents = Math.min(500_000, Math.max(0, input.monthlyCapCents));
+    if (typeof input.adStyleNotes === 'string') s.adStyleNotes = input.adStyleNotes.trim().slice(0, 2000);
     await this.saveSettings(s);
     return this.view();
   }

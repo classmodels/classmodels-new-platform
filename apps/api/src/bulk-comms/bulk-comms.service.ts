@@ -710,6 +710,8 @@ export class BulkCommsService {
         id: true,
         channel: true,
         subject: true,
+        bodyHtml: true,
+        bodySms: true,
         sentCount: true,
         failedCount: true,
         skippedCount: true,
@@ -721,6 +723,14 @@ export class BulkCommsService {
         _count: { select: { deliveries: true } },
       },
     });
+  }
+
+  /** Verwijdert verzendingen uit de geschiedenis (leveringen gaan mee via cascade). */
+  async deleteCampaigns(ids: string[]) {
+    const unique = [...new Set(ids.map((id) => String(id || '').trim()).filter(Boolean))];
+    if (!unique.length) throw new BadRequestException('Kies minstens één verzending.');
+    const result = await this.prisma.bulkMessageCampaign.deleteMany({ where: { id: { in: unique } } });
+    return { deleted: result.count };
   }
 
   /** Opnieuw proberen in batches (zelfde patroon als verzenden). */
