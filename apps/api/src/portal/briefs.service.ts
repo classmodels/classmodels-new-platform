@@ -630,6 +630,17 @@ export class BriefsService {
     return { ok: true, id: responseId };
   }
 
+  /** Verwijdert de opdracht én alle inschrijvingen eronder. Archiveren doet dit niet. */
+  async adminDeleteBrief(id: string) {
+    const brief = await this.prisma.clientBrief.findUnique({
+      where: { id },
+      select: { id: true, title: true },
+    });
+    if (!brief) throw new NotFoundException();
+    await this.prisma.clientBrief.delete({ where: { id } });
+    return { ok: true, id };
+  }
+
   async adminSetResponseStatus(
     responseId: string,
     status: 'accepted' | 'declined',

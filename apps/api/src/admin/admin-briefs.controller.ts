@@ -126,4 +126,10 @@ export class AdminBriefsController {
   patch(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AdminUpdateBriefDto) {
     return this.briefs.adminPatch(id, { ...dto } as Record<string, unknown>);
   }
+
+  @Delete(':id')
+  @Permissions('admin.briefs.write')
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.briefs.adminDeleteBrief(id);
+  }
 }
