@@ -1034,10 +1034,18 @@ export class BriefsService {
           errors.push({ userId: uid, error: 'Geen e-mail' });
           continue;
         }
-        const { eligible } = computeBriefEligibility(shape, m.modelSheet);
-        if (!eligible) {
-          errors.push({ userId: uid, error: 'Komt niet in aanmerking' });
-          continue;
+        // Wie al is ingeschreven (of gekozen), krijgt altijd een contract —
+        // ook als het profiel niet perfect matcht op de zoekcriteria.
+        const enrolled = await this.prisma.modelBriefResponse.findFirst({
+          where: { briefId, modelUserId: uid },
+          select: { id: true },
+        });
+        if (!enrolled) {
+          const { eligible } = computeBriefEligibility(shape, m.modelSheet);
+          if (!eligible) {
+            errors.push({ userId: uid, error: 'Komt niet in aanmerking' });
+            continue;
+          }
         }
         const lines = this.contractTextLines(brief, m);
         const pdf = await buildContractPdfFromLines(lines);
