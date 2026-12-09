@@ -886,9 +886,38 @@ export class BriefsService {
         : {};
     const earnings = String(details.earningsText ?? details.verdiensten ?? '—');
     const ev = b.eventDate ? b.eventDate.toISOString().slice(0, 10) : '—';
+    const clientCompany = String(details.adminClientCompany ?? '').trim();
+    const clientName = String(details.adminClientName ?? '').trim();
+    const clientPhone = String(details.adminClientPhone ?? '').trim();
+    const clientVat = String(details.adminClientVat ?? '').trim();
+    const clientAddr = [
+      String(details.adminClientStreet ?? '').trim(),
+      String(details.adminClientNumber ?? '').trim(),
+      String(details.adminClientPostal ?? '').trim(),
+      String(details.adminClientCity ?? '').trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const jobAddr = [
+      String(details.adminJobStreet ?? '').trim(),
+      String(details.adminJobNumber ?? '').trim(),
+      String(details.adminJobPostal ?? '').trim(),
+      String(details.adminJobCity ?? '').trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
     const agencyBlock = `
       <p><strong>Class-Models</strong> (prototype)</p>
       <p>België · contact via het bureau · dit document is een demonstratie-exemplaar zonder juridische geldigheid tot ondertekening door beide partijen.</p>
+    `;
+    const clientBlock = `
+      <p><strong>Opdrachtgever / zaak</strong><br/>
+      ${clientCompany ? `Zaak: ${escapeHtml(clientCompany)}<br/>` : ''}
+      ${clientName ? `Contact: ${escapeHtml(clientName)}<br/>` : ''}
+      ${clientPhone ? `GSM: ${escapeHtml(clientPhone)}<br/>` : ''}
+      ${clientVat ? `BTW: ${escapeHtml(clientVat)}<br/>` : ''}
+      ${clientAddr ? `Adres zaak: ${escapeHtml(clientAddr)}<br/>` : ''}
+      ${jobAddr ? `Locatie opdracht: ${escapeHtml(jobAddr)}` : ''}</p>
     `;
     const modelBlock = `
       <p><strong>Model</strong> ${escapeHtml([m.firstName, m.lastName].filter(Boolean).join(' ') || m.email)}<br/>
@@ -912,6 +941,7 @@ export class BriefsService {
 <h1>Zakelijke overeenkomst (prototype)</h1>
 <p class="muted">Opdracht: <strong>${escapeHtml(b.title)}</strong> · Datum opdracht: ${escapeHtml(ev)}</p>
 <div class="box">${agencyBlock}</div>
+<div class="box">${clientBlock}</div>
 <div class="box">${modelBlock}</div>
 <h2>1. Voorwerp</h2>
 <p>Het model verbindt zich tot medewerking aan de in de opdracht beschreven prestatie, conform de briefing zoals vermeld op het platform.</p>
@@ -962,6 +992,26 @@ export class BriefsService {
     const earnings = String(details.earningsText ?? details.verdiensten ?? '—');
     const ev = b.eventDate ? b.eventDate.toISOString().slice(0, 10) : '—';
     const nm = [m.firstName, m.lastName].filter(Boolean).join(' ') || m.email;
+    const clientName = String(details.adminClientName ?? '').trim();
+    const clientCompany = String(details.adminClientCompany ?? '').trim();
+    const clientPhone = String(details.adminClientPhone ?? '').trim();
+    const clientVat = String(details.adminClientVat ?? '').trim();
+    const clientAddr = [
+      String(details.adminClientStreet ?? '').trim(),
+      String(details.adminClientNumber ?? '').trim(),
+      String(details.adminClientPostal ?? '').trim(),
+      String(details.adminClientCity ?? '').trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    const jobAddr = [
+      String(details.adminJobStreet ?? '').trim(),
+      String(details.adminJobNumber ?? '').trim(),
+      String(details.adminJobPostal ?? '').trim(),
+      String(details.adminJobCity ?? '').trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
     return [
       'CLASS-MODELS — OVEREENKOMST (PROTOTYPE / PDF)',
       '',
@@ -973,19 +1023,27 @@ export class BriefsService {
       '1. Bureau',
       'Class-Models — contact via het bureau. Dit document is een demonstratie-exemplaar tot schriftelijke bevestiging.',
       '',
-      '2. Model',
+      '2. Opdrachtgever / zaak',
+      clientCompany ? `Zaak: ${clientCompany}` : '',
+      clientName ? `Contact: ${clientName}` : '',
+      clientPhone ? `GSM: ${clientPhone}` : '',
+      clientVat ? `BTW: ${clientVat}` : '',
+      clientAddr ? `Adres zaak: ${clientAddr}` : '',
+      jobAddr ? `Locatie opdracht: ${jobAddr}` : '',
+      '',
+      '3. Model',
       `Naam: ${nm}`,
       `E-mail: ${m.email}`,
       `GSM: ${m.phone ?? '—'}`,
       `Adres (fiche): ${straat} ${postcode} ${gemeente}`.trim(),
       '',
-      '3. Voorwerp',
+      '4. Voorwerp',
       b.body.slice(0, 4000),
       '',
-      '4. Vergoeding (indicatie)',
+      '5. Vergoeding (indicatie)',
       earnings,
       '',
-      '5. Slot',
+      '6. Slot',
       'Partijen aanvaarden dat dit document automatisch werd gegenereerd als proef.',
     ].filter((x) => x !== '');
   }
