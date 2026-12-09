@@ -11,16 +11,16 @@ import { pushMijnBtwInvoiceForUser } from '../billing/mijnbtw.client';
 import { MaisonAi } from './maison.ai';
 import { Item, KINDS, Kind, MaisonStore } from './maison.store';
 import {
-  BACKGROUNDS, CHECK_PROMPT, CHECK_SCHEMA, CLOTHES, LOOKS, PORTFOLIO_SCHEMA, REPORT_SCHEMA, SIZES, StudioInput,
+  BACKGROUNDS, CHECK_PROMPT, CHECK_SCHEMA, CLOTHES, LIGHTS, LOOKS, MAKEUP, PORTFOLIO_SCHEMA, REPORT_SCHEMA, SIZES, StudioInput,
   directionScores, heightScore, portfolioPrompt, reportPrompt, studioPrompt,
 } from './maison.prompts';
 
 const FOLDER = 'maison-match';
 const PLACES = ['models', FOLDER, 'setkaarten', 'tijdelijke-uploads'];
-const MAX_UPLOADS = 60;
+const MAX_UPLOADS = 120;
 const GALLERY = 12;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STALE_MS = 12 * 60_000;
+const STALE_MS = 25 * 60_000;
 const SETCARD_DAYS = 30;
 const CARD_PHOTOS = 5;
 const CONTACT = ['Class-Models  ·  Provinciebaan 3, 2235 Hulshout  ·  www.class-models.be', 'info@class-models.be  ·  gsm +32 (0) 485 322 307'];
@@ -120,7 +120,11 @@ export class MaisonService implements OnModuleInit {
       enabled: settings.enabled || opts.admin,
       ready: Boolean(await this.ai.key()),
       adult: m.age === null ? 'onbekend' : m.age >= 18 ? 'ja' : 'nee',
-      prices: { ...settings.prices, setkaart: this.setCardPaid(items) ? 0 : settings.prices.setkaart },
+      // De beheerder test gratis.
+      free: opts.admin,
+      prices: opts.admin
+        ? Object.fromEntries(KINDS.map((k) => [k, 0]))
+        : { ...settings.prices, setkaart: this.setCardPaid(items) ? 0 : settings.prices.setkaart },
       topups: settings.topups,
       balance: await this.store.balance(userId),
       photos: (await this.photos(userId)).map((p) => ({
@@ -136,6 +140,8 @@ export class MaisonService implements OnModuleInit {
         looks: Object.entries(LOOKS).map(([id, v]) => ({ id, label: v.label })),
         backgrounds: Object.entries(BACKGROUNDS).map(([id, v]) => ({ id, label: v.label })),
         clothes: Object.entries(CLOTHES).map(([id, v]) => ({ id, label: v.label })),
+        lights: Object.entries(LIGHTS).map(([id, v]) => ({ id, label: v.label })),
+        makeup: Object.entries(MAKEUP).map(([id, v]) => ({ id, label: v.label })),
       },
       card: {
         saved: items.find((i) => i.kind === 'setkaart' && i.status === 'done' && Array.isArray(i.result?.photos))?.result ?? null,
@@ -229,7 +235,7 @@ export class MaisonService implements OnModuleInit {
     if (m.age < 18) throw new ForbiddenException('De AI-onderdelen zijn er alleen voor modellen vanaf 18 jaar.');
     if (body?.consent !== true) throw new BadRequestException('Vink eerst aan dat je foto’s door de AI verwerkt mogen worden.');
     if (!(await this.ai.key())) throw new BadRequestException('Maison Match is nog niet klaar voor gebruik.');
-    if ((await this.items(userId)).filter((i) => i.status === 'running').length >= 6) throw new BadRequestException('Er zijn al zes opdrachten bezig. Wacht even.');
+    if ((await this.items(userId)).filter((i) => i.status === 'running').length >= 12) throw new BadRequestException('Er zijn al twaalf opdrachten bezig. Wacht even.');
 
     const input = await this.check(userId, kind, body?.input);
     const price = opts.admin ? 0 : settings.prices[kind];
@@ -258,20 +264,30 @@ export class MaisonService implements OnModuleInit {
       return { ...photos, goal: text(input?.goal, 300) };
     }
     if (kind === 'portfolio') {
-      const photos = await this.own(userId, input?.photos, 3, 24);
+      const photos = await this.own(userId, input?.photos, 3, 50);
       const count = Number(input?.count);
       if (!Number.isInteger(count) || count < 3 || count > GALLERY || count > photos.length) throw new BadRequestException('Kies een aantal dat past bij je foto’s.');
       return { photos: photos.map((p) => p.id), count, goal: text(input?.goal, 120) || 'een veelzijdig portfolio' };
     }
     const [photo] = await this.own(userId, [input?.assetId], 1, 1);
     const pick = (v: unknown, from: object, fallback: string) => (typeof v === 'string' && Object.hasOwn(from, v) ? v : fallback);
+    const refs = async (v: unknown, max: number) => (Array.isArray(v) && v.length ? (await this.own(userId, v, 1, max)).map((p) => p.id) : []);
+    const clothesRefs = await refs(input?.clothesRefs, 3);
     const out: StudioInput = {
       assetId: photo.id,
+      clothesRefs,
+      styleRefs: await refs(input?.styleRefs, 2),
+      light: pick(input?.light, LIGHTS, 'houden'),
+      makeup: pick(input?.makeup, MAKEUP, 'houden'),
+      color: /^#[0-9a-f]{6}$/i.test(String(input?.color)) ? String(input.color) : '#d5d8dc',
+      skin: input?.skin === true,
+      face: input?.face === true,
+      creases: input?.creases === true,
       look: pick(input?.look, LOOKS, 'clean'),
       background: pick(input?.background, BACKGROUNDS, 'houden'),
-      clothes: pick(input?.clothes, CLOTHES, 'houden'),
+      clothes: input?.clothes === 'voorbeeld' && !clothesRefs.length ? 'houden' : clothesRefs.length ? 'voorbeeld' : pick(input?.clothes, CLOTHES, 'houden'),
       retouch: input?.retouch !== false,
-      size: pick(input?.size, SIZES, 'staand'),
+      size: pick(input?.size, SIZES, 'auto'),
       wish: text(input?.wish, 200),
     };
     return out;
@@ -283,14 +299,25 @@ export class MaisonService implements OnModuleInit {
     return sharp(Buffer.concat(parts)).rotate().resize(edge, edge, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
   }
 
+  private slots = 4;
+  private waiting: (() => void)[] = [];
+
   private async work(it: Pick<Item, 'id' | 'userId' | 'kind' | 'priceCents'>, input: any) {
+    // Een hele reeks tegelijk zou de server en OpenAI overbelasten.
+    if (this.slots > 0) this.slots--;
+    else await new Promise<void>((go) => this.waiting.push(go));
     try {
       const result = it.kind === 'rapport' ? await this.report(it.userId, input) : it.kind === 'portfolio' ? await this.portfolio(it.userId, input) : await this.studio(it.userId, input);
       await this.store.finish(it.id, result);
     } catch (e) {
-      const message = e instanceof HttpException ? e.message : 'Dat is niet gelukt. Probeer later opnieuw.';
+      const detail = !it.priceCents && (e as any)?.detail ? ` (${(e as any).detail})` : ''; // Alleen bij een gratis test door de beheerder.
+      const message = (e instanceof HttpException ? e.message : 'Dat is niet gelukt. Probeer later opnieuw.') + detail;
       if (!(e instanceof HttpException)) this.log.error(`Maison Match ${it.kind}: ${e instanceof Error ? e.message : e}`);
       await this.store.fail(it, it.priceCents ? `${message} Je tegoed staat terug.` : message).catch((x) => this.log.error(x));
+    } finally {
+      const next = this.waiting.shift();
+      if (next) next();
+      else this.slots++;
     }
   }
 
@@ -308,9 +335,9 @@ export class MaisonService implements OnModuleInit {
   }
 
   private async portfolio(userId: string, input: any) {
-    const photos = await this.own(userId, input.photos, 3, 24);
+    const photos = await this.own(userId, input.photos, 3, 50);
     const images: Buffer[] = [];
-    for (const p of photos) images.push(await this.bytes(p, 900));
+    for (const p of photos) images.push(await this.bytes(p, photos.length > 24 ? 640 : 900));
     const r = await this.ai.json<any>(portfolioPrompt({ count: input.count, photos: photos.length, goal: input.goal }), images, PORTFOLIO_SCHEMA);
     const seen = new Set<number>();
     const named = (list: any[]) => (list ?? []).flatMap((c) => {
@@ -327,7 +354,11 @@ export class MaisonService implements OnModuleInit {
   private async studio(userId: string, input: StudioInput) {
     const [photo] = await this.own(userId, [input.assetId], 1, 1);
     const source = await this.bytes(photo, 2000);
-    const edited = await this.ai.edit(source, studioPrompt(input), SIZES[input.size]);
+    const extra: Buffer[] = [];
+    for (const id of [...input.clothesRefs, ...input.styleRefs]) extra.push(await this.bytes((await this.own(userId, [id], 1, 1))[0], 1200));
+    const { width = 2, height = 3 } = await sharp(source).metadata();
+    const fit = width / height > 1.2 ? SIZES.liggend : width / height < 0.83 ? SIZES.staand : SIZES.vierkant;
+    const edited = await this.ai.edit([source, ...extra], studioPrompt(input), SIZES[input.size] || fit);
     // Nakijken of het nog dezelfde persoon is, vóór het model de foto kan gebruiken.
     const small = (b: Buffer) => sharp(b).resize(1100, 1100, { fit: 'inside' }).jpeg({ quality: 88 }).toBuffer();
     const check = await this.ai.json<any>(CHECK_PROMPT, [await small(source), await small(edited)], CHECK_SCHEMA);

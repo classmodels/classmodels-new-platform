@@ -9,7 +9,7 @@ type Kind = 'full' | 'face' | 'side';
 
 type Mark = { x: number; y: number; z?: number; visibility?: number };
 
-type Shot = {
+export type Shot = {
   url: string;
   width: number;
   height: number;
@@ -480,7 +480,7 @@ function photoGuide(kind: Kind, img: HTMLImageElement, points: Mark[] | null, fa
   return { score, tips };
 }
 
-async function inspect(kind: Kind, img: HTMLImageElement, heightCm: number): Promise<Omit<Shot, 'url' | 'width' | 'height'>> {
+export async function inspect(kind: Kind, img: HTMLImageElement, heightCm: number): Promise<Omit<Shot, 'url' | 'width' | 'height'>> {
   const small = document.createElement('canvas');
   const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
   small.width = Math.max(2, Math.round(img.naturalWidth * scale));
@@ -513,7 +513,7 @@ async function inspect(kind: Kind, img: HTMLImageElement, heightCm: number): Pro
   return { ...judged, points: found, eyeLine: kind === 'side' ? eyeToEar(found) : betweenEyes(found), ...photoGuide(kind, img, found, found, judged) };
 }
 
-function draw(canvas: HTMLCanvasElement, img: HTMLImageElement, kind: Kind, points: Shot['points'], eyeLine: Shot['eyeLine']) {
+export function draw(canvas: HTMLCanvasElement, img: HTMLImageElement, kind: Kind, points: Shot['points'], eyeLine: Shot['eyeLine']) {
   const box = canvas.parentElement?.getBoundingClientRect();
   if (!box) return;
   const ratio = Math.min(window.devicePixelRatio || 1, 2);

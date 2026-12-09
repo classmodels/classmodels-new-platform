@@ -7,10 +7,13 @@ import { ApiError, apiFetch, getApiBase, publicMediaUrl } from '@/lib/api';
 import { adminDownloadFile } from '@/lib/admin-api';
 import { goToExternalCheckout, paymentReturnOrigin } from '@/lib/storage';
 import { CardPreview, type CardOp } from './CardPreview';
+import { ScanLayer } from './ScanLayer';
+import { MaisonShots } from './MaisonShots';
 import { MaisonReport, type ReportResult } from './MaisonReport';
 import './maison.css';
 
 type Kind = 'rapport' | 'portfolio' | 'studio' | 'setkaart';
+type View = Kind | 'dossier' | 'methode';
 type Photo = { id: string; key: string; full: string; place: 'profiel' | 'studio'; main: boolean; ai: boolean };
 type Option = { id: string; label: string };
 type Choice = { id: string; role?: string; reason?: string };
@@ -18,6 +21,7 @@ type Item = { id: string; kind: Kind; status: 'running' | 'done' | 'failed'; pri
 type Profile = { photos: string[]; mainId: string | null };
 type State = {
   enabled: boolean;
+  free?: boolean;
   ready: boolean;
   adult: 'ja' | 'nee' | 'onbekend';
   prices: Record<Kind, number>;
@@ -25,7 +29,7 @@ type State = {
   balance: number;
   photos: Photo[];
   items: Item[];
-  options: { looks: Option[]; backgrounds: Option[]; clothes: Option[] };
+  options: { looks: Option[]; backgrounds: Option[]; clothes: Option[]; lights?: Option[]; makeup?: Option[] };
   card: {
     saved: { template: string; photos: string[]; dpi?: number } | null;
     templates: Option[];
@@ -34,11 +38,22 @@ type State = {
 };
 
 const GALLERY = 12;
-const SECTIONS: { id: Kind; label: string; text: string }[] = [
-  { id: 'rapport', label: 'Modelrapport', text: 'Wat past bij jou?' },
-  { id: 'portfolio', label: 'Portfolio', text: 'Je beste foto’s gekozen' },
-  { id: 'studio', label: 'Fotostudio', text: 'Foto’s professioneel maken' },
-  { id: 'setkaart', label: 'Setkaart', text: 'Je kaart met je gegevens' },
+const SECTIONS: { id: View; no: string; label: string }[] = [
+  { id: 'rapport', no: '01', label: 'Intake & analyse' },
+  { id: 'portfolio', no: '02', label: 'Portfolioselectie' },
+  { id: 'studio', no: '03', label: 'Fotostudio' },
+  { id: 'setkaart', no: '04', label: 'Setkaart' },
+  { id: 'dossier', no: '', label: 'Mijn dossier' },
+  { id: 'methode', no: '', label: 'Methode' },
+];
+const NAMES: Record<Kind, string> = { rapport: 'Modelrapport', portfolio: 'Portfolioselectie', studio: 'Fotostudio', setkaart: 'Setkaart' };
+const METHOD: [string, string][] = [
+  ['Jouw eigen beelden', 'Drie vaste foto’s: je hele lichaam, een close-up van voren en een zijaanzicht. Er wordt niet vergeleken met andere modellen.'],
+  ['Meten en bekijken', 'Je foto’s worden eerst opgemeten: houding, gezichtslijnen en of alles goed in beeld staat. Daarna bespreekt de AI de drie beelden samen.'],
+  ['Match per richting', 'Je krijgt per modelrichting een onderbouwde score. Is iets niet te zien op je foto’s, dan blijft het open.'],
+  ['Algemene match', 'Het gemiddelde van je drie sterkste richtingen. Het is geen kans op een contract en geen automatische selectie.'],
+  ['Altijd jezelf', 'In de Fotostudio blijven je gezicht en lichaam zoals ze zijn. Elk resultaat wordt nagekeken voor je het krijgt.'],
+  ['Grenzen van foto’s', 'Foto’s geven geen exacte lichaamsmaten. Het bureau kijkt altijd zelf en beslist.'],
 ];
 
 const euro = (cents: number) => (cents / 100).toLocaleString('nl-BE', { style: 'currency', currency: 'EUR' });
@@ -74,10 +89,47 @@ function Img({ p }: { p?: Photo }) {
   return p ? <img src={publicMediaUrl(p.key)} alt="" loading="lazy" /> : null;
 }
 
+function Drop({ title, text, busy, count, onFiles }: { title: string; text: string; busy: string; count: string; onFiles: (f: FileList | null) => Promise<void> }) {
+  const [over, setOver] = useState(false);
+  return (
+    <label className={over ? 'mm-drop over' : 'mm-drop'} onDragEnter={() => setOver(true)} onDragLeave={() => setOver(false)} onDrop={() => setOver(false)}>
+      <i aria-hidden />
+      <span>
+        <b>{busy || title}</b>
+        {text}
+      </span>
+      <em>{count}</em>
+      <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        disabled={Boolean(busy)}
+        aria-label={title}
+        onChange={async (e) => {
+          const input = e.target;
+          await onFiles(input.files);
+          input.value = '';
+        }}
+      />
+    </label>
+  );
+}
+
+function Silhouette({ lit = false }: { lit?: boolean }) {
+  return (
+    <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMax meet" aria-hidden>
+      <g fill={lit ? '#25466a' : '#262c34'} stroke={lit ? '#4f9be3' : '#3a424d'} strokeWidth="1.5">
+        <path d="M20 400c0-92 44-132 130-132s130 40 130 132z" />
+        <ellipse cx="150" cy="170" rx="66" ry="84" />
+      </g>
+    </svg>
+  );
+}
+
 export function MaisonMatch({ token, onProfileChanged }: { token: string; onProfileChanged: () => Promise<unknown> }) {
   const returned = useSearchParams().get('betaald') === '1';
   const [s, setS] = useState<State | null>(null);
-  const [section, setSection] = useState<Kind>('rapport');
+  const [section, setSection] = useState<View>('rapport');
   const [msg, setMsg] = useState<{ bad: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState('');
@@ -94,7 +146,11 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   const [style, setStyle] = useState('een veelzijdig portfolio voor alle klanten');
   const [edited, setEdited] = useState<Record<string, string[]>>({});
   const [studio, setStudio] = useState<string[]>([]);
-  const [opts, setOpts] = useState({ look: 'clean', background: 'houden', clothes: 'houden', size: 'staand', retouch: true, wish: '' });
+  const [opts, setOpts] = useState({ look: 'clean', light: 'houden', background: 'houden', color: '#d5d8dc', makeup: 'houden', clothes: 'houden', size: 'auto', skin: true, retouch: true, face: false, creases: true, wish: '' });
+  const [clothesRefs, setClothesRefs] = useState<string[]>([]);
+  const [styleRefs, setStyleRefs] = useState<string[]>([]);
+  const [follow, setFollow] = useState(false);
+  const [shown, setShown] = useState<string | null>(null);
   const [card, setCard] = useState<(string | null)[] | null>(null);
   const [design, setDesign] = useState<string | null>(null);
   const [pages, setPages] = useState<CardOp[][] | null>(null);
@@ -160,7 +216,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
       await work();
       if (done) setMsg({ bad: false, text: done });
     } catch (e) {
-      if (e instanceof ApiError && e.status === 402) setPay(s.prices[section]);
+      if (e instanceof ApiError && e.status === 402) setPay(s.prices[section as Kind] ?? 0);
       else setMsg({ bad: true, text: e instanceof Error ? e.message : 'Dat is niet gelukt.' });
     } finally {
       await load().catch(() => {});
@@ -172,7 +228,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     apiFetch<Item>('/portal/model/maison/start', { method: 'POST', token, body: JSON.stringify({ id: newId(), kind, input, consent }) });
 
   const upload = async (files: FileList | null): Promise<string[]> => {
-    const list = [...(files ?? [])].slice(0, 24);
+    const list = [...(files ?? [])].slice(0, 50);
     const ids: string[] = [];
     setMsg(null);
     for (const [i, file] of list.entries()) {
@@ -262,9 +318,21 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     </label>
   );
 
-  const multi = (value: string[], set: (v: string[]) => void, max: number) => (
-    <div className="mm-grid">
-      {addTile((ids) => set([...value, ...ids].slice(0, max)))}
+  const multi = (value: string[], set: (v: string[]) => void, max: number, title: string, text: string) => (
+    <div className="mm-stack" style={{ gap: 14 }}>
+    <Drop title={title} text={text} busy={uploading} count={`${value.length} / ${max}`} onFiles={async (files) => {
+      const ids = await upload(files);
+      if (ids.length) set([...value, ...ids].slice(0, max));
+    }} />
+    {s.photos.length ? (
+    <div className="mm-row between">
+      <span className="mm-soft">Klik op de foto’s die je wil gebruiken.</span>
+      <button type="button" className="mm-link" onClick={() => set(value.length ? [] : s.photos.slice(0, max).map((p) => p.id))}>
+        {value.length ? 'Keuze wissen' : max >= 50 ? 'Alles kiezen' : `Eerste ${Math.min(max, s.photos.length)} kiezen`}
+      </button>
+    </div>
+    ) : null}
+    <div className="mm-grid scroll mm-photo-wide">
       {s.photos.map((p) => {
         const n = value.indexOf(p.id);
         return (
@@ -298,6 +366,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
         );
       })}
     </div>
+    </div>
   );
 
   const slot = (label: string, id: string | null, set: (id: string) => void) => (
@@ -314,16 +383,62 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     </div>
   );
 
-  const chips = (label: string, list: Option[], value: string, set: (v: string) => void) => (
-    <div className="mm-stack" style={{ gap: 8 }}>
-      <span className="mm-soft">{label}</span>
-      <div className="mm-chips">
-        {list.map((o) => (
-          <button key={o.id} type="button" className="mm-chip" aria-pressed={value === o.id} onClick={() => set(o.id)}>
-            {o.label}
-          </button>
-        ))}
+  // Elke rij loopt helemaal vol, ook de laatste.
+  const chips = (label: string, list: Option[], value: string, set: (v: string) => void) => {
+    const per = list.length <= 4 ? Math.max(1, list.length) : list.length % 3 === 1 ? 4 : 3;
+    const rest = list.length % per;
+    return (
+      <div className="mm-field" role="group" aria-label={label}>
+        <span>{label}</span>
+        <div className="mm-seg">
+          {list.map((o, n) => (
+            <button key={o.id} type="button" aria-pressed={value === o.id} style={{ gridColumn: `span ${12 / (rest && n >= list.length - rest ? rest : per)}` }} onClick={() => set(o.id)}>
+              {o.label}
+            </button>
+          ))}
+        </div>
       </div>
+    );
+  };
+
+  const select = (label: string, list: Option[], value: string, set: (v: string) => void) => (
+    <label className="mm-f">
+      {label}
+      <select value={value} onChange={(e) => set(e.target.value)}>
+        {list.map((o) => (
+          <option key={o.id} value={o.id}>{o.label}</option>
+        ))}
+      </select>
+    </label>
+  );
+
+  const refs = (label: string, value: string[], set: (v: string[]) => void, max: number) => (
+    <div className="mm-field">
+      <span>{label}</span>
+      <div className="mm-refs">
+        {value.filter((id) => byId.has(id)).map((id) => (
+          <div key={id} style={{ position: 'relative' }}>
+            <div className="mm-photo"><Img p={byId.get(id)} /></div>
+            <button type="button" className="mm-x" aria-label="Voorbeeld weghalen" onClick={() => set(value.filter((x) => x !== id))}>×</button>
+          </div>
+        ))}
+        {value.length < max ? (
+          <button type="button" className="mm-photo add" aria-label={`${label}: foto toevoegen`} onClick={() => setPicker({ title: label, from: s.photos.filter((p) => !value.includes(p.id)), pick: (id) => set([...value, id].slice(0, max)), add: true })}>
+            +
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+
+  const heading = (eyebrow: string, title: ReactNode, text: string, badge?: string) => (
+    <div className="mm-title">
+      <div>
+        <p className="mm-eyebrow">{eyebrow}</p>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+      {badge ? <span className="mm-badge">{badge}</span> : null}
     </div>
   );
 
@@ -335,9 +450,11 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   );
 
   const go = (label: string, ok: boolean, cents: number, work: () => Promise<unknown>) => (
-    <button type="button" className="mm-btn wide" disabled={busy || !ok || !consent || !s.ready} onClick={() => (s.balance < cents ? setPay(cents) : void run(work))}>
-      {label}
-      {price(cents)}
+    <button type="button" className="mm-btn main" disabled={busy || !ok || !consent || !s.ready} onClick={() => (s.balance < cents ? setPay(cents) : void run(work))}>
+      <span>
+        {label}
+        {price(cents)}
+      </span>
     </button>
   );
 
@@ -358,14 +475,15 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
       </div>
     ) : null;
 
+  const needsAi = section === 'rapport' || section === 'portfolio' || section === 'studio';
   const blocked =
-    section !== 'setkaart' && s.adult === 'onbekend' ? (
+    needsAi && s.adult === 'onbekend' ? (
       <p className="mm-note warn">
         Vul eerst je geboortedatum in bij <Link href="/modellen?tab=profiel" style={{ color: '#8cc0f0' }}>Mijn profiel</Link>.
       </p>
-    ) : section !== 'setkaart' && s.adult === 'nee' ? (
+    ) : needsAi && s.adult === 'nee' ? (
       <p className="mm-note warn">Dit onderdeel is er voor modellen vanaf 18 jaar. Je setkaart kan je wel maken.</p>
-    ) : section !== 'setkaart' && !s.ready ? (
+    ) : needsAi && !s.ready ? (
       <p className="mm-note warn">Dit onderdeel is binnenkort beschikbaar.</p>
     ) : null;
 
@@ -373,25 +491,59 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
 
   const rapport = () => {
     const list = of('rapport');
+    const scan = list.find((i) => i.status === 'running');
     const ok = Boolean(slots.gezicht && slots.profiel && slots.volledig) && new Set(Object.values(slots)).size === 3;
     return (
       <div className="mm-stack">
-        <div className="mm-card">
-          <h2>Wat past bij jou als model?</h2>
-          <p className="mm-soft">Kies drie foto’s zonder filter. Je krijgt een persoonlijk rapport met je sterke punten, je richtingen en een plan.</p>
-          <div className="mm-slots" style={{ maxWidth: 520 }}>
-            {slot('Gezicht van voren', slots.gezicht, (id) => setSlots({ ...slots, gezicht: id }))}
-            {slot('Gezicht van opzij', slots.profiel, (id) => setSlots({ ...slots, profiel: id }))}
-            {slot('Hele lichaam', slots.volledig, (id) => setSlots({ ...slots, volledig: id }))}
+        {heading('Fase 01 / Jouw modelanalyse', <>Jouw eerste stap.<br />Drie foto’s. Eén compleet dossier.</>, 'Een meting en een AI-modelanalyse samen, volledig op basis van jouw eigen beelden. Voor jou én voor het bureau.', 'Start hier')}
+        <ol className="mm-steps">
+          {['Drie vaste foto’s', 'Meting & beeldanalyse', 'Rapport bekijken & afdrukken'].map((x, n) => (
+            <li key={x} className={n === (list.some((i) => i.status === 'running') ? 1 : list[0]?.status === 'done' && !ok ? 2 : 0) ? 'on' : ''}>
+              <b>0{n + 1}</b>
+              {x}
+            </li>
+          ))}
+        </ol>
+        <div className="mm-stack mm-analyse">
+        <MaisonShots
+          value={scan ? { volledig: scan.input.volledig, gezicht: scan.input.gezicht, profiel: scan.input.profiel } : slots}
+          scanning={Boolean(scan)}
+          photos={byId}
+          uploading={Boolean(uploading)}
+          onUpload={async (key, files) => {
+            const [id] = await upload(files);
+            if (id) setSlots((o) => ({ ...o, [key]: id }));
+          }}
+          onPick={(key, title) => setPicker({ title, from: s.photos, pick: (id) => setSlots((o) => ({ ...o, [key]: id })), add: true })}
+          onClear={(key) => setSlots((o) => ({ ...o, [key]: null }))}
+        />
+        <div className="mm-cols">
+          <div className="mm-card">
+            <h3 className="mm-caps">Jouw profiel</h3>
+            <div className="mm-stats">
+              {s.card.stats.map((x) => (
+                <div key={x.label}>
+                  <span>{x.label}</span>
+                  {x.value}
+                </div>
+              ))}
+            </div>
+            <Link href="/modellen?tab=profiel" className="mm-link">Aanpassen bij Mijn profiel</Link>
+            <label className="mm-f">
+              Wat wil je graag bereiken? (mag leeg)
+              <input type="text" maxLength={300} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Bijvoorbeeld: modeshows lopen of reclame doen" />
+            </label>
           </div>
-          <label className="mm-f">
-            Wat wil je graag bereiken? (mag leeg)
-            <input type="text" maxLength={300} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Bijvoorbeeld: modeshows lopen of reclame doen" />
-          </label>
-          {consentBox}
-          <div>{go('Maak mijn rapport', ok, s.prices.rapport, () => start('rapport', { ...slots, goal }))}</div>
+          <div className="mm-card">
+            <h3 className="mm-caps">Jouw analyse</h3>
+            {consentBox}
+            {go('Maak mijn gecombineerde analyse', ok, s.prices.rapport, () => start('rapport', { ...slots, goal }))}
+            {!ok ? <p className="mm-soft">Voeg eerst drie verschillende foto’s toe.</p> : !consent ? <p className="mm-soft">Vink eerst het akkoord aan.</p> : null}
+            <p className="mm-soft">De percentages zijn richtinggevend en geen kans op een contract.</p>
+          </div>
         </div>
-        {list.map((i) => progress(i, 'Je rapport wordt geschreven, ongeveer een minuut.'))}
+        </div>
+        {list.filter((i) => i.status !== 'done').map((i) => progress(i, 'Je foto’s worden gescand en je rapport wordt geschreven, ongeveer een minuut.'))}
         {list.filter((i) => i.status === 'done').map((i, n) =>
           n === 0 ? (
             <MaisonReport key={i.id} r={i.result as ReportResult} date={i.createdAt} />
@@ -417,11 +569,49 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     const set = (ids: string[]) => latest && setEdited({ ...edited, [latest.id]: ids });
     return (
       <div className="mm-stack">
+        {heading('Fase 02 / Jouw boek', <>Vijftig beelden.<br />De reeks die samen meer vertelt.</>, 'De AI bekijkt elke foto en stelt een afwisselende reeks samen, van close-up tot hele lichaam. Jij houdt het laatste woord.', '50 → 12')}
+        <div className="mm-card">
+          <div className="mm-bar3">
+            <label className="mm-f">
+              Richting
+              <select value={style} onChange={(e) => setStyle(e.target.value)}>
+                <option value="een veelzijdig portfolio voor alle klanten">Veelzijdig modellenportfolio</option>
+                <option value="reclame en commerciële opdrachten">Reclame en commercieel</option>
+                <option value="mode, editorial en modeshows">Mode en modeshow</option>
+                <option value="beauty en close-ups">Beauty</option>
+              </select>
+            </label>
+            <label className="mm-f">
+              Gewenst aantal
+              <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                {[4, 6, 8, 10, 12].map((x) => (
+                  <option key={x} value={x}>{x} foto’s</option>
+                ))}
+              </select>
+            </label>
+            {go('Laat de AI mijn portfolio kiezen', usable.length >= 3, s.prices.portfolio, async () => {
+              await start('portfolio', { photos: usable, count: n, goal: style });
+            })}
+          </div>
+          {consentBox}
+          {multi(usable, setPool, 50, 'Upload tot 50 foto’s', 'JPG, PNG of WebP. Je originelen blijven bewaard.')}
+        </div>
+        {list.map((i) => progress(i, 'Je foto’s worden gescand en gekozen.'))}
+        {list.filter((i) => i.status === 'running').map((i) => (
+          <div className="mm-grid" key={`scan-${i.id}`}>
+            {((i.input.photos ?? []) as string[]).filter((id) => byId.has(id)).map((id) => (
+              <div className="mm-photo" key={id} style={{ cursor: 'default' }}>
+                <Img p={byId.get(id)} />
+                <ScanLayer kind="portfolio" />
+              </div>
+            ))}
+          </div>
+        ))}
         {latest ? (
           <div className="mm-card">
             <h2>Jouw portfolio</h2>
             <p>{latest.result.summary}</p>
-            <div className="mm-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
+            <div className="mm-chosen">
               {chosen.map((id, i) => (
                 <div key={id} className="mm-slot">
                   <div style={{ position: 'relative' }}>
@@ -441,7 +631,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
             <div className="mm-row">
               <button
                 type="button"
-                className="mm-btn wide"
+                className="mm-btn"
                 disabled={busy || !chosen.length || chosen.length > GALLERY + 1}
                 onClick={() => void applyProfile({ photos: chosen, mainId: chosen[0] }, 'Je nieuwe portfolio staat op je profiel.')}
               >
@@ -449,7 +639,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               </button>
               <button
                 type="button"
-                className="mm-btn ghost wide"
+                className="mm-btn ghost"
                 disabled={chosen.length < 5}
                 onClick={() => {
                   setCard(chosen.slice(0, 5));
@@ -484,35 +674,6 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
             ) : null}
           </div>
         ) : null}
-        {list.map((i) => progress(i, 'Je foto’s worden bekeken en gekozen.'))}
-        <div className="mm-card">
-          <h2>{latest ? 'Nieuwe keuze maken' : 'Laat je beste foto’s kiezen'}</h2>
-          <p className="mm-soft">Duid tot 24 foto’s aan. Je krijgt de sterkste reeks, in de juiste volgorde.</p>
-          {multi(usable, setPool, 24)}
-          <div className="mm-two">
-            <label className="mm-f">
-              Hoeveel foto’s wil je in je portfolio?
-              <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                {[4, 6, 8, 10, 12].map((x) => (
-                  <option key={x} value={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label className="mm-f">
-              Waarvoor?
-              <select value={style} onChange={(e) => setStyle(e.target.value)}>
-                <option value="een veelzijdig portfolio voor alle klanten">Voor alle klanten</option>
-                <option value="reclame en commerciële opdrachten">Reclame</option>
-                <option value="mode, editorial en modeshows">Mode en modeshow</option>
-                <option value="beauty en close-ups">Beauty</option>
-              </select>
-            </label>
-          </div>
-          {consentBox}
-          <div>{go('Kies mijn beste foto’s', usable.length >= 3, s.prices.portfolio, async () => {
-            await start('portfolio', { photos: usable, count: n, goal: style });
-          })}</div>
-        </div>
       </div>
     );
   };
@@ -520,95 +681,218 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   const fotostudio = () => {
     const list = of('studio');
     const usable = studio.filter((id) => byId.has(id));
+    const done = list.filter((i) => i.status === 'done' && byId.has(i.result.assetId));
+    const scan = shown ? undefined : list.filter((i) => i.status === 'running').at(-1);
+    const cur = scan ? undefined : done.find((i) => i.id === shown) ?? done[0];
+    const after = cur ? byId.get(cur.result.assetId)! : null;
+    const before = byId.get(scan ? scan.input.assetId : cur ? cur.input.assetId : usable[0] ?? '');
+    const left = list.filter((i) => i.status === 'running').length;
+    const edit = async (ids: string[]) => {
+      const mood = [...styleRefs.filter((id) => byId.has(id)), ...(follow && after ? [after.id] : [])].slice(0, 2);
+      for (const assetId of ids) await start('studio', { ...opts, assetId, clothesRefs: clothesRefs.filter((id) => byId.has(id)), styleRefs: mood });
+      setShown(null);
+      setStudio((o) => o.filter((id) => !ids.includes(id)));
+    };
+    const check = (key: 'skin' | 'retouch' | 'face' | 'creases', label: string) => (
+      <label className="mm-check">
+        <input type="checkbox" checked={opts[key]} onChange={(e) => setOpts({ ...opts, [key]: e.target.checked })} />
+        <span>{label}</span>
+      </label>
+    );
+    const without = (o: Option[] | undefined) => o ?? [{ id: 'houden', label: 'Behouden' }];
     return (
       <div className="mm-stack">
-        <div className="mm-cols">
-          <div className="mm-card">
-            <h2>1. Kies je foto’s</h2>
-            <p className="mm-soft">Tot zes tegelijk. Een scherpe foto geeft het beste resultaat.</p>
-            {multi(usable, setStudio, 6)}
-          </div>
-          <div className="mm-card">
-            <h2>2. Kies je stijl</h2>
-            {chips('Sfeer', s.options.looks, opts.look, (look) => setOpts({ ...opts, look }))}
-            {chips('Achtergrond', s.options.backgrounds, opts.background, (background) => setOpts({ ...opts, background }))}
-            {chips('Kleding', s.options.clothes, opts.clothes, (clothes) => setOpts({ ...opts, clothes }))}
-            {chips('Formaat', [{ id: 'staand', label: 'Staand' }, { id: 'vierkant', label: 'Vierkant' }, { id: 'liggend', label: 'Liggend' }], opts.size, (size) => setOpts({ ...opts, size }))}
-            <label className="mm-check">
-              <input type="checkbox" checked={opts.retouch} onChange={(e) => setOpts({ ...opts, retouch: e.target.checked })} />
-              <span>Puistjes en storende plooien wegwerken</span>
-            </label>
-            <label className="mm-f">
-              Nog een wens? (mag leeg)
-              <input type="text" maxLength={200} value={opts.wish} onChange={(e) => setOpts({ ...opts, wish: e.target.value })} placeholder="Bijvoorbeeld: warmer licht" />
-            </label>
-            <p className="mm-soft">Je gezicht en lichaam blijven zoals ze zijn. Lijkt het resultaat niet op jou, dan krijg je je tegoed terug.</p>
-            {consentBox}
-            <div>{go(usable.length > 1 ? `Bewerk ${usable.length} foto’s` : 'Bewerk mijn foto', usable.length > 0, s.prices.studio * Math.max(1, usable.length), async () => {
-              for (const assetId of usable) await start('studio', { ...opts, assetId });
-              setStudio([]);
-            })}</div>
-          </div>
-        </div>
-        {list.map((i) => progress(i, 'Je foto wordt bewerkt, één tot drie minuten.'))}
-        {list.filter((i) => i.status === 'done' && byId.has(i.result.assetId)).map((i) => {
-          const after = byId.get(i.result.assetId)!, before = byId.get(i.input.assetId);
-          return (
-            <div className="mm-card" key={i.id}>
-              <div className="mm-pair" style={{ maxWidth: 720 }}>
-                {before ? (
+        {heading('Fase 03 / De fotostudio', <>Jouw gezicht.<br />Eén herkenbare stijl.</>, 'Kies tot twaalf foto’s, bepaal de sfeer en voeg eigen voorbeelden toe. Al je beelden worden in dezelfde richting bewerkt.', '01—12 foto’s')}
+        <div className="mm-studio">
+          <div className="mm-stack mm-left">
+            <div className="mm-card">
+              <header><h3 className="mm-caps">Jouw beelden</h3><span className="mm-soft">Tot 12 foto’s</span></header>
+              {multi(usable, setStudio, 12, 'Voeg je studiobeelden toe', 'Een scherpe foto geeft het beste resultaat.')}
+            </div>
+            <div className="mm-stack" style={{ alignContent: 'start' }}>
+              {left ? <p className="mm-note">{left === 1 ? 'Je foto wordt bewerkt' : `${left} foto’s worden bewerkt`}, één tot drie minuten per foto. Je mag deze pagina gerust sluiten.</p> : null}
+              {list.filter((i) => i.status === 'failed').map((i) => progress(i, ''))}
+              <div className="mm-card">
+                <div className="mm-compare">
                   <figure>
+                    <figcaption>Origineel</figcaption>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={publicMediaUrl(before.full)} alt="Je eigen foto" loading="lazy" />
-                    <figcaption>Jouw foto</figcaption>
+                    <div className="mm-pic">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {before ? <img src={publicMediaUrl(before.full)} alt="Je eigen foto" /> : <Silhouette />}
+                      {scan ? <ScanLayer key={scan.id} kind="studio" /> : null}
+                    </div>
                   </figure>
-                ) : null}
-                <figure>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={publicMediaUrl(after.full)} alt="Bewerkte foto" loading="lazy" />
-                  <figcaption>Bewerkt met AI</figcaption>
-                </figure>
-              </div>
-              {i.result.check === 'twijfel' ? <p className="mm-note warn">Kijk goed na of je jezelf nog herkent. {i.result.note}</p> : null}
-              <div className="mm-row">
-                {after.place === 'profiel' ? (
-                  <span className="mm-soft">{after.main ? 'Dit is je hoofdfoto.' : 'Staat op je profiel.'}</span>
+                  <b aria-hidden>↗</b>
+                  <figure>
+                    <figcaption>Jouw modebeeld</figcaption>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {after ? <img src={publicMediaUrl(after.full)} alt="Bewerkte foto" /> : scan && before ? <div className="mm-pic dim"><img src={publicMediaUrl(before.full)} alt="" /><ScanLayer key={scan.id} kind="studio" text="Resultaat volgt" /></div> : <Silhouette lit />}
+                  </figure>
+                </div>
+                {cur && after ? (
+                  <>
+                    {cur.result.check === 'twijfel' ? <p className="mm-note warn">Kijk goed na of je jezelf nog herkent. {cur.result.note}</p> : null}
+                    <div className="mm-acts">
+                      {after.place === 'profiel' ? null : (
+                        <button type="button" className="mm-btn" disabled={busy} onClick={() => addToProfile(after.id)}>
+                          Zet op mijn profiel
+                        </button>
+                      )}
+                      {after.main ? null : (
+                        <button type="button" className="mm-btn ghost" disabled={busy} onClick={() => makeMain(after.id)}>
+                          Maak hoofdfoto
+                        </button>
+                      )}
+                      <a className="mm-btn ghost" href={publicMediaUrl(after.full)} target="_blank" rel="noreferrer">
+                        Groot bekijken
+                      </a>
+                      {after.place === 'studio' ? (
+                        <button
+                          type="button"
+                          className="mm-btn ghost danger"
+                          disabled={busy}
+                          onClick={() => {
+                            if (!window.confirm('Deze bewerkte foto wissen?')) return;
+                            void run(async () => {
+                              await apiFetch(`/portal/model/maison/foto/${after.id}`, { method: 'DELETE', token });
+                              await apiFetch(`/portal/model/maison/opdracht/${cur.id}`, { method: 'DELETE', token });
+                            });
+                          }}
+                        >
+                          Wissen
+                        </button>
+                      ) : null}
+                    </div>
+                    {after.place === 'profiel' ? <p className="mm-soft">{after.main ? 'Dit is je hoofdfoto.' : 'Staat op je profiel.'}</p> : null}
+                    {done.length > 1 ? (
+                      <div className="mm-strip">
+                        {done.map((i) => (
+                          <button key={i.id} type="button" className="mm-photo" aria-pressed={i.id === cur.id} aria-label="Dit resultaat bekijken" onClick={() => setShown(i.id)}>
+                            <Img p={byId.get(i.result.assetId)} />
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </>
                 ) : (
-                  <button type="button" className="mm-btn wide" disabled={busy} onClick={() => addToProfile(after.id)}>
-                    Zet op mijn profiel
-                  </button>
+                  <p className="mm-soft" style={{ textAlign: 'center' }}>Je origineel en je resultaat verschijnen hier naast elkaar.</p>
                 )}
-                {after.main ? null : (
-                  <button type="button" className="mm-btn ghost wide" disabled={busy} onClick={() => makeMain(after.id)}>
-                    Maak hoofdfoto
-                  </button>
-                )}
-                <a className="mm-btn ghost wide" href={publicMediaUrl(after.full)} target="_blank" rel="noreferrer">
-                  Groot bekijken
-                </a>
-                {after.place === 'studio' ? (
-                  <button
-                    type="button"
-                    className="mm-btn ghost danger wide"
-                    disabled={busy}
-                    onClick={() => {
-                      if (!window.confirm('Deze bewerkte foto wissen?')) return;
-                      void run(async () => {
-                        await apiFetch(`/portal/model/maison/foto/${after.id}`, { method: 'DELETE', token });
-                        await apiFetch(`/portal/model/maison/opdracht/${i.id}`, { method: 'DELETE', token });
-                      });
-                    }}
-                  >
-                    Wissen
-                  </button>
-                ) : null}
               </div>
             </div>
-          );
-        })}
+          </div>
+          <div className="mm-card">
+            <header><h3 className="mm-caps">Art direction</h3><span className="mm-soft">Voor de hele reeks</span></header>
+            <div className="mm-groups">
+              <div className="mm-group">
+                <h3>01 / Sfeer en licht</h3>
+                {chips('Sfeer', s.options.looks, opts.look, (look) => setOpts({ ...opts, look }))}
+                {chips('Belichting', without(s.options.lights), opts.light, (light) => setOpts({ ...opts, light }))}
+              </div>
+              <div className="mm-group">
+                <h3>02 / Achtergrond</h3>
+                {chips('Achtergrond', s.options.backgrounds, opts.background, (background) => setOpts({ ...opts, background }))}
+                {opts.background === 'kleur' ? (
+                  <label className="mm-f">
+                    Kleur van de achtergrond
+                    <input type="color" value={opts.color} onChange={(e) => setOpts({ ...opts, color: e.target.value })} />
+                  </label>
+                ) : null}
+                {refs('Sfeervoorbeelden, maximaal 2', styleRefs, setStyleRefs, 2)}
+              </div>
+              <div className="mm-group">
+                <h3>03 / Kleding en styling</h3>
+                {chips('Kleding', s.options.clothes.filter((o) => o.id !== 'voorbeeld'), clothesRefs.length ? '' : opts.clothes, (clothes) => {
+                  setClothesRefs([]);
+                  setOpts({ ...opts, clothes });
+                })}
+                {refs('Of je eigen kledingvoorbeelden, maximaal 3', clothesRefs, setClothesRefs, 3)}
+              </div>
+              <div className="mm-group">
+                <h3>04 / Huid, gezicht en make-up</h3>
+                {chips('Make-up', without(s.options.makeup), opts.makeup, (makeup) => setOpts({ ...opts, makeup }))}
+                <div className="mm-checks">
+                  {check('skin', 'Subtiele huidretouche')}
+                  {check('retouch', 'Puistjes wegwerken')}
+                  {check('face', 'Licht op gezicht verfijnen')}
+                  {check('creases', 'Storende plooien wegwerken')}
+                </div>
+                <p className="mm-soft">Je gezicht en lichaam blijven zoals ze zijn. Lijkt het resultaat niet op jou, dan krijg je je tegoed terug.</p>
+              </div>
+            </div>
+            <div className="mm-group">
+              <h3>05 / Afwerking</h3>
+              {chips('Formaat', [{ id: 'auto', label: 'Automatisch' }, { id: 'staand', label: 'Staand' }, { id: 'vierkant', label: 'Vierkant' }, { id: 'liggend', label: 'Liggend' }], opts.size, (size) => setOpts({ ...opts, size }))}
+              {after ? (
+                <label className="mm-check">
+                  <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
+                  <span>Gebruik het getoonde resultaat als sfeervoorbeeld</span>
+                </label>
+              ) : null}
+              <label className="mm-f">
+                Eigen instructie (mag leeg)
+                <textarea maxLength={200} value={opts.wish} onChange={(e) => setOpts({ ...opts, wish: e.target.value })} placeholder="Bijvoorbeeld: warme beige tinten en zachte schaduwen" />
+              </label>
+              {consentBox}
+              {go(usable.length > 1 ? `Start bewerking van ${usable.length} foto’s` : 'Start fotobewerking', usable.length > 0, s.prices.studio * Math.max(1, usable.length), () => edit(usable))}
+              {usable.length > 1 ? (
+                <button type="button" className="mm-btn ghost" disabled={busy || !consent} onClick={() => (s.balance < s.prices.studio ? setPay(s.prices.studio) : void run(() => edit(usable.slice(0, 1))))}>
+                  Bewerk eerst één proefbeeld{price(s.prices.studio)}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
       </div>
     );
   };
+
+  const dossier = () => {
+    const done = s.items.filter((i) => i.status === 'done');
+    return (
+      <div className="mm-stack">
+        {heading('Jouw modellendossier', 'Al je werk bij elkaar.', 'Je rapporten, selecties, bewerkte foto’s en setkaart worden automatisch bewaard bij je profiel.')}
+        <div className="mm-kpis">
+          {(Object.keys(NAMES) as Kind[]).map((k) => (
+            <button key={k} type="button" onClick={() => setSection(k)}>
+              <b>{done.filter((i) => i.kind === k).length}</b>
+              {NAMES[k]}
+            </button>
+          ))}
+        </div>
+        {done.length ? (
+          <div className="mm-table">
+            {done.map((i) => (
+              <div key={i.id}>
+                <span>{new Date(i.createdAt).toLocaleDateString('nl-BE')}</span>
+                <span>{NAMES[i.kind]}{i.kind === 'rapport' && i.result?.match != null ? `, profielmatch ${i.result.match}%` : ''}</span>
+                <button type="button" className="mm-link" onClick={() => { if (i.kind === 'studio') setShown(i.id); setSection(i.kind); }}>
+                  Openen
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mm-empty">Nog geen resultaten. Begin met je modelanalyse.</p>
+        )}
+      </div>
+    );
+  };
+
+  const methode = () => (
+    <div className="mm-stack">
+      {heading('Zo werkt het', <>Van drie foto’s<br />naar één dossier.</>, 'Wat er met je foto’s gebeurt, en wat een foto wel en niet kan zeggen.')}
+      <div className="mm-method">
+        {METHOD.map(([t, x], n) => (
+          <article key={t}>
+            <span>0{n + 1}</span>
+            <h3>{t}</h3>
+            <p className="mm-soft">{x}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
 
   const setkaart = () => {
     const value = Array.from({ length: 5 }, (_, i) => {
@@ -624,9 +908,11 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
       setCard([...new Set(all)].slice(0, 5));
     };
     return (
+      <div className="mm-stack">
+      {heading('Fase 04 / Jouw visitekaart', <>Eén kaart.<br />Alles wat een klant wil zien.</>, 'Kies een ontwerp en vijf foto’s. Je gegevens komen uit je modellenfiche. Klaar voor druk op A5, voor- en achterkant.', 'A5 recto verso')}
       <div className="mm-cols">
         <div className="mm-card">
-          <h2>Maak je setkaart</h2>
+          <header><h3 className="mm-caps">Samenstellen</h3></header>
           {chips('1. Kies een ontwerp', s.card.templates, template, setDesign)}
           <div className="mm-row" style={{ justifyContent: 'space-between' }}>
             <span className="mm-soft">2. Kies vijf foto’s</span>
@@ -634,7 +920,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               Vul automatisch in
             </button>
           </div>
-          <div className="mm-slots four">
+          <div className="mm-slots">
             {['Voorkant', 'Achter 1', 'Achter 2', 'Achter 3', 'Achter 4'].map((l, i) => (
               <div key={l}>{slot(l, value[i], (id) => setCard(value.map((x, n) => (n === i ? id : x === id ? value[i] : x))))}</div>
             ))}
@@ -654,7 +940,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           <div>
             <button
               type="button"
-              className="mm-btn wide"
+              className="mm-btn main"
               disabled={busy || !ok || (made && !changed)}
               onClick={() =>
                 s.balance < s.prices.setkaart
@@ -673,17 +959,18 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           <p className="mm-soft">Na aankoop kan je ze 30 dagen gratis wijzigen.</p>
         </div>
         <div className="mm-card">
-          <h2>Zo ziet ze eruit</h2>
+          <header><h3 className="mm-caps">Voorbeeld</h3></header>
           {pages ? <CardPreview pages={pages} photos={value.map((id) => (id ? publicMediaUrl(byId.get(id)!.full) : null))} /> : <span className="mm-spin" />}
           {made && s.card.saved?.dpi && s.card.saved.dpi < 150 ? (
             <p className="mm-note warn">Minstens één foto is klein. Op papier kan ze wazig zijn; kies liever een grotere.</p>
           ) : null}
           {made && !changed ? (
-            <button type="button" className="mm-btn wide" disabled={busy} onClick={() => void run(() => adminDownloadFile('/portal/model/maison/setkaart.pdf', token, 'setkaart.pdf'))}>
+            <button type="button" className="mm-btn" disabled={busy} onClick={() => void run(() => adminDownloadFile('/portal/model/maison/setkaart.pdf', token, 'setkaart.pdf'))}>
               Download mijn setkaart
             </button>
           ) : null}
         </div>
+      </div>
       </div>
     );
   };
@@ -692,43 +979,49 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     return (
       <div className="mm">
         <div className="mm-title">
-          <h1>Maison Match<span className="mm-new mm-round">Binnenkort</span></h1>
+          <p className="mm-eyebrow">Binnenkort</p>
+          <h1>Maison Match</h1>
           <p className="mm-soft">Je persoonlijke modelstudio komt eraan.</p>
         </div>
       </div>
     );
   }
 
-  const body = { rapport, portfolio, studio: fotostudio, setkaart }[section];
+  const body = { rapport, portfolio, studio: fotostudio, setkaart, dossier, methode }[section];
 
   return (
     <div className="mm">
-      <div className="mm-head">
-        <div className="mm-title">
-          <h1>Maison Match<span className="mm-new mm-round">Nieuw</span></h1>
-          <p className="mm-soft">Je persoonlijke modelstudio van Class-Models</p>
+      <div className="mm-hero">
+        <div>
+          <p className="mm-eyebrow">Maison Match / Jouw modelprofiel</p>
+          <h1>Jouw talent.<br /> Een complete <em>AI-fotostudio.</em></h1>
+          <p>Begin met je eigen modeldossier: drie foto’s, een meting en één uitgebreid rapport. Bouw daarna verder aan je portfolio en modebeelden.</p>
         </div>
-        <div className="mm-wallet mm-r">
-          <span>
-            Tegoed <b>{euro(s.balance)}</b>
-          </span>
-          <button type="button" className="mm-btn small" onClick={() => setPay(0)}>
-            Opladen
-          </button>
+        <div className="mm-side">
+          {s.free ? (
+            <span>Beheerder<b>Gratis testen</b></span>
+          ) : (
+            <>
+              <span>Jouw tegoed<b>{euro(s.balance)}</b></span>
+              <button type="button" className="mm-btn small" onClick={() => setPay(0)}>
+                Tegoed opladen
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       <div className="mm-tabs" role="tablist" aria-label="Onderdelen van Maison Match">
         {SECTIONS.map((x) => (
           <button key={x.id} type="button" role="tab" aria-selected={section === x.id} className="mm-tab" onClick={() => { setSection(x.id); setMsg(null); }}>
-            <b>{x.label}</b>
-            <span>{x.text}</span>
+            {x.no ? <span>{x.no}</span> : null}
+            {x.label}
           </button>
         ))}
       </div>
 
       <div className="mm-stack">
-        <div aria-live="polite" className="mm-stack" style={{ gap: 10 }}>
+        <div aria-live="polite" className="mm-stack" style={{ gap: 10, display: msg || undo ? undefined : 'none' }}>
           {msg ? <p className={msg.bad ? 'mm-note err' : 'mm-note'}>{msg.text}</p> : null}
           {undo && !busy ? (
             <div>
@@ -752,7 +1045,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           ))}
         </div>
         <p className="mm-soft">
-          {SECTIONS.map((x) => `${x.label} ${euro(s.prices[x.id])}${x.id === 'studio' ? ' per foto' : ''}`).join(', ')}.
+          {(Object.keys(NAMES) as Kind[]).map((k) => `${NAMES[k]} ${euro(s.prices[k])}${k === 'studio' ? ' per foto' : ''}`).join(', ')}.
         </p>
         <div>
           <button type="button" className="mm-btn ghost small" onClick={() => setPay(null)}>

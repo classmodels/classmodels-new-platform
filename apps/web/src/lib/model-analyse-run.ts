@@ -25,12 +25,12 @@ export async function runModelAnalysis(input: {
     `Leeftijdsgroep: ${input.ageGroup}. Geslacht zoals opgegeven: ${input.gender || 'niet opgegeven'}. Lengte: ${input.heightCm ?? 'niet opgegeven'}. Leeftijd kind: ${input.childAge ?? 'n.v.t.'}.`,
     'Antwoord alleen met JSON: summary, strengths[{title,observation,meaning}], weaker[{title,observation,meaning}], subscores{sleutel:{score,evidence,uncertainty}}, why{}, limit{}, unknown{}, forCandidate, forBureau, extra.',
   ].join(' ');
-  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  const ask = (model: string) => fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${aiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      temperature: 0.2,
+      model,
+      ...(model.startsWith('gpt-4') ? { temperature: 0.2 } : { reasoning_effort: 'low' }),
       response_format: { type: 'json_object' },
       messages: [{
         role: 'user',
@@ -41,6 +41,9 @@ export async function runModelAnalysis(input: {
       }],
     }),
   });
+  // OpenAI stopt met gpt-4o-mini op 14 januari 2027.
+  let res = await ask('gpt-4o-mini');
+  if (res.status === 404 || res.status === 403) res = await ask('gpt-6-luna');
   const data = await res.json();
   if (!res.ok) throw new Error('De analyse is niet gelukt.');
   const ai = JSON.parse(data?.choices?.[0]?.message?.content);

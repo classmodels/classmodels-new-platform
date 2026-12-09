@@ -502,7 +502,7 @@
   font-weight: 600;
   font-size: 1.95em;
   letter-spacing: 0.02em;
-  color: var(--cm-logo-gold);
+  color: #e5383b;
   line-height: 0.92;
 }
 .cm-logo-agency {
@@ -534,7 +534,7 @@
   font-weight: 600;
   font-size: 1.55em;
   letter-spacing: 0.01em;
-  color: var(--cm-logo-ink);
+  color: #e5383b;
   white-space: nowrap;
   line-height: 0.95;
 }

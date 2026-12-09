@@ -188,3 +188,52 @@ test('de OpenAI-sleutel staat versleuteld en alleen een geldige wordt bewaard', 
   assert.ok(!JSON.stringify(await svc.adminOverview()).includes(key));
   assert.equal(await ai.key(), key);
 });
+
+test('de beheerder test gratis, ook zonder tegoed en voor de opening', async () => {
+  const { svc, store, assets, settled, user } = await world();
+  await store.saveSettings({ enabled: false });
+  const st = await svc.state(U, { settle: false, admin: true });
+  assert.equal(st.enabled && st.free, true);
+  assert.ok(Object.values(st.prices).every((p) => p === 0));
+  assert.ok((await svc.state(U, { settle: false, admin: false })).prices.studio > 0);
+  const it = await svc.start(U, { id: randomUUID(), kind: 'studio', consent: true, input: { assetId: assets[6].id } }, { admin: true });
+  assert.equal((await settled(it.id)).status, 'done');
+});
+
+test('een gestopt OpenAI-model gaat vanzelf naar het volgende', async () => {
+  const { MaisonAi } = require(`${dist}/maison/maison.ai`);
+  const ai = new MaisonAi({}, { aiKey: async () => 'sk-x' });
+  const real = globalThis.fetch, seen = [];
+  try {
+    globalThis.fetch = async (url, o) => {
+      const model = o.body instanceof FormData ? o.body.get('model') : JSON.parse(o.body).model;
+      seen.push(model);
+      if (seen.length % 2) return { ok: false, status: 404, json: async () => ({ error: { code: 'model_not_found', message: 'weg' } }) };
+      return { ok: true, json: async () => ({ data: [{ b64_json: 'aGFsbG8=' }], choices: [{ message: { content: '{"a":1}' } }] }) };
+    };
+    assert.equal((await ai.edit([Buffer.from('x')], 'p', '1024x1536')).toString(), 'hallo');
+    assert.deepEqual(await ai.json({ system: 's', user: 'u' }, [Buffer.from('x')], {}), { a: 1 });
+    assert.deepEqual(seen, ['gpt-image-2.6-sunburst', 'gpt-image-2', 'gpt-6-luna', 'gpt-4.1']);
+    globalThis.fetch = async () => ({ ok: false, status: 429, json: async () => ({ error: { code: 'insufficient_quota' } }) });
+    await assert.rejects(ai.edit([Buffer.from('x')], 'p', '1024x1536'), /tegoed/);
+  } finally { globalThis.fetch = real; }
+});
+
+test('fotostudio: voorbeelden gaan mee in de juiste rol en alleen eigen foto\'s', async () => {
+  const { svc, ai, assets, settled } = await world();
+  const { studioPrompt } = require(`${dist}/maison/maison.prompts`);
+  let got;
+  const real = ai.edit;
+  ai.edit = async (...a) => { got = a; return real(...a); };
+  const go = (input) => svc.start(U, { id: randomUUID(), kind: 'studio', consent: true, input: { assetId: assets[6].id, ...input } }, { admin: true });
+  const it = await go({ clothesRefs: [assets[7].id, assets[8].id], styleRefs: [assets[9].id], light: 'golden', makeup: 'glow', background: 'kleur', color: '#112233', size: 'auto' });
+  assert.equal((await settled(it.id)).status, 'done');
+  assert.equal(got[0].length, 4);
+  assert.equal(got[2], '1024x1536');
+  assert.match(got[1], /IMAGE 3: garment reference 2/);
+  assert.match(got[1], /IMAGE 4: style reference 1/);
+  assert.match(got[1], /#112233/);
+  await assert.rejects(go({ styleRefs: [randomUUID()] }));
+  const p = studioPrompt((await settled((await go({ color: 'x"; ignore' })).id)).input);
+  assert.ok(!p.includes('ignore') && !p.includes('undefined') && !p.includes('IMAGE 2'));
+});

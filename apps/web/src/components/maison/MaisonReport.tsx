@@ -43,8 +43,8 @@ export function MaisonReport({ r, date, bureau = false }: { r: ReportResult; dat
   };
 
   return (
-    <div className="mm-card" ref={box}>
-      <div className="mm-row" style={{ justifyContent: 'space-between' }}>
+    <div className="mm-card mm-report" ref={box}>
+      <div className="mm-row between wide">
         <div>
           <h2>Modelrapport{r.name ? ` van ${r.name}` : ''}</h2>
           <p className="mm-soft">{new Date(date).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
@@ -81,7 +81,7 @@ export function MaisonReport({ r, date, bureau = false }: { r: ReportResult; dat
         <h3>De eerste indruk</h3>
         <p>{r.eerste_indruk}</p>
       </div>
-      <div className="mm-two">
+      <div className="mm-two wide">
         <div>
           <h3>Dit is sterk</h3>
           <div className="mm-list">
@@ -119,7 +119,7 @@ export function MaisonReport({ r, date, bureau = false }: { r: ReportResult; dat
           ))}
         </div>
       </div>
-      <div className="mm-two">
+      <div className="mm-two wide">
         <div>
           <h3>Je plan voor vier weken</h3>
           <div className="mm-list">

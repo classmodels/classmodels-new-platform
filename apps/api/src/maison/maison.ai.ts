@@ -59,14 +59,28 @@ export class MaisonAi {
           ? 'Het AI-tegoed van Class-Models is op. Verwittig Class-Models.'
           : 'De AI is even niet bereikbaar. Probeer later opnieuw.',
     );
-    throw Object.assign(err, { param: data?.error?.param });
+    const detail = String(data?.error?.message ?? '').replace(/sk-\S+/g, 'sk-…').slice(0, 300);
+    throw Object.assign(err, { detail: `${res.status} ${detail}`, noModel: code === 'model_not_found' || res.status === 404 || (res.status === 403 && /model|verif/i.test(detail)) });
+  }
+
+  /** OpenAI stopt geregeld met modellen. Bestaat het eerste niet (meer) voor deze sleutel, dan het volgende. */
+  private async first<T>(models: (string | undefined)[], work: (model: string) => Promise<T>): Promise<T> {
+    const list = models.map((m) => m?.trim()).filter((m): m is string => Boolean(m));
+    for (const [n, model] of list.entries()) {
+      try {
+        return await work(model);
+      } catch (e: any) {
+        if (!e?.noModel || n === list.length - 1) throw e;
+      }
+    }
+    throw new BadRequestException('De AI is even niet bereikbaar. Probeer later opnieuw.');
   }
 
   async json<T>(prompt: { system: string; user: string }, images: Buffer[], schema: Record<string, unknown>): Promise<T> {
-    const data = await this.call('/chat/completions', {
+    const data = await this.first([process.env.MAISON_VISION_MODEL, 'gpt-6-luna', 'gpt-4.1'], (model) => this.call('/chat/completions', {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.MAISON_VISION_MODEL?.trim() || 'gpt-4.1',
+        model,
         messages: [
           { role: 'system', content: prompt.system },
           {
@@ -82,28 +96,22 @@ export class MaisonAi {
         ],
         response_format: { type: 'json_schema', json_schema: { name: 'antwoord', strict: true, schema } },
       }),
-    });
+    }));
     const text = data?.choices?.[0]?.message?.content;
     if (typeof text !== 'string') throw new BadRequestException('De AI kon deze foto’s niet beoordelen. Kies andere foto’s.');
     return JSON.parse(text) as T;
   }
 
-  async edit(image: Buffer, prompt: string, size: string): Promise<Buffer> {
-    const attempt = (faithful: boolean) => {
+  async edit(images: Buffer[], prompt: string, size: string): Promise<Buffer> {
+    const data = await this.first([process.env.MAISON_IMAGE_MODEL, 'gpt-image-2.6-sunburst', 'gpt-image-2'], (model) => {
       const form = new FormData();
-      form.append('model', process.env.MAISON_IMAGE_MODEL?.trim() || 'gpt-image-1.5');
-      form.append('image', new Blob([new Uint8Array(image)], { type: 'image/jpeg' }), 'foto.jpg');
+      form.append('model', model);
+      for (const [n, b] of images.entries()) form.append('image[]', new Blob([new Uint8Array(b)], { type: 'image/jpeg' }), `foto${n + 1}.jpg`);
       form.append('prompt', prompt);
       form.append('size', size);
       form.append('quality', 'high');
       form.append('output_format', 'jpeg');
-      if (faithful) form.append('input_fidelity', 'high');
       return this.call('/images/edits', { body: form });
-    };
-    // Niet elk beeldmodel kent input_fidelity.
-    const data = await attempt(true).catch((e) => {
-      if (e?.param === 'input_fidelity') return attempt(false);
-      throw e;
     });
     const b64 = data?.data?.[0]?.b64_json;
     if (typeof b64 !== 'string') throw new BadRequestException('De AI gaf geen foto terug.');

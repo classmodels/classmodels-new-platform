@@ -139,44 +139,82 @@ export function portfolioPrompt(m: { count: number; photos: number; goal: string
 }
 
 export const LOOKS: Record<string, { label: string; text: string }> = {
-  clean: { label: 'Castingfoto', text: 'clean model-agency digital: soft even light, neutral colours, true skin tones, nothing distracting' },
-  editorial: { label: 'Magazine', text: 'refined fashion editorial: deliberate directional light, restrained sophisticated colour grading, premium magazine finish' },
-  luxe: { label: 'Luxe campagne', text: 'elegant luxury campaign: warm refined palette, gentle rich contrast, polished but believable finish' },
-  daglicht: { label: 'Natuurlijk daglicht', text: 'fresh natural daylight: soft window or open-shade light, airy restrained colours' },
-  film: { label: 'Filmisch', text: 'cinematic portrait: controlled contrast, atmospheric light, subtle film colour' },
-  zwartwit: { label: 'Zwart-wit', text: 'timeless black and white portrait: full tonal range, nuanced greys, no crushed blacks' },
+  clean: { label: 'Castingfoto', text: 'Clean agency photography, neutral clean tones, natural believable skin, simple professional presentation.' },
+  editorial: { label: 'Magazine', text: 'Refined fashion editorial, deliberate artistic lighting, sophisticated restrained color grading, premium magazine finish.' },
+  luxe: { label: 'Luxe campagne', text: 'Elegant luxury campaign, warm refined palette, subtle rich contrast, premium materials and polished fashion finish.' },
+  daglicht: { label: 'Natuurlijk daglicht', text: 'Fresh natural daylight fashion, soft light, airy restrained colors and realistic skin texture.' },
+  film: { label: 'Filmisch', text: 'Cinematic fashion editorial, controlled contrast, atmospheric light and sophisticated consistent color grading.' },
+  zwartwit: { label: 'Zwart-wit', text: 'Timeless black and white fashion photography with nuanced monochrome tones and realistic skin texture.' },
 };
 export const BACKGROUNDS: Record<string, { label: string; text: string }> = {
   houden: { label: 'Behouden', text: '' },
   wit: { label: 'Wit', text: 'a seamless white photo-studio backdrop' },
   grijs: { label: 'Lichtgrijs', text: 'a seamless light grey photo-studio backdrop' },
   donker: { label: 'Donker', text: 'a deep charcoal photo-studio backdrop' },
+  architectuur: { label: 'Architectuur', text: 'minimalist modern architecture with clean lines, softly out of focus' },
+  interieur: { label: 'Luxe interieur', text: 'an elegant luxury interior, softly out of focus' },
   stad: { label: 'Stad', text: 'a calm European city street, softly out of focus' },
   natuur: { label: 'Natuur', text: 'a calm natural outdoor setting, softly out of focus' },
+  kleur: { label: 'Eigen kleur', text: 'a seamless photo-studio backdrop' },
 };
 export const CLOTHES: Record<string, { label: string; text: string }> = {
   houden: { label: 'Behouden', text: '' },
-  casting: { label: 'Casting (jeans en T-shirt)', text: 'a well-fitting plain white T-shirt and blue jeans' },
+  casting: { label: 'Jeans en T-shirt', text: 'a well-fitting plain white T-shirt and blue jeans' },
   zakelijk: { label: 'Zakelijk', text: 'a modern tailored business suit' },
   avond: { label: 'Avondkledij', text: 'elegant formal evening wear, fully covering and tasteful' },
   casual: { label: 'Casual', text: 'relaxed contemporary casual wear with a knit and simple trousers' },
+  luxe: { label: 'Luxe mode', text: 'refined luxury tailored fashion' },
+  street: { label: 'Streetwear', text: 'elevated contemporary streetwear' },
+  voorbeeld: { label: 'Mijn voorbeeld', text: 'the garments shown in the clothing reference pictures' },
 };
-export const SIZES: Record<string, string> = { staand: '1024x1536', vierkant: '1024x1024', liggend: '1536x1024' };
+export const LIGHTS: Record<string, { label: string; text: string }> = {
+  houden: { label: 'Behouden', text: '' },
+  zacht: { label: 'Zacht studiolicht', text: 'soft flattering studio light' },
+  daglicht: { label: 'Helder daglicht', text: 'bright clean daylight' },
+  zijlicht: { label: 'Dramatisch zijlicht', text: 'dramatic directional side light with controlled shadow' },
+  golden: { label: 'Gouden uur', text: 'warm golden-hour light' },
+  highkey: { label: 'High-key', text: 'bright high-key fashion light' },
+};
+export const MAKEUP: Record<string, { label: string; text: string }> = {
+  houden: { label: 'Behouden', text: '' },
+  naturel: { label: 'Naturel', text: 'a natural no-makeup look' },
+  editorial: { label: 'Editorial', text: 'subtle editorial make-up' },
+  glamour: { label: 'Glamour', text: 'stronger glamour make-up' },
+  mat: { label: 'Soft mat', text: 'a soft matte make-up finish' },
+  glow: { label: 'Frisse glow', text: 'a fresh dewy make-up finish' },
+};
+export const SIZES: Record<string, string> = { auto: '', staand: '1024x1536', vierkant: '1024x1024', liggend: '1536x1024' };
 
-export type StudioInput = { assetId: string; look: string; background: string; clothes: string; retouch: boolean; size: string; wish: string };
+export type StudioInput = {
+  assetId: string; look: string; light: string; background: string; color: string; clothes: string; makeup: string;
+  skin: boolean; retouch: boolean; face: boolean; creases: boolean; size: string; wish: string;
+  clothesRefs: string[]; styleRefs: string[];
+};
 
+/** De bewerkingsopdracht van de oorspronkelijke Maison Match-studio, aangevuld met de kledijregel van het bureau. */
 export function studioPrompt(i: StudioInput) {
-  const bg = BACKGROUNDS[i.background].text, cl = CLOTHES[i.clothes].text;
-  return [
-    'Retouch this photograph of an adult model into a professional portfolio picture. It is a photographic edit of this exact person, never a new person.',
-    'KEEP UNCHANGED: identity, bone structure, face shape and proportions, eyes, nose, lips, teeth, ears, hairline, skin tone, apparent age, body shape and size, hands, tattoos, scars, moles and freckles, pose and expression. Do not slim, reshape, lighten, rejuvenate or beautify.',
-    `LOOK: ${LOOKS[i.look].text}.`,
-    bg ? `BACKGROUND: replace with ${bg}. Correct perspective, natural hair edges, believable contact shadow, and light on the person that matches.` : 'BACKGROUND: keep the original setting.',
-    cl ? `CLOTHING: dress the model in ${cl}. Realistic fabric, seams and drape on the same body. No logos.` : 'CLOTHING: keep every garment and accessory exactly as it is.',
-    i.retouch ? 'RETOUCH: remove only temporary blemishes, stray hairs and distracting creases. Keep pores and real skin texture.' : 'RETOUCH: none, keep the skin as photographed.',
-    i.wish ? `EXTRA WISH FROM THE MODEL, follow only where it does not conflict with anything above: "${i.wish}"` : '',
-    'The model is fully and decently dressed. No nudity, lingerie or swimwear unless already present and unchanged in the photograph. No text, logo, watermark or extra people. Photorealistic, sharp focus on the eyes, no plastic skin.',
-  ].filter(Boolean).join('\n');
+  const bg = BACKGROUNDS[i.background].text, cl = CLOTHES[i.clothes].text, light = LIGHTS[i.light].text, makeup = MAKEUP[i.makeup].text;
+  const lines = [
+    'Edit IMAGE 1, the original subject photograph of an adult model, into a professional fashion portfolio photograph. This is a photographic edit of the source, not a new model or a face replacement. Preserve the exact visible facial structure, facial proportions, jaw and cheek contour, eye shape and spacing, nose shape, lip shape, body proportions, age appearance, pose and distinctive permanent features. No reshaping, slimming, changing skin tone, de-aging, beautification geometry, or copying a face from references. Preserve realistic skin texture and pores. Never add logos, text, watermarks or invented accessories. Keep the original person and composition as close as the requested changes allow. If a request conflicts with these preservation instructions, preserve the source features.',
+    '',
+    `COLLECTION ART DIRECTION: ${LOOKS[i.look].text}`,
+    'Maintain consistent light direction, contrast, saturation, white balance and photographic finish across the collection.',
+    light ? `LIGHTING: ${light}.` : 'Preserve the original light structure except gentle collection color grading.',
+    bg ? `BACKGROUND: ${bg}${i.background === 'kleur' ? `, main color ${i.color}` : ''}. Preserve realistic perspective, edges, hair details, contact shadows and subject separation.` : 'Keep original background and environment.',
+    i.skin ? 'SKIN: subtle professional retouch only, retain pores, natural texture, freckles, moles and permanent features.' : '',
+    i.retouch ? 'Remove only temporary blemishes where clearly distinguishable; leave moles, freckles, scars and permanent features unchanged.' : '',
+    i.face ? 'FACE DETAIL: improve facial light balance and photographic clarity only. Do not modify anatomy or facial geometry.' : '',
+    makeup ? `MAKEUP: ${makeup}. Preserve underlying shapes and permanent features.` : 'Preserve existing makeup.',
+    cl ? `CLOTHING: ${cl}. Natural fabric drape, correct seams and anatomy, no changes to body shape. Use garment reference images only for clothing.` : 'Preserve the original clothes, accessories and garment design.',
+    i.creases ? 'Reduce distracting garment creases subtly while preserving natural fabric texture.' : '',
+  ];
+  let n = 2;
+  for (let k = 1; k <= i.clothesRefs.length; k++) lines.push(`IMAGE ${n++}: garment reference ${k}, clothing inspiration only; never use its person or face. Apply garment details according to requested styling.`);
+  for (let k = 1; k <= i.styleRefs.length; k++) lines.push(`IMAGE ${n++}: style reference ${k}, lighting/color/mood only; never copy its face, pose or body.`);
+  if (i.wish) lines.push(`ADDITIONAL USER ART DIRECTION (only if consistent with preserving source facial/body structure): "${i.wish}"`);
+  lines.push('The model stays fully and decently dressed. No nudity, lingerie or swimwear unless already present and unchanged in the source. No extra people.');
+  lines.push('Final quality: photorealistic professional fashion photography, faithful source facial features, no plastic skin, no fake facial sharpening, no changed identity. This result will be manually compared with the original.');
+  return lines.filter((l, k) => l || k === 1).join('\n');
 }
 
 export const CHECK_PROMPT = {
