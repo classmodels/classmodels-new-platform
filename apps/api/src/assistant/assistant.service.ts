@@ -228,6 +228,32 @@ export class AssistantService {
     }
   }
 
+  /** Try-out status zetten via Prisma (zelfde DB als de site), zonder backsite-call/checkRoute. */
+  async setTryoutInterest(id: string, interestStatus: 'interested' | 'paid' | 'declined') {
+    const existing = await this.prisma.tryoutModeshowRegistration.findUnique({ where: { id } });
+    if (!existing) throw new BadRequestException('Inschrijving niet gevonden.');
+    await this.prisma.tryoutModeshowRegistration.update({
+      where: { id },
+      data: {
+        interestStatus,
+        declineReason: interestStatus === 'declined' ? existing.declineReason : null,
+        ...(interestStatus === 'paid'
+          ? { paymentStatus: 'paid', termsAcceptedAt: existing.termsAcceptedAt ?? new Date() }
+          : interestStatus === 'interested'
+            ? { paymentStatus: null, molliePaymentId: null, isFree: false }
+            : { paymentStatus: null, molliePaymentId: null }),
+      },
+    });
+    return { ok: true, id, interestStatus };
+  }
+
+  async deleteTryoutRegistration(id: string) {
+    const existing = await this.prisma.tryoutModeshowRegistration.findUnique({ where: { id } });
+    if (!existing) throw new BadRequestException('Inschrijving niet gevonden.');
+    await this.prisma.tryoutModeshowRegistration.delete({ where: { id } });
+    return { ok: true, deletedId: id };
+  }
+
   // ------------------------------------------------------- wat is er nieuw?
 
   async events(sinceRaw: string) {

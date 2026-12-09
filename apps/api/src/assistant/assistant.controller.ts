@@ -72,6 +72,20 @@ export class AssistantController {
     return this.service.registrations(parseInt(days, 10) || 60);
   }
 
+  @Post('tryout/interest')
+  @HttpCode(200)
+  tryoutInterest(@Body() body: any) {
+    const status = String(body?.interestStatus ?? '');
+    if (!['interested', 'paid', 'declined'].includes(status)) throw new HttpException('Ongeldige status.', 400);
+    return this.service.setTryoutInterest(String(body?.id ?? ''), status as 'interested' | 'paid' | 'declined');
+  }
+
+  @Post('tryout/delete')
+  @HttpCode(200)
+  tryoutDelete(@Body() body: any) {
+    return this.service.deleteTryoutRegistration(String(body?.id ?? ''));
+  }
+
   @Post('call')
   @HttpCode(200)
   call(@Req() req: Linked, @Body() body: any) {
