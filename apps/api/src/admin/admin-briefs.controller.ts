@@ -49,7 +49,7 @@ export class AdminBriefsController {
   @Permissions('admin.briefs.write')
   create(@Body() dto: AdminCreateBriefDto) {
     const { clientId, ...rest } = dto;
-    return this.briefs.adminCreate(clientId, rest);
+    return this.briefs.adminCreate(clientId ?? null, rest);
   }
 
   @Patch('model-responses/:responseId')

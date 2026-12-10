@@ -11,23 +11,24 @@ import {
   IsUUID,
   MaxLength,
   Min,
-  MinLength,
 } from 'class-validator';
 
 /** Admin: nieuwe opdracht (casting) — zelfde velden als WP-plugin `meta.php`. */
 export class AdminCreateBriefDto {
+  /** Optioneel: zonder klant gebruikt de API een intern bureau-account. */
+  @IsOptional()
   @IsUUID()
-  clientId!: string;
+  clientId?: string | null;
 
+  @IsOptional()
   @IsString()
-  @MinLength(2)
   @MaxLength(500)
-  title!: string;
+  title?: string;
 
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(50000)
-  body!: string;
+  body?: string;
 
   @IsOptional()
   @IsString()
@@ -137,13 +138,11 @@ export class AdminUpdateBriefDto {
 
   @IsOptional()
   @IsString()
-  @MinLength(2)
   @MaxLength(500)
   title?: string;
 
   @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(50000)
   body?: string;
 

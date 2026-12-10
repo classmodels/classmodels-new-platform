@@ -246,11 +246,39 @@ export class BriefsService {
     ];
   }
 
+  /** Intern klantaccount wanneer de admin geen klant kiest. */
+  private async resolveClientId(clientId?: string | null): Promise<string> {
+    if (clientId) {
+      const client = await this.prisma.user.findUnique({ where: { id: clientId } });
+      if (!client) throw new NotFoundException('Klant niet gevonden');
+      return client.id;
+    }
+    const email = 'opdrachten-intern@class-models.be';
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) return existing.id;
+    const role = await this.prisma.role.findUnique({ where: { slug: 'client' } });
+    if (!role) throw new NotFoundException('Klantrol ontbreekt');
+    const created = await this.prisma.user.create({
+      data: {
+        email,
+        // Onbruikbaar wachtwoord: account alleen als houder van opdrachten zonder klant.
+        passwordHash: '!',
+        firstName: 'Class-Models',
+        lastName: 'Intern',
+        companyName: 'Class-Models (intern)',
+        status: 'active',
+        defaultPortal: 'client',
+        roles: { create: { roleId: role.id } },
+      },
+    });
+    return created.id;
+  }
+
   async adminCreate(
-    clientId: string,
+    clientId: string | null | undefined,
     input: {
-      title: string;
-      body: string;
+      title?: string;
+      body?: string;
       extraInfo?: string | null;
       eventDate?: string | null;
       startTime?: string | null;
@@ -271,12 +299,13 @@ export class BriefsService {
       status?: BriefStatus;
     },
   ) {
-    const client = await this.prisma.user.findUnique({ where: { id: clientId } });
-    if (!client) throw new NotFoundException('Klant niet gevonden');
+    const resolvedClientId = await this.resolveClientId(clientId);
+    const title = String(input.title ?? '').trim() || 'Opdracht';
+    const body = String(input.body ?? '').trim() || '—';
     const row = await this.prisma.clientBrief.create({
       data: {
-        client: { connect: { id: clientId } },
-        ...this.briefDataFromAdminInput(input),
+        client: { connect: { id: resolvedClientId } },
+        ...this.briefDataFromAdminInput({ ...input, title, body }),
       },
       include: {
         client: { select: { email: true, companyName: true, firstName: true, lastName: true } },
