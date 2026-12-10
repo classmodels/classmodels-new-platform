@@ -14,7 +14,12 @@ import { ModelPortalHistoryService } from '../portal/model-portal-history.servic
 import { TRYOUT_MODESHOW_EDITION } from '../portal/tryout-modeshow-edition';
 import { resolveTryoutCoupon } from '../portal/tryout-coupon.util';
 import { sendHtmlMail } from '../mail/send-html-mail';
-import { isPremiumPromoActive, PREMIUM_YEARLY_EUROS, premiumPromoDeadlineMs } from './premium-promo.util';
+import {
+  isPremiumPromoActive,
+  PREMIUM_PROMO_LIFETIME_EUROS,
+  PREMIUM_YEARLY_EUROS,
+  premiumPromoDeadlineMs,
+} from './premium-promo.util';
 import { pushMijnBtwInvoiceForUser } from '../billing/mijnbtw.client';
 import { ModeshowTicketsService } from '../modeshow-tickets/modeshow-tickets.service';
 
@@ -701,17 +706,16 @@ export class PaymentsService {
 
   async getPremiumInfo() {
     const promoActive = isPremiumPromoActive();
-    const promoPrice = await this.premiumAmount();
-    const amount = promoActive ? promoPrice : PREMIUM_YEARLY_EUROS;
+    const amount = promoActive ? PREMIUM_PROMO_LIFETIME_EUROS : PREMIUM_YEARLY_EUROS;
     return {
       currency: 'EUR',
       amount: amount.toString(),
       premiumDurationDays: promoActive ? this.premiumDays() : 365,
       promoActive,
       promoEndsAt: new Date(premiumPromoDeadlineMs()).toISOString(),
-      promoPrice: promoPrice.toString(),
+      promoPrice: PREMIUM_PROMO_LIFETIME_EUROS.toString(),
       yearlyPrice: PREMIUM_YEARLY_EUROS.toString(),
-      billingLabel: promoActive ? 'eenmalig · premium voor het leven' : 'per jaar',
+      billingLabel: promoActive ? 'eenmalig · promo vandaag' : 'per jaar',
     };
   }
 
@@ -738,7 +742,7 @@ export class PaymentsService {
     }
 
     const promoActive = isPremiumPromoActive();
-    const amount = promoActive ? await this.premiumAmount() : PREMIUM_YEARLY_EUROS;
+    const amount = promoActive ? PREMIUM_PROMO_LIFETIME_EUROS : PREMIUM_YEARLY_EUROS;
     const value = amount.toFixed(2);
 
     const sub = await this.prisma.subscription.create({

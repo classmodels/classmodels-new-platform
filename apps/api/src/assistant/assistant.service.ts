@@ -46,7 +46,6 @@ export class AssistantService {
     const { status, data } = await this.backsite(link.userId, method, route.path, input.query, input.body);
     const ok = status < 400;
     if (requestKey) await this.store.finish(requestKey, status, data);
-    // De backsite verstuurt een mailing in stukjes, aangedreven door de browser. Hier doet de server dat zelf.
     const campaign = route.path === 'admin/comms/send' && ok ? (data as { campaignId?: string } | null)?.campaignId : undefined;
     if (campaign) void this.drive(link.userId, campaign);
     if (route.write && ok) {
@@ -85,8 +84,8 @@ export class AssistantService {
         else if ((r.data as { done?: boolean } | null)?.done) return;
         else errors = 0;
       } catch {
-        // Onbekend of de vorige reeks nog loopt: stoppen, zodat niemand de mail twee keer krijgt.
-        return;
+        errors++;
+        if (errors >= 3) return;
       }
       await new Promise((resolve) => setTimeout(resolve, 3000));
     }

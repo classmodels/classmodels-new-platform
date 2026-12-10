@@ -31,6 +31,7 @@ export type SocialSettings = {
 
 const DEFAULTS: SocialSettings = { autopilot: false, postsPerWeek: 3, adsAutopilot: false, monthlyCapCents: 0, adStyleNotes: '' };
 export const SOCIAL_FOLDER = 'reclame';
+const MAIL_MOCKUP_FOLDER = 'mail-mockups';
 const SITE = /^https:\/\/(www\.)?class-models\.be(\/|$)/i;
 const CLASS_MODELS_PAGE_ID = '1412311701975857';
 /** Facebook-profiel-id van de pagina (niet de Graph page id) — nodig voor instellingen-URL’s. */
@@ -268,16 +269,37 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     return asset.id;
   }
 
-  private async reclameFolder() {
+  private async assertMailAsset(id: unknown): Promise<string> {
+    const asset =
+      typeof id === 'string'
+        ? await this.prisma.mediaAsset.findFirst({
+            where: { id, hardDeleted: false, folder: { slug: { in: [SOCIAL_FOLDER, MAIL_MOCKUP_FOLDER] } } },
+            select: { id: true },
+          })
+        : null;
+    if (!asset) throw new BadRequestException('Deze foto staat niet bij Class-Models.');
+    return asset.id;
+  }
+
+  private async mediaFolder(slug: string, label: string) {
     return this.prisma.mediaFolder.upsert({
-      where: { slug: SOCIAL_FOLDER },
+      where: { slug },
       update: {},
-      create: { slug: SOCIAL_FOLDER, label: 'Reclame (mag op Facebook en Instagram)' },
+      create: { slug, label },
     });
   }
 
-  private async storeJpeg(buffer: Buffer, originalName: string) {
-    const folder = await this.reclameFolder();
+  private async reclameFolder() {
+    return this.mediaFolder(SOCIAL_FOLDER, 'Reclame (mag op Facebook en Instagram)');
+  }
+
+  private async mailMockupFolder() {
+    return this.mediaFolder(MAIL_MOCKUP_FOLDER, 'Mail-ontwerpen (assistent)');
+  }
+
+  private async storeJpeg(buffer: Buffer, originalName: string, folderSlug = SOCIAL_FOLDER) {
+    const folder =
+      folderSlug === MAIL_MOCKUP_FOLDER ? await this.mailMockupFolder() : await this.reclameFolder();
     const jpeg = await sharp(buffer).rotate().resize(1440, 1800, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 88 }).toBuffer();
     const file = {
       fieldname: 'file',
@@ -369,6 +391,79 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     let headline = String(result.headline ?? '').trim();
     if (headline.length > 60) headline = headline.slice(0, 60);
     return { photoId, text, ...(ad ? { headline: headline || branch } : {}) };
+  }
+
+  /** Upload van een screenshot/mockup; bewaard op de server (geen base64 in de app). */
+  private async saveMockupBytes(buffer: Buffer, originalName: string) {
+    if (buffer.length < 100 || buffer.length > 12_000_000) {
+      throw new BadRequestException('Kies een foto tussen 1 KB en 12 MB.');
+    }
+    return this.storeJpeg(buffer, originalName, MAIL_MOCKUP_FOLDER);
+  }
+
+  /**
+   * Maakt uit een mockup-afbeelding bruikbare mail-HTML met gehoste foto-URL (licht in geheugen).
+   * Body: { imageBase64?, name?, wish?, photoId? }
+   */
+  async mailTemplateFromMockup(input: Json) {
+    const wish = String(input.wish ?? '').trim();
+    let photoId: string;
+    let heroUrl: string;
+
+    const raw = String(input.imageBase64 ?? input.image ?? '').replace(/^data:image\/[a-zA-Z+]+;base64,/, '').trim();
+    if (raw) {
+      let buf: Buffer;
+      try {
+        buf = Buffer.from(raw, 'base64');
+      } catch {
+        throw new BadRequestException('Deze foto kon niet gelezen worden.');
+      }
+      const name = String(input.name ?? 'mail-ontwerp.jpg').trim().slice(0, 120) || 'mail-ontwerp.jpg';
+      const stored = await this.saveMockupBytes(buf, name);
+      photoId = stored.id;
+      heroUrl = stored.url;
+    } else if (input.photoId) {
+      photoId = await this.assertMailAsset(input.photoId);
+      heroUrl = this.photoUrl(photoId);
+    } else {
+      throw new BadRequestException('Upload een foto van je mailontwerp of kies een opgeslagen foto.');
+    }
+
+    const bytes = await this.photo(photoId);
+    const small = await sharp(bytes).resize(720, 900, { fit: 'inside' }).jpeg({ quality: 78 }).toBuffer();
+    const result = await this.ai.json<{ subject: string; html: string }>(
+      {
+        system:
+          'Je bouwt HTML voor een nieuwsbrief van Class-Models (Belgisch modellenbureau, class-models.be). ' +
+          'Antwoord alleen JSON: {"subject":"korte onderwerpregel","html":"…"}. ' +
+          'De html is alleen de binneninhoud (geen html/head/body): table-based lay-out, max-width ~560px, inline stijlen, werkt in e-mailclients. ' +
+          'Gebruik {{naam}} waar je de voornaam van de ontvanger personaliseert. ' +
+          'Zet de hoofdafbeelding exact één keer als <img src="…" width="560" style="max-width:100%;height:auto;display:block" alt=""> ' +
+          'met de hero-URL die de gebruiker krijgt — geen base64, geen andere afbeelding-URL’s verzinnen. ' +
+          'Tekst in het Nederlands (Vlaanderen), feestelijk/warm waar passend. Geen valse beloftes of prijzen.',
+        user: [
+          `Hero-afbeelding (gebruik exact deze src): ${heroUrl}`,
+          wish ? `Extra wensen: ${wish}` : 'Maak de mail zo dicht mogelijk bij het ontwerp op de afbeelding.',
+          'Voeg korte alinea\'s, CTA-knop of link naar https://www.class-models.be waar logisch.',
+        ].join('\n'),
+      },
+      [small],
+      {
+        type: 'object',
+        additionalProperties: false,
+        required: ['subject', 'html'],
+        properties: { subject: { type: 'string' }, html: { type: 'string' } },
+      },
+    );
+
+    const subject = String(result.subject ?? '').trim().slice(0, 200);
+    let html = String(result.html ?? '').trim();
+    if (!html || html.length < 40) throw new BadRequestException('Er kwam geen bruikbare HTML uit het ontwerp.');
+    if (html.length > 120_000) html = html.slice(0, 120_000);
+    if (!html.includes(heroUrl)) {
+      html = `<p style="margin:0 0 16px"><img src="${heroUrl}" width="560" alt="" style="max-width:100%;height:auto;display:block;border:0" /></p>\n${html}`;
+    }
+    return { subject, html, photoId, photoUrl: heroUrl };
   }
 
   // --------------------------------------------------------------- berichten

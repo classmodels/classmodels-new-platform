@@ -4,23 +4,22 @@ export const PREMIUM_YEARLY_EUROS = new Prisma.Decimal(
   process.env.PREMIUM_YEARLY_PRICE_EUROS?.trim() || '99',
 );
 
+/** Eenmalige promo: €99 = premium blijft actief (geen jaarlijkse verlenging). */
+export const PREMIUM_PROMO_LIFETIME_EUROS = new Prisma.Decimal(
+  process.env.PREMIUM_PROMO_LIFETIME_EUROS?.trim() || '99',
+);
+
+const DEFAULT_PROMO_END_ISO = '2026-12-12T00:00:00+01:00';
+
 export function premiumPromoDeadlineMs(fromMs = Date.now()): number {
   const fromEnv = process.env.PREMIUM_PROMO_END_ISO?.trim();
   if (fromEnv) {
     const t = new Date(fromEnv).getTime();
     if (!Number.isNaN(t)) return t;
   }
-  const now = new Date(fromMs);
-  const day = now.getDay();
-  let addDays = (6 - day + 7) % 7;
-  if (day === 6 && now.getHours() >= 12) addDays = 7;
-  const end = new Date(now);
-  end.setDate(end.getDate() + addDays);
-  end.setHours(12, 0, 0, 0);
-  return end.getTime();
+  return new Date(DEFAULT_PROMO_END_ISO).getTime();
 }
 
-export function isPremiumPromoActive(_nowMs = Date.now()): boolean {
-  // Promo is afgelopen: premium kost altijd €99 per jaar.
-  return false;
+export function isPremiumPromoActive(nowMs = Date.now()): boolean {
+  return nowMs < premiumPromoDeadlineMs(nowMs);
 }

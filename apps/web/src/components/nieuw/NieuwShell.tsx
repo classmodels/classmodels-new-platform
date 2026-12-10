@@ -160,7 +160,7 @@ export function NieuwShell({
 
   const cta =
     activePortal === 'modellen' ? (
-      <Link href="/modellen?tab=premium" className="nieuw-cta-top">
+      <Link href="/modellen?tab=premium" className="nieuw-cta-top nieuw-cta-premium">
         Word premium
       </Link>
     ) : onBooking ? (

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { MODEL_BTN_PREMIUM_STYLE } from '@/components/model-portal/model-portal-buttons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/context/auth-context';
@@ -63,8 +64,8 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
           {showPremiumCta ? (
             <Link
               href="/modellen?tab=premium"
-              className="shrink-0 rounded-sm px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide"
-              style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
+              className="shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase tracking-wide"
+              style={MODEL_BTN_PREMIUM_STYLE}
             >
               Word premium
             </Link>
@@ -134,8 +135,8 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
           {showPremiumCta ? (
             <Link
               href="/modellen?tab=premium"
-              className="mx-3 mt-3 mb-1 block rounded-sm px-4 py-3 text-center text-[14px] font-bold"
-              style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
+              className="mx-3 mt-3 mb-1 block rounded-sm px-4 py-3.5 text-center text-[15px] font-bold"
+              style={MODEL_BTN_PREMIUM_STYLE}
             >
               Word premium
             </Link>
@@ -211,8 +212,8 @@ export function MobileModelAppShell({ children }: { children: ReactNode }) {
         {showPremiumCta ? (
           <Link
             href="/modellen?tab=premium"
-            className="mb-4 flex w-full items-center justify-center rounded-sm px-4 py-3.5 text-[15px] font-bold shadow-sm"
-            style={{ background: '#4f9be3', color: '#1e2127', border: '1px solid #378cdc' }}
+            className="mb-4 flex w-full items-center justify-center rounded-sm px-4 py-4 text-base font-bold shadow-md"
+            style={MODEL_BTN_PREMIUM_STYLE}
           >
             Word premium
           </Link>

@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import type { AuthUser } from '@/context/auth-context';
-import { PREMIUM_YEARLY_PRICE } from '@/lib/premium-promo';
+import { isPremiumPromoActive, PREMIUM_PROMO_PRICE, PREMIUM_YEARLY_PRICE } from '@/lib/premium-promo';
 import { MODEL_BTN_GOLD } from './model-portal-buttons';
+import { PremiumPromoCountdown } from './PremiumPromoCountdown';
 
 type PremiumInfo = {
   currency: string;
@@ -36,7 +37,9 @@ export function ModelPremiumTab({
   onStartCheckout,
 }: Props) {
   const yearlyPrice = premiumInfo?.yearlyPrice ?? String(PREMIUM_YEARLY_PRICE);
-  const price = yearlyPrice;
+  const promoActive = premiumInfo?.promoActive ?? isPremiumPromoActive();
+  const billingLabel = premiumInfo?.billingLabel ?? (promoActive ? 'eenmalig · promo vandaag' : 'per jaar');
+  const price = promoActive ? premiumInfo?.promoPrice ?? String(PREMIUM_PROMO_PRICE) : yearlyPrice;
   const active = user.isPremium;
   const until = user.premiumUntil ? new Date(user.premiumUntil).toLocaleDateString('nl-BE') : null;
 
@@ -96,6 +99,7 @@ export function ModelPremiumTab({
               <strong style={{ color: '#1e2127' }}>pushberichten</strong> bij nieuwe acties en updates, zodat je
               niets mist.
             </p>
+            {promoActive ? <PremiumPromoCountdown className="mt-3" size="md" /> : null}
             {checkoutErr ? (
               <p className="mt-4 text-sm font-medium" style={{ color: '#245687' }}>
                 {checkoutErr}
@@ -112,9 +116,14 @@ export function ModelPremiumTab({
                   €{price}
                 </span>
                 <span className="text-xs lg:text-sm" style={{ color: '#2f353e' }}>
-                  per jaar
+                  {billingLabel}
                 </span>
               </p>
+              {promoActive ? (
+                <p className="mt-1 text-xs" style={{ color: '#5c4a00' }}>
+                  Normaal €{yearlyPrice} per jaar — vandaag €{price} eenmalig, daarna premium zonder verlenging.
+                </p>
+              ) : null}
             </div>
             {active ? (
               <span
@@ -128,18 +137,8 @@ export function ModelPremiumTab({
                 Premium actief
               </span>
             ) : canCheckout ? (
-              <button
-                type="button"
-                disabled={checkoutBusy}
-                onClick={onStartCheckout}
-                className="inline-flex items-center justify-center rounded-sm px-5 py-3 text-sm font-bold tracking-wide disabled:cursor-not-allowed disabled:opacity-50"
-                style={{
-                  background: '#1e2127',
-                  color: '#e8ebf0',
-                  border: '1px solid #1e2127',
-                }}
-              >
-                {checkoutBusy ? 'Even geduld…' : 'Word premium'}
+              <button type="button" disabled={checkoutBusy} onClick={onStartCheckout} className={MODEL_BTN_GOLD}>
+                {checkoutBusy ? 'Even geduld…' : `Word premium — €${price}`}
               </button>
             ) : (
               <p className="max-w-xs text-left text-xs sm:text-right" style={{ color: '#2f353e' }}>
@@ -229,7 +228,9 @@ export function ModelPremiumTab({
               Klaar om te upgraden?
             </h2>
             <p className="mt-1 max-w-xl text-sm" style={{ color: 'var(--n-mut)' }}>
-              Jaarabonnement €{yearlyPrice} per jaar.
+              {promoActive
+                ? `Vandaag: €${price} eenmalig i.p.v. €${yearlyPrice} per jaar. Promo af deze nacht.`
+                : `Jaarabonnement €${yearlyPrice} per jaar.`}
             </p>
           </div>
           {!active && canCheckout ? (

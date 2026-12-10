@@ -117,6 +117,12 @@ export class AssistantController {
     return this.social.captionFromPhoto(body ?? {});
   }
 
+  /** Mail-HTML uit screenshot/mockup. Body: { imageBase64?, name?, wish? } of { photoId, wish? }. */
+  @Post('social/mail-template')
+  mailTemplate(@Body() body: any) {
+    return this.social.mailTemplateFromMockup(body ?? {});
+  }
+
   @Post('social/posts')
   post(@Body() body: any) {
     return this.social.savePost(body ?? {});

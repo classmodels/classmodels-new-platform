@@ -452,6 +452,18 @@
   color: #1e2127;
   background: #72aee6;
 }
+.nieuw-util-actions .nieuw-cta-premium {
+  background: #c9a100;
+  border-color: #8a7200;
+  color: #1a1500;
+  padding: 10px 20px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+.nieuw-util-actions .nieuw-cta-premium:hover {
+  background: #dbb300;
+  color: #1a1500;
+}
 .nieuw-merk {
   text-decoration: none;
   line-height: 1;
@@ -716,6 +728,17 @@
   color: #1e2127;
   background: var(--n-gold);
   border: 1px solid var(--n-gold);
+}
+.nieuw-kop-actions .nieuw-cta-premium {
+  background: #c9a100;
+  border-color: #8a7200;
+  color: #1a1500;
+  padding: 12px 22px;
+  font-size: 11px;
+}
+.nieuw-kop-actions .nieuw-cta-premium:hover {
+  background: #dbb300;
+  color: #1a1500;
 }
 .nieuw-kop-actions .nieuw-cta-top:hover {
   color: #1e2127;
