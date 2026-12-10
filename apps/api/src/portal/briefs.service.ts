@@ -17,7 +17,9 @@ function coerceDetails(v: unknown): Prisma.InputJsonValue {
   return {};
 }
 
-function briefEligibilityShape(b: BriefForEligibility): BriefForEligibility {
+function briefEligibilityShape(
+  b: BriefForEligibility & { details?: unknown },
+): BriefForEligibility {
   return {
     wantedMen: b.wantedMen,
     wantedWomen: b.wantedWomen,
@@ -31,6 +33,7 @@ function briefEligibilityShape(b: BriefForEligibility): BriefForEligibility {
     ageChildTo: b.ageChildTo,
     ageTeenFrom: b.ageTeenFrom,
     ageTeenTo: b.ageTeenTo,
+    details: b.details ?? null,
   };
 }
 

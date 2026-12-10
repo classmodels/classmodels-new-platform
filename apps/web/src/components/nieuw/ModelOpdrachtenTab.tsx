@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
+import { gezochtLines } from '@/lib/brief-gezocht';
 import { PremiumUpsellBanner } from '@/components/model-portal/PremiumUpsellBanner';
 
 export type OpenBrief = {
@@ -57,30 +58,6 @@ function formatBriefSubtitle(b: OpenBrief): string {
   if (st && en) return `${dateStr} · ${st} – ${en}`;
   if (st) return `${dateStr} · ${st}`;
   return dateStr;
-}
-
-function ageSuffix(from?: number | null, to?: number | null): string {
-  if (from == null && to == null) return '';
-  return ` (${from ?? '—'}–${to ?? '—'} jaar)`;
-}
-
-function gezochtLines(b: OpenBrief): string[] {
-  if (b.portalDisplay?.hideGezochtCriteria) {
-    return [
-      'Criteria worden niet publiek getoond. Zie de omschrijving of neem contact met Class-Models.',
-    ];
-  }
-  const lines: string[] = [];
-  const wm = b.wantedMen ?? 0;
-  const ww = b.wantedWomen ?? 0;
-  const wk = b.wantedChildren ?? 0;
-  const wt = b.wantedTeenagers ?? 0;
-  if (wm > 0) lines.push(`Mannen: ${wm}${ageSuffix(b.ageManFrom, b.ageManTo)}`);
-  if (ww > 0) lines.push(`Vrouwen: ${ww}${ageSuffix(b.ageWomanFrom, b.ageWomanTo)}`);
-  if (wk > 0) lines.push(`Kinderen: ${wk}${ageSuffix(b.ageChildFrom, b.ageChildTo)}`);
-  if (wt > 0) lines.push(`Tieners: ${wt}${ageSuffix(b.ageTeenFrom, b.ageTeenTo)}`);
-  if (!lines.length) return ['Geen specifieke profielen — iedereen komt in aanmerking.'];
-  return lines;
 }
 
 function responseMeta(mine: { status: string; profileMatched?: boolean } | undefined): {

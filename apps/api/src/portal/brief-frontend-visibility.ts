@@ -62,6 +62,13 @@ export function getBriefVisibility(details: Prisma.JsonValue | null | undefined)
   };
 }
 
+const RANGE_KEYS = [
+  'wantedMenRanges',
+  'wantedWomenRanges',
+  'wantedChildrenRanges',
+  'wantedTeenRanges',
+] as const;
+
 /** Verwijdert verborgen sleutels uit details; visibility zelf nooit naar model. */
 export function filterDetailsForModel(details: Prisma.JsonValue | null | undefined): Record<string, unknown> | null {
   const vis = getBriefVisibility(details);
@@ -74,6 +81,11 @@ export function filterDetailsForModel(details: Prisma.JsonValue | null | undefin
   if (vis.showProvisionsText && d.provisionsText != null) out.provisionsText = d.provisionsText;
   if (vis.showEarningsText && d.earningsText != null) out.earningsText = d.earningsText;
   if (vis.showRemarksText && d.remarksText != null) out.remarksText = d.remarksText;
+  if (vis.showGezochtCriteria) {
+    for (const k of RANGE_KEYS) {
+      if (d[k] != null) out[k] = d[k];
+    }
+  }
   return Object.keys(out).length ? out : null;
 }
 

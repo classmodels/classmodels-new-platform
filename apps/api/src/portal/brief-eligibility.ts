@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client';
+import { ageInAnyRange, wantedRangesFromDetails } from './brief-wanted-ranges';
 
 export type BriefForEligibility = {
   wantedMen: number | null;
@@ -13,6 +14,7 @@ export type BriefForEligibility = {
   ageChildTo: number | null;
   ageTeenFrom: number | null;
   ageTeenTo: number | null;
+  details?: unknown;
 };
 
 function ageFromGeboorteYmd(ymd: string): number | null {
@@ -38,20 +40,18 @@ function parseGeslacht(sheet: Record<string, unknown> | null): { man: boolean; v
   };
 }
 
-function ageInRange(age: number | null, from: number | null, to: number | null): boolean {
-  if (age == null) return false;
-  const lo = from ?? 0;
-  const hi = to ?? 150;
-  return age >= lo && age <= hi;
-}
-
 /** Geen enkele “gezocht”-restrictie actief → iedereen in aanmerking. */
 export function briefHasNoActiveCriteria(b: BriefForEligibility): boolean {
   const wm = b.wantedMen ?? 0;
   const ww = b.wantedWomen ?? 0;
   const wc = b.wantedChildren ?? 0;
   const wt = b.wantedTeenagers ?? 0;
-  return wm <= 0 && ww <= 0 && wc <= 0 && wt <= 0;
+  const hasRanges =
+    wantedRangesFromDetails(b.details, 'wantedMenRanges').length > 0 ||
+    wantedRangesFromDetails(b.details, 'wantedWomenRanges').length > 0 ||
+    wantedRangesFromDetails(b.details, 'wantedChildrenRanges').length > 0 ||
+    wantedRangesFromDetails(b.details, 'wantedTeenRanges').length > 0;
+  return wm <= 0 && ww <= 0 && wc <= 0 && wt <= 0 && !hasRanges;
 }
 
 export function modelAgeFromSheet(modelSheet: Prisma.JsonValue | null | undefined): number | null {
@@ -62,7 +62,7 @@ export function modelAgeFromSheet(modelSheet: Prisma.JsonValue | null | undefine
 
 /**
  * Model komt in aanmerking als minstens één actieve “gezocht”-categorie past
- * (man/vrouw/kind/tiener + leeftijdsbereik waar ingevuld).
+ * (man/vrouw/kind/tiener + leeftijdsbereik waar ingevuld; meerdere rijen = OR).
  */
 export function computeBriefEligibility(
   brief: BriefForEligibility,
@@ -78,34 +78,54 @@ export function computeBriefEligibility(
       : null;
   const { man, vrouw } = parseGeslacht(sheet);
   const age = modelAgeFromSheet(modelSheet);
-
   const matches: string[] = [];
 
-  const manNeedsAge = brief.ageManFrom != null || brief.ageManTo != null;
+  const menRanges = wantedRangesFromDetails(brief.details, 'wantedMenRanges');
   const wm = brief.wantedMen ?? 0;
-  if (wm > 0 && man) {
-    if (!manNeedsAge || (age != null && ageInRange(age, brief.ageManFrom, brief.ageManTo))) {
-      matches.push('man');
-    }
+  if ((wm > 0 || menRanges.length > 0) && man) {
+    if (ageInAnyRange(age, menRanges, brief.ageManFrom, brief.ageManTo)) matches.push('man');
   }
 
-  const womanNeedsAge = brief.ageWomanFrom != null || brief.ageWomanTo != null;
+  const womenRanges = wantedRangesFromDetails(brief.details, 'wantedWomenRanges');
   const ww = brief.wantedWomen ?? 0;
-  if (ww > 0 && vrouw) {
-    if (!womanNeedsAge || (age != null && ageInRange(age, brief.ageWomanFrom, brief.ageWomanTo))) {
-      matches.push('vrouw');
+  if ((ww > 0 || womenRanges.length > 0) && vrouw) {
+    if (ageInAnyRange(age, womenRanges, brief.ageWomanFrom, brief.ageWomanTo)) matches.push('vrouw');
+  }
+
+  const matchesYouth = (
+    ranges: ReturnType<typeof wantedRangesFromDetails>,
+    count: number,
+    from: number | null,
+    to: number | null,
+    label: string,
+  ) => {
+    if (count <= 0 && !ranges.length) return;
+    if (!ranges.length) {
+      if (ageInAnyRange(age, [], from, to)) matches.push(label);
+      return;
     }
-  }
+    const ok = ranges.some((r) => {
+      if (r.gender === 'boy' && !man) return false;
+      if (r.gender === 'girl' && !vrouw) return false;
+      return ageInAnyRange(age, [r], null, null);
+    });
+    if (ok) matches.push(label);
+  };
 
-  const wc = brief.wantedChildren ?? 0;
-  if (wc > 0 && age != null && ageInRange(age, brief.ageChildFrom, brief.ageChildTo)) {
-    matches.push('kind');
-  }
-
-  const wt = brief.wantedTeenagers ?? 0;
-  if (wt > 0 && age != null && ageInRange(age, brief.ageTeenFrom, brief.ageTeenTo)) {
-    matches.push('tiener');
-  }
+  matchesYouth(
+    wantedRangesFromDetails(brief.details, 'wantedChildrenRanges'),
+    brief.wantedChildren ?? 0,
+    brief.ageChildFrom,
+    brief.ageChildTo,
+    'kind',
+  );
+  matchesYouth(
+    wantedRangesFromDetails(brief.details, 'wantedTeenRanges'),
+    brief.wantedTeenagers ?? 0,
+    brief.ageTeenFrom,
+    brief.ageTeenTo,
+    'tiener',
+  );
 
   if (matches.length) {
     return { eligible: true, reason: `Past bij: ${matches.join(', ')}.` };
