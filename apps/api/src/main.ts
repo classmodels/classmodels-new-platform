@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { logResolvedMediaRoot, resolveMediaRoot } from './config/resolve-media-root';
 import { HttpAllExceptionsFilter } from './http-all-exceptions.filter';
@@ -33,7 +32,9 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.useGlobalFilters(new HttpAllExceptionsFilter());
   app.useStaticAssets(resolveMediaRoot(), { prefix: '/uploads/' });
-  app.use(urlencoded({ extended: true, limit: '2mb' }));
+  /** Bulk-mail met ingebedde afbeeldingen (base64) kan >300 KB JSON zijn. */
+  app.useBodyParser('json', { limit: '12mb' });
+  app.useBodyParser('urlencoded', { extended: true, limit: '12mb' });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

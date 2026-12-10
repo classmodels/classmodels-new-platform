@@ -672,7 +672,8 @@ export class BulkCommsService {
             status: 'pending',
           },
         });
-        const ok = await this.notifications.sendConfiguredSms(msisdn, text);
+        const smsText = this.personalizeBody(text, r.displayName);
+        const ok = await this.notifications.sendConfiguredSms(msisdn, smsText);
         await this.prisma.bulkMessageDelivery.update({
           where: { id: delivery.id },
           data: ok
@@ -948,10 +949,17 @@ export class BulkCommsService {
     return this.finalizeRecipients([...map.values()], dto.channel);
   }
 
+  /** Vervang {{naam}} / {{name}} in bulk-mail of -sms. */
+  private personalizeBody(text: string, displayName: string | null | undefined): string {
+    const name = displayName?.trim() || 'Model';
+    return text.replace(/\{\{\s*(naam|name)\s*\}\}/gi, name);
+  }
+
   private buildBulkEmailHtml(htmlRaw: string, displayName: string | null | undefined, token: string): string {
     const baseUrl = trackingBaseUrl();
     const unsubUrl = `${webPublicBaseUrl()}/uitschrijven?t=${encodeURIComponent(token)}`;
-    let html = wrapBulkMailHtml(htmlRaw, displayName, unsubUrl);
+    const body = this.personalizeBody(htmlRaw, displayName);
+    let html = wrapBulkMailHtml(body, displayName, unsubUrl);
     return appendTrackingPixel(html, `${baseUrl}/bulk-mail/track/${token}.gif`);
   }
 
