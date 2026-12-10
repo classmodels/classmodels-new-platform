@@ -112,7 +112,74 @@
 .mm-x { position: absolute; z-index: 2; right: 4px; top: 4px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: rgba(16, 19, 24, 0.88); border: 0; border-radius: var(--r) !important; color: #fff; font-size: 17px; line-height: 1; cursor: pointer; }
 .mm-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
 .mm-slot { display: grid; gap: 6px; align-content: start; font-size: 13px; }
-.mm-refs { display: grid; grid-template-columns: repeat(auto-fill, 72px); gap: 8px; }
+.mm-refs { display: grid; grid-template-columns: repeat(auto-fill, 72px); gap: 10px; align-items: start; }
+.mm-ref-upload { font-size: 18px; color: var(--blue); }
+.mm-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.mm-example {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--mut);
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+.mm-example img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: #13161b;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.mm-example.is-on img {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(79, 155, 227, 0.35);
+}
+.mm-example:hover img { border-color: #66707d; }
+.mm-example span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.mm-example em {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: rgba(16, 19, 24, 0.82);
+  border-radius: 6px;
+  color: #fff;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+}
+.mm-preview-img {
+  display: block;
+  width: min(72vw, 420px);
+  max-height: 72vh;
+  margin: 8px auto 16px;
+  object-fit: contain;
+  background: #13161b;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
 .mm-empty { padding: 26px; border: 1px solid var(--line); color: var(--mut); text-align: center; }
 
 /* Drie vaste opnamen */

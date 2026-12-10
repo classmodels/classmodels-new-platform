@@ -277,6 +277,7 @@ export class MaisonService implements OnModuleInit {
       assetId: photo.id,
       clothesRefs,
       styleRefs: await refs(input?.styleRefs, 2),
+      bgRefs: await refs(input?.bgRefs, 2),
       light: pick(input?.light, LIGHTS, 'houden'),
       makeup: pick(input?.makeup, MAKEUP, 'houden'),
       color: /^#[0-9a-f]{6}$/i.test(String(input?.color)) ? String(input.color) : '#d5d8dc',
@@ -355,7 +356,9 @@ export class MaisonService implements OnModuleInit {
     const [photo] = await this.own(userId, [input.assetId], 1, 1);
     const source = await this.bytes(photo, 2000);
     const extra: Buffer[] = [];
-    for (const id of [...input.clothesRefs, ...input.styleRefs]) extra.push(await this.bytes((await this.own(userId, [id], 1, 1))[0], 1200));
+    for (const id of [...input.clothesRefs, ...input.styleRefs, ...(input.bgRefs ?? [])]) {
+      extra.push(await this.bytes((await this.own(userId, [id], 1, 1))[0], 1200));
+    }
     const { width = 2, height = 3 } = await sharp(source).metadata();
     const fit = width / height > 1.2 ? SIZES.liggend : width / height < 0.83 ? SIZES.staand : SIZES.vierkant;
     const edited = await this.ai.edit([source, ...extra], studioPrompt(input), SIZES[input.size] || fit);

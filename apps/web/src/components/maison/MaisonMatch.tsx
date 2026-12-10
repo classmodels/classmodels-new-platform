@@ -59,6 +59,32 @@ const METHOD: [string, string][] = [
 const euro = (cents: number) => (cents / 100).toLocaleString('nl-BE', { style: 'currency', currency: 'EUR' });
 const price = (cents: number) => (cents ? ` · ${euro(cents)}` : '');
 
+/** Voorbeelden: zelfde model, zelfde houding — alleen de gekozen aanpassing verschilt. */
+const EXAMPLE: Record<string, Record<string, string>> = {
+  look: {
+    clean: '/maison/examples/look-clean.jpg',
+    editorial: '/maison/examples/look-editorial.jpg',
+    luxe: '/maison/examples/look-luxe.jpg',
+    daglicht: '/maison/examples/look-daglicht.jpg',
+    film: '/maison/examples/look-film.jpg',
+    zwartwit: '/maison/examples/look-zwartwit.jpg',
+  },
+  light: {
+    zacht: '/maison/examples/light-zacht.jpg',
+    daglicht: '/maison/examples/light-daglicht.jpg',
+    zijlicht: '/maison/examples/light-zijlicht.jpg',
+    golden: '/maison/examples/light-golden.jpg',
+    highkey: '/maison/examples/light-highkey.jpg',
+  },
+  makeup: {
+    naturel: '/maison/examples/makeup-naturel.jpg',
+    editorial: '/maison/examples/makeup-editorial.jpg',
+    glamour: '/maison/examples/makeup-glamour.jpg',
+    mat: '/maison/examples/makeup-mat.jpg',
+    glow: '/maison/examples/makeup-glow.jpg',
+  },
+};
+
 /** Eigen nummer per klik: dezelfde opdracht kan nooit twee keer betaald worden. */
 function newId() {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -148,9 +174,12 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   const [studio, setStudio] = useState<string[]>([]);
   const [opts, setOpts] = useState({ look: 'clean', light: 'houden', background: 'houden', color: '#d5d8dc', makeup: 'houden', clothes: 'houden', size: 'auto', skin: true, retouch: true, face: false, creases: true, wish: '' });
   const [clothesRefs, setClothesRefs] = useState<string[]>([]);
-  const [styleRefs, setStyleRefs] = useState<string[]>([]);
+  const [moodRefs, setMoodRefs] = useState<string[]>([]);
+  const [bgRefs, setBgRefs] = useState<string[]>([]);
   const [follow, setFollow] = useState(false);
   const [shown, setShown] = useState<string | null>(null);
+  const [handled, setHandled] = useState<string[]>([]);
+  const [preview, setPreview] = useState<{ src: string; label: string } | null>(null);
   const [card, setCard] = useState<(string | null)[] | null>(null);
   const [design, setDesign] = useState<string | null>(null);
   const [pages, setPages] = useState<CardOp[][] | null>(null);
@@ -383,8 +412,43 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     </div>
   );
 
+  const examples = (group: keyof typeof EXAMPLE, list: Option[], value: string, set: (v: string) => void) => {
+    const map = EXAMPLE[group];
+    const rows = list.filter((o) => map[o.id]);
+    if (!rows.length) return null;
+    return (
+      <div className="mm-examples" role="list">
+        {rows.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="listitem"
+            className={`mm-example${value === o.id ? ' is-on' : ''}`}
+            aria-pressed={value === o.id}
+            title={o.label}
+            onClick={() => set(o.id)}
+            onDoubleClick={() => setPreview({ src: map[o.id], label: o.label })}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={map[o.id]} alt="" />
+            <span>{o.label}</span>
+            <em
+              role="presentation"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreview({ src: map[o.id], label: o.label });
+              }}
+            >
+              ⌕
+            </em>
+          </button>
+        ))}
+      </div>
+    );
+  };
+
   // Elke rij loopt helemaal vol, ook de laatste.
-  const chips = (label: string, list: Option[], value: string, set: (v: string) => void) => {
+  const chips = (label: string, list: Option[], value: string, set: (v: string) => void, group?: keyof typeof EXAMPLE) => {
     const per = list.length <= 4 ? Math.max(1, list.length) : list.length % 3 === 1 ? 4 : 3;
     const rest = list.length % per;
     return (
@@ -397,6 +461,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
             </button>
           ))}
         </div>
+        {group ? examples(group, list, value, set) : null}
       </div>
     );
   };
@@ -423,9 +488,25 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           </div>
         ))}
         {value.length < max ? (
-          <button type="button" className="mm-photo add" aria-label={`${label}: foto toevoegen`} onClick={() => setPicker({ title: label, from: s.photos.filter((p) => !value.includes(p.id)), pick: (id) => set([...value, id].slice(0, max)), add: true })}>
-            +
-          </button>
+          <>
+            <button type="button" className="mm-photo add" aria-label={`${label}: kies uit jouw beelden`} onClick={() => setPicker({ title: label, from: s.photos.filter((p) => !value.includes(p.id)), pick: (id) => set([...value, id].slice(0, max)), add: true })}>
+              +
+            </button>
+            <label className="mm-photo add mm-ref-upload" aria-label={`${label}: afbeelding opladen`}>
+              <span>{uploading ? '…' : '↑'}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={Boolean(uploading)}
+                onChange={async (e) => {
+                  const input = e.target;
+                  const ids = await upload(input.files);
+                  input.value = '';
+                  if (ids.length) set([...value, ...ids].slice(0, max));
+                }}
+              />
+            </label>
+          </>
         ) : null}
       </div>
     </div>
@@ -682,16 +763,61 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     const list = of('studio');
     const usable = studio.filter((id) => byId.has(id));
     const done = list.filter((i) => i.status === 'done' && byId.has(i.result.assetId));
+    const pending = done.filter((i) => !handled.includes(i.id));
     const scan = shown ? undefined : list.filter((i) => i.status === 'running').at(-1);
-    const cur = scan ? undefined : done.find((i) => i.id === shown) ?? done[0];
+    const cur = scan
+      ? undefined
+      : done.find((i) => i.id === shown) ?? pending[0] ?? done[0];
     const after = cur ? byId.get(cur.result.assetId)! : null;
     const before = byId.get(scan ? scan.input.assetId : cur ? cur.input.assetId : usable[0] ?? '');
     const left = list.filter((i) => i.status === 'running').length;
+    const nextAfter = (id: string) => {
+      const mark = handled.includes(id) ? handled : [...handled, id];
+      setHandled(mark);
+      const nxt = done.find((i) => i.id !== id && !mark.includes(i.id));
+      if (nxt) setShown(nxt.id);
+    };
+    const saveAs = async (p: Photo) => {
+      const href = publicMediaUrl(p.full);
+      try {
+        const res = await fetch(href);
+        if (!res.ok) throw new Error('Download lukte niet.');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `maison-match-${Date.now()}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = `maison-match-${Date.now()}.jpg`;
+        a.target = '_blank';
+        a.rel = 'noreferrer';
+        a.click();
+      }
+    };
     const edit = async (ids: string[]) => {
-      const mood = [...styleRefs.filter((id) => byId.has(id)), ...(follow && after ? [after.id] : [])].slice(0, 2);
-      for (const assetId of ids) await start('studio', { ...opts, assetId, clothesRefs: clothesRefs.filter((id) => byId.has(id)), styleRefs: mood });
+      const mood = [...moodRefs.filter((id) => byId.has(id)), ...(follow && after ? [after.id] : [])].slice(0, 2);
+      const backgrounds = bgRefs.filter((id) => byId.has(id)).slice(0, 2);
+      const clothes = clothesRefs.filter((id) => byId.has(id));
+      const errors: string[] = [];
+      for (const assetId of ids) {
+        try {
+          await start('studio', { ...opts, assetId, clothesRefs: clothes, styleRefs: mood, bgRefs: backgrounds });
+        } catch (e) {
+          errors.push(e instanceof Error ? e.message : 'Mislukt');
+          if (e instanceof ApiError && e.status === 402) break;
+        }
+      }
       setShown(null);
+      setHandled([]);
       setStudio((o) => o.filter((id) => !ids.includes(id)));
+      if (errors.length && errors.length === ids.length) throw new Error(errors[0]);
+      if (errors.length) setMsg({ bad: true, text: `${ids.length - errors.length} gestart, ${errors.length} niet: ${errors[0]}` });
     };
     const check = (key: 'skin' | 'retouch' | 'face' | 'creases', label: string) => (
       <label className="mm-check">
@@ -733,17 +859,52 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
                 {cur && after ? (
                   <>
                     {cur.result.check === 'twijfel' ? <p className="mm-note warn">Kijk goed na of je jezelf nog herkent. {cur.result.note}</p> : null}
+                    {pending.length > 1 ? (
+                      <p className="mm-soft" style={{ textAlign: 'center' }}>
+                        Resultaat {done.indexOf(cur) + 1} van {done.length}
+                        {pending.length > 1 ? ` · nog ${pending.length - (handled.includes(cur.id) ? 0 : 1)} te bekijken` : ''}
+                      </p>
+                    ) : null}
                     <div className="mm-acts">
                       {after.place === 'profiel' ? null : (
-                        <button type="button" className="mm-btn" disabled={busy} onClick={() => addToProfile(after.id)}>
+                        <button
+                          type="button"
+                          className="mm-btn"
+                          disabled={busy}
+                          onClick={() => {
+                            addToProfile(after.id);
+                            nextAfter(cur.id);
+                          }}
+                        >
                           Zet op mijn profiel
                         </button>
                       )}
                       {after.main ? null : (
-                        <button type="button" className="mm-btn ghost" disabled={busy} onClick={() => makeMain(after.id)}>
+                        <button
+                          type="button"
+                          className="mm-btn ghost"
+                          disabled={busy}
+                          onClick={() => {
+                            makeMain(after.id);
+                            nextAfter(cur.id);
+                          }}
+                        >
                           Maak hoofdfoto
                         </button>
                       )}
+                      <button
+                        type="button"
+                        className="mm-btn ghost"
+                        disabled={busy}
+                        onClick={() =>
+                          void run(async () => {
+                            await saveAs(after);
+                            nextAfter(cur.id);
+                          }, 'Opgeslagen op je computer. Volgende foto staat klaar.')
+                        }
+                      >
+                        Opslaan als…
+                      </button>
                       <a className="mm-btn ghost" href={publicMediaUrl(after.full)} target="_blank" rel="noreferrer">
                         Groot bekijken
                       </a>
@@ -757,6 +918,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
                             void run(async () => {
                               await apiFetch(`/portal/model/maison/foto/${after.id}`, { method: 'DELETE', token });
                               await apiFetch(`/portal/model/maison/opdracht/${cur.id}`, { method: 'DELETE', token });
+                              nextAfter(cur.id);
                             });
                           }}
                         >
@@ -786,8 +948,9 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
             <div className="mm-groups">
               <div className="mm-group">
                 <h3>01 / Sfeer en licht</h3>
-                {chips('Sfeer', s.options.looks, opts.look, (look) => setOpts({ ...opts, look }))}
-                {chips('Belichting', without(s.options.lights), opts.light, (light) => setOpts({ ...opts, light }))}
+                {chips('Sfeer', s.options.looks, opts.look, (look) => setOpts({ ...opts, look }), 'look')}
+                {refs('Sfeer afbeelding, maximaal 2 — de AI volgt deze sfeer', moodRefs, setMoodRefs, 2)}
+                {chips('Belichting', without(s.options.lights), opts.light, (light) => setOpts({ ...opts, light }), 'light')}
               </div>
               <div className="mm-group">
                 <h3>02 / Achtergrond</h3>
@@ -798,7 +961,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
                     <input type="color" value={opts.color} onChange={(e) => setOpts({ ...opts, color: e.target.value })} />
                   </label>
                 ) : null}
-                {refs('Sfeervoorbeelden, maximaal 2', styleRefs, setStyleRefs, 2)}
+                {refs('Achtergrond voorbeeld, maximaal 2', bgRefs, setBgRefs, 2)}
               </div>
               <div className="mm-group">
                 <h3>03 / Kleding en styling</h3>
@@ -810,7 +973,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               </div>
               <div className="mm-group">
                 <h3>04 / Huid, gezicht en make-up</h3>
-                {chips('Make-up', without(s.options.makeup), opts.makeup, (makeup) => setOpts({ ...opts, makeup }))}
+                {chips('Make-up', without(s.options.makeup), opts.makeup, (makeup) => setOpts({ ...opts, makeup }), 'makeup')}
                 <div className="mm-checks">
                   {check('skin', 'Subtiele huidretouche')}
                   {check('retouch', 'Puistjes wegwerken')}
@@ -1081,6 +1244,17 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
         </div>
         <div>
           <button type="button" className="mm-btn ghost small" onClick={() => setPicker(null)}>
+            Sluiten
+          </button>
+        </div>
+      </Modal>
+
+      <Modal open={preview !== null} onClose={() => setPreview(null)}>
+        <h3>{preview?.label}</h3>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {preview ? <img className="mm-preview-img" src={preview.src} alt={preview.label} /> : null}
+        <div>
+          <button type="button" className="mm-btn ghost small" onClick={() => setPreview(null)}>
             Sluiten
           </button>
         </div>

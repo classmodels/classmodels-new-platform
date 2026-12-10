@@ -188,7 +188,7 @@ export const SIZES: Record<string, string> = { auto: '', staand: '1024x1536', vi
 export type StudioInput = {
   assetId: string; look: string; light: string; background: string; color: string; clothes: string; makeup: string;
   skin: boolean; retouch: boolean; face: boolean; creases: boolean; size: string; wish: string;
-  clothesRefs: string[]; styleRefs: string[];
+  clothesRefs: string[]; styleRefs: string[]; bgRefs: string[];
 };
 
 /** De bewerkingsopdracht van de oorspronkelijke Maison Match-studio, aangevuld met de kledijregel van het bureau. */
@@ -210,7 +210,12 @@ export function studioPrompt(i: StudioInput) {
   ];
   let n = 2;
   for (let k = 1; k <= i.clothesRefs.length; k++) lines.push(`IMAGE ${n++}: garment reference ${k}, clothing inspiration only; never use its person or face. Apply garment details according to requested styling.`);
-  for (let k = 1; k <= i.styleRefs.length; k++) lines.push(`IMAGE ${n++}: style reference ${k}, lighting/color/mood only; never copy its face, pose or body.`);
+  for (let k = 1; k <= (i.styleRefs?.length ?? 0); k++) {
+    lines.push(`IMAGE ${n++}: atmosphere/mood reference ${k}. Closely follow this image's lighting, color grade, contrast and overall atmosphere/mood. Never copy its face, pose or body.`);
+  }
+  for (let k = 1; k <= (i.bgRefs?.length ?? 0); k++) {
+    lines.push(`IMAGE ${n++}: background reference ${k}. Follow this environment/background style, depth and setting. Never copy its person or face.`);
+  }
   if (i.wish) lines.push(`ADDITIONAL USER ART DIRECTION (only if consistent with preserving source facial/body structure): "${i.wish}"`);
   lines.push('The model stays fully and decently dressed. No nudity, lingerie or swimwear unless already present and unchanged in the source. No extra people.');
   lines.push('Final quality: photorealistic professional fashion photography, faithful source facial features, no plastic skin, no fake facial sharpening, no changed identity. This result will be manually compared with the original.');
