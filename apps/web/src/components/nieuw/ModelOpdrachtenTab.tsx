@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
-import { gezochtLines } from '@/lib/brief-gezocht';
+import { gezochtLines, stripGezochtBlock } from '@/lib/brief-gezocht';
 import { PremiumUpsellBanner } from '@/components/model-portal/PremiumUpsellBanner';
 
 export type OpenBrief = {
@@ -424,8 +424,8 @@ export function ModelOpdrachtenTab({
                             Omschrijving niet zichtbaar voor dit profiel.
                           </p>
                         )}
-                        {b.extraInfo?.trim() ? (
-                          <p className="nieuw-opdracht-text is-extra">{b.extraInfo}</p>
+                        {stripGezochtBlock(b.extraInfo) ? (
+                          <p className="nieuw-opdracht-text is-extra">{stripGezochtBlock(b.extraInfo)}</p>
                         ) : null}
                       </section>
 

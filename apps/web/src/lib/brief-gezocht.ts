@@ -13,9 +13,26 @@ export type GezochtBrief = {
   ageChildTo?: number | null;
   ageTeenFrom?: number | null;
   ageTeenTo?: number | null;
+  extraInfo?: string | null;
   details?: Record<string, unknown> | null;
   portalDisplay?: { hideGezochtCriteria?: boolean };
 };
+
+const GEZOCHT_BLOCK = /\[GEZOCHT\]([\s\S]*?)\[\/GEZOCHT\]/;
+
+/** Haalt het Assistent-blok uit extraInfo (zichtbare tekst zonder markers). */
+export function stripGezochtBlock(extra?: string | null): string {
+  return (extra || '').replace(GEZOCHT_BLOCK, '').trim();
+}
+
+function linesFromExtraInfo(extra?: string | null): string[] {
+  const m = (extra || '').match(GEZOCHT_BLOCK);
+  if (!m) return [];
+  return m[1]
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 type Range = { count: number | null; from: number | null; to: number | null; gender: string | null };
 
@@ -78,6 +95,12 @@ export function gezochtLines(b: GezochtBrief): string[] {
     return ['Criteria worden niet publiek getoond. Zie de omschrijving of neem contact met Class-Models.'];
   }
   const d = b.details && typeof b.details === 'object' && !Array.isArray(b.details) ? b.details : {};
+  const fromExtra = linesFromExtraInfo(b.extraInfo);
+  if (fromExtra.length) return fromExtra;
+  if (Array.isArray(d.gezochtLines)) {
+    const preset = d.gezochtLines.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+    if (preset.length) return preset;
+  }
   const lines: string[] = [];
 
   const men = parseRanges(d.wantedMenRanges);

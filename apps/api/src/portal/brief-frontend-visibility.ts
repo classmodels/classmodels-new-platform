@@ -67,6 +67,7 @@ const RANGE_KEYS = [
   'wantedWomenRanges',
   'wantedChildrenRanges',
   'wantedTeenRanges',
+  'gezochtLines',
 ] as const;
 
 /** Verwijdert verborgen sleutels uit details; visibility zelf nooit naar model. */
