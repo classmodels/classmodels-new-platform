@@ -8,13 +8,35 @@ type Data = {
   links: { id: string; name: string; createdAt: string; lastUsedAt: string | null }[];
   social: { connected: boolean; page: string | null; instagram: string | null; adAccount: string | null };
 };
-type Choice = { pages: { id: string; name: string; instagram: string | null }[]; adAccounts: { id: string; name: string }[] };
+type Choice = {
+  pages: { id: string; name: string; instagram: string | null }[];
+  adAccounts: { id: string; name: string; currency?: string }[];
+};
 
 const box = 'space-y-3 rounded-md border border-line bg-white p-4 shadow-sm';
 const button = 'rounded bg-burgundy px-4 py-2 text-sm font-medium text-white disabled:opacity-50';
 const plain = 'rounded border border-zinc-300 px-3 py-1.5 text-sm disabled:opacity-50';
 const field = 'mt-1 w-full rounded border border-zinc-300 px-3 py-2 text-sm';
 const date = (v: string) => new Date(v).toLocaleString('nl-BE');
+
+/** Standaard Class-Models-pagina (niet Elyra Move / Assistent). */
+const defaultPageId = (pages: { id: string; name: string }[]) =>
+  pages.find((p) => /class-?models/i.test(p.name))?.id ??
+  pages.find((p) => p.id === '1412311701975857')?.id ??
+  pages[0]?.id ??
+  '';
+
+const defaultEurAdId = (accounts: Choice['adAccounts']) =>
+  accounts.find((a) => a.currency === 'EUR')?.id ?? accounts[0]?.id;
+
+const linkMeta = async (
+  post: <T,>(path: string, body?: unknown) => Promise<T>,
+  found: Choice,
+) => {
+  const pageId = defaultPageId(found.pages);
+  const adAccountId = defaultEurAdId(found.adAccounts);
+  await post('/admin/assistant/meta/choose', { pageId, adAccountId });
+};
 
 export default function AdminAssistentPage() {
   const { token, can } = useAuth();
@@ -98,20 +120,33 @@ export default function AdminAssistentPage() {
               <br />
               Advertenties: <strong>{data.social.adAccount ?? 'niet gekoppeld'}</strong>
             </p>
-            <button
-              type="button"
-              className={plain}
-              disabled={busy}
-              onClick={() => {
-                if (!window.confirm('Facebook en Instagram ontkoppelen? Geplande berichten vervallen. Lopende advertenties stop je in Meta zelf.')) return;
-                void run(async () => {
-                  await adminFetch('/admin/assistant/meta', token, { method: 'DELETE' });
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={button}
+                disabled={busy}
+                onClick={() => void run(async () => {
+                  await post('/admin/assistant/meta/refresh');
                   await load();
-                });
-              }}
-            >
-              Ontkoppelen
-            </button>
+                })}
+              >
+                Ververs van Meta
+              </button>
+              <button
+                type="button"
+                className={plain}
+                disabled={busy}
+                onClick={() => {
+                  if (!window.confirm('Facebook en Instagram ontkoppelen? Geplande berichten vervallen. Lopende advertenties stop je in Meta zelf.')) return;
+                  void run(async () => {
+                    await adminFetch('/admin/assistant/meta', token, { method: 'DELETE' });
+                    await load();
+                  });
+                }}
+              >
+                Ontkoppelen
+              </button>
+            </div>
           </>
         ) : choice ? (
           <>
@@ -138,7 +173,10 @@ export default function AdminAssistentPage() {
               disabled={busy || !page}
               onClick={() =>
                 run(async () => {
-                  await post('/admin/assistant/meta/choose', { pageId: page, adAccountId: account || undefined });
+                  await post('/admin/assistant/meta/choose', {
+                    pageId: page,
+                    adAccountId: account || defaultEurAdId(choice.adAccounts),
+                  });
                   setChoice(null);
                   await load();
                 })
@@ -161,8 +199,9 @@ export default function AdminAssistentPage() {
                 run(async () => {
                   const found = await post<Choice>('/admin/assistant/meta/token', { token: meta });
                   setMeta('');
-                  setChoice(found);
-                  setPage(found.pages[0]?.id ?? '');
+                  await linkMeta(post, found);
+                  setChoice(null);
+                  await load();
                 })
               }
             >

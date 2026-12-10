@@ -208,6 +208,11 @@ export class AdminAssistantController {
     return this.social.choose(String(body?.pageId ?? ''), body?.adAccountId ? String(body.adAccountId) : undefined);
   }
 
+  @Post('meta/refresh')
+  refreshMeta() {
+    return this.social.refreshConnection();
+  }
+
   @Delete('meta')
   disconnect() {
     return this.social.disconnect();

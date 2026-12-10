@@ -30,6 +30,10 @@ export type SocialSettings = {
 const DEFAULTS: SocialSettings = { autopilot: false, postsPerWeek: 3, adsAutopilot: false, monthlyCapCents: 0, adStyleNotes: '' };
 export const SOCIAL_FOLDER = 'reclame';
 const SITE = /^https:\/\/(www\.)?class-models\.be(\/|$)/i;
+const CLASS_MODELS_PAGE_ID = '1412311701975857';
+
+const pickEurAd = (accounts: Json[]): Json | undefined =>
+  accounts.find((a) => a.currency === 'EUR') ?? accounts[0];
 
 class MetaError extends Error {}
 
@@ -51,6 +55,21 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   onModuleInit() {
     this.timer = setInterval(() => void this.tick().catch((e) => this.log.warn(`Berichten plaatsen: ${e instanceof Error ? e.message : e}`)), 60_000);
     this.timer.unref?.();
+    void this.healMetaConnectionOnBoot().catch((e) =>
+      this.log.warn(`Meta-koppeling bijstart: ${e instanceof Error ? e.message : e}`),
+    );
+  }
+
+  /** Bestaande koppeling: altijd Class-Models + EUR-advertenties na deploy/herstart. */
+  private async healMetaConnectionOnBoot() {
+    await new Promise((r) => setTimeout(r, 4_000));
+    const s = await this.settings();
+    if (!s.token) return;
+    const wrongPage = Boolean(s.pageId && s.pageId !== CLASS_MODELS_PAGE_ID);
+    const missingAd = Boolean(s.pageToken && !s.adAccountId);
+    if (!wrongPage && !missingAd) return;
+    this.log.log('Meta-koppeling herstellen: Class-Models-pagina en advertentieaccount.');
+    await this.refreshConnection();
   }
 
   onModuleDestroy() {
@@ -102,8 +121,13 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   async connect(token: string) {
     const clean = token.trim();
     if (clean.length < 40) throw new BadRequestException('Plak de volledige sleutel van Meta.');
-    const pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }, clean)).data ?? [];
+    let pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }, clean)).data ?? [];
     if (!pages.length) throw new BadRequestException('Met deze sleutel is geen Facebookpagina te vinden.');
+    pages = [...pages].sort((a: Json, b: Json) => {
+      const aCm = /class-?models/i.test(String(a.name ?? '')) ? 0 : 1;
+      const bCm = /class-?models/i.test(String(b.name ?? '')) ? 0 : 1;
+      return aCm - bCm || String(a.name).localeCompare(String(b.name), 'nl');
+    });
     const accounts = (await this.graph('GET', 'me/adaccounts', { fields: 'id,name,currency,account_status', limit: 50 }, clean).catch(() => ({ data: [] }))).data ?? [];
     const s = await this.settings();
     s.token = seal(clean);
@@ -128,16 +152,33 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     s.instagramName = page.instagram_business_account?.username;
     s.adAccountId = undefined;
     s.adAccountName = undefined;
-    if (adAccountId) {
-      const accounts = (await this.graph('GET', 'me/adaccounts', { fields: 'id,name,currency', limit: 50 }, token)).data ?? [];
-      const a = accounts.find((x: Json) => x.id === adAccountId);
-      if (!a) throw new BadRequestException('Dit advertentieaccount hoort niet bij de sleutel.');
-      if (a.currency !== 'EUR') throw new BadRequestException('Het advertentieaccount moet in euro zijn.');
-      s.adAccountId = a.id;
-      s.adAccountName = a.name;
+    const accounts = (await this.graph('GET', 'me/adaccounts', { fields: 'id,name,currency', limit: 50 }, token)).data ?? [];
+    const adPick = adAccountId
+      ? accounts.find((x: Json) => x.id === adAccountId)
+      : pickEurAd(accounts);
+    if (adPick) {
+      if (adPick.currency !== 'EUR') throw new BadRequestException('Het advertentieaccount moet in euro zijn.');
+      s.adAccountId = adPick.id;
+      s.adAccountName = adPick.name;
     }
     await this.saveSettings(s);
     return this.view();
+  }
+
+  /** Huidige pagina opnieuw inlezen bij Meta (Instagram + advertentieaccount). */
+  async refreshConnection() {
+    const s = await this.settings();
+    if (!s.pageId) throw new BadRequestException('Koppel eerst een Facebookpagina.');
+    let pageId = s.pageId;
+    if (pageId !== CLASS_MODELS_PAGE_ID) {
+      const token = s.token ? unseal(s.token) : null;
+      if (token) {
+        const pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name', limit: 50 }, token)).data ?? [];
+        const cm = pages.find((p: Json) => p.id === CLASS_MODELS_PAGE_ID || /class-?models/i.test(String(p.name ?? '')));
+        if (cm) pageId = cm.id;
+      }
+    }
+    return this.choose(pageId, s.adAccountId);
   }
 
   async disconnect() {
