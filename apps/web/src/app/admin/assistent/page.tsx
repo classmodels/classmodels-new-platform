@@ -6,7 +6,16 @@ import { adminFetch } from '@/lib/admin-api';
 
 type Data = {
   links: { id: string; name: string; createdAt: string; lastUsedAt: string | null }[];
-  social: { connected: boolean; page: string | null; instagram: string | null; adAccount: string | null };
+  social: {
+    connected: boolean;
+    page: string | null;
+    pageHandle: string | null;
+    facebookUrl: string | null;
+    instagram: string | null;
+    instagramUrl: string | null;
+    instagramConnectUrl: string | null;
+    adAccount: string | null;
+  };
 };
 type Choice = {
   pages: { id: string; name: string; instagram: string | null }[];
@@ -28,6 +37,23 @@ const defaultPageId = (pages: { id: string; name: string }[]) =>
 
 const defaultEurAdId = (accounts: Choice['adAccounts']) =>
   accounts.find((a) => a.currency === 'EUR')?.id ?? accounts[0]?.id;
+
+/** Zelfde ids als in de API — Ververs werkt ook als productie nog geen meta/refresh heeft. */
+const CLASS_MODELS_PAGE_ID = '1412311701975857';
+const CLASS_MODELS_EUR_AD_ID = 'act_1642633593580451';
+
+const refreshMeta = async (post: <T,>(path: string, body?: unknown) => Promise<T>) => {
+  try {
+    await post('/admin/assistant/meta/refresh');
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : '';
+    if (!/cannot post|404|not found/i.test(msg)) throw e;
+    await post('/admin/assistant/meta/choose', {
+      pageId: CLASS_MODELS_PAGE_ID,
+      adAccountId: CLASS_MODELS_EUR_AD_ID,
+    });
+  }
+};
 
 const linkMeta = async (
   post: <T,>(path: string, body?: unknown) => Promise<T>,
@@ -115,8 +141,36 @@ export default function AdminAssistentPage() {
           <>
             <p className="text-sm">
               Pagina: <strong>{data.social.page}</strong>
+              {data.social.facebookUrl ? (
+                <>
+                  {' '}
+                  (
+                  <a className="text-burgundy underline" href={data.social.facebookUrl} target="_blank" rel="noopener noreferrer">
+                    facebook.com/{data.social.pageHandle}
+                  </a>
+                  )
+                </>
+              ) : null}
               <br />
-              Instagram: <strong>{data.social.instagram ?? 'niet gekoppeld'}</strong>
+              Instagram:{' '}
+              {data.social.instagramUrl ? (
+                <a className="font-semibold text-burgundy underline" href={data.social.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  instagram.com/{data.social.instagram}
+                </a>
+              ) : (
+                <>
+                  <strong>niet gekoppeld</strong>
+                  {data.social.instagramConnectUrl ? (
+                    <>
+                      {' '}
+                      —{' '}
+                      <a className="text-burgundy underline" href={data.social.instagramConnectUrl} target="_blank" rel="noopener noreferrer">
+                        Koppel in Meta (ClassModelsAgency)
+                      </a>
+                    </>
+                  ) : null}
+                </>
+              )}
               <br />
               Advertenties: <strong>{data.social.adAccount ?? 'niet gekoppeld'}</strong>
             </p>
@@ -126,7 +180,7 @@ export default function AdminAssistentPage() {
                 className={button}
                 disabled={busy}
                 onClick={() => void run(async () => {
-                  await post('/admin/assistant/meta/refresh');
+                  await refreshMeta(post);
                   await load();
                 })}
               >

@@ -13,6 +13,8 @@ export type SocialSettings = {
   pageToken?: string;
   pageId?: string;
   pageName?: string;
+  /** Vanity-URL van de pagina (facebook.com/…), geen numeriek id. */
+  pageUsername?: string;
   instagramId?: string;
   instagramName?: string;
   adAccountId?: string;
@@ -31,6 +33,21 @@ const DEFAULTS: SocialSettings = { autopilot: false, postsPerWeek: 3, adsAutopil
 export const SOCIAL_FOLDER = 'reclame';
 const SITE = /^https:\/\/(www\.)?class-models\.be(\/|$)/i;
 const CLASS_MODELS_PAGE_ID = '1412311701975857';
+/** Facebook-profiel-id van de pagina (niet de Graph page id) — nodig voor instellingen-URL’s. */
+const CLASS_MODELS_FB_PROFILE_ID = '61597334524927';
+
+/** Publieke handles (zelfde logica als meta-sleutels.env). */
+const PAGE_HANDLES: Record<string, { facebook: string; instagram: string }> = {
+  [CLASS_MODELS_PAGE_ID]: { facebook: 'ClassModelsAgency', instagram: 'class.models.agency' },
+  '1476761225527001': { facebook: 'ElyraAssistent', instagram: 'ElyraAssistent' },
+  '1520543154466705': { facebook: 'ElyraMove', instagram: 'ElyraMove' },
+};
+
+const pageHandle = (pageId?: string, fromGraph?: string | null) => {
+  const clean = String(fromGraph ?? '').replace(/^@/, '').trim();
+  if (clean) return clean;
+  return pageId ? PAGE_HANDLES[pageId]?.facebook : undefined;
+};
 
 const pickEurAd = (accounts: Json[]): Json | undefined =>
   accounts.find((a) => a.currency === 'EUR') ?? accounts[0];
@@ -92,10 +109,24 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   /** Zonder sleutels. */
   async view() {
     const s = await this.settings();
+    const handle = pageHandle(s.pageId, s.pageUsername);
+    const ig =
+      s.instagramName?.replace(/^@/, '') ??
+      (s.pageId === CLASS_MODELS_PAGE_ID ? PAGE_HANDLES[CLASS_MODELS_PAGE_ID]?.instagram : null) ??
+      null;
     return {
       connected: Boolean(s.pageToken),
       page: s.pageName ?? null,
-      instagram: s.instagramName ?? null,
+      pageHandle: handle ?? null,
+      facebookUrl: handle ? `https://www.facebook.com/${handle}` : null,
+      instagram: ig,
+      instagramUrl: ig ? `https://www.instagram.com/${ig}/` : null,
+      instagramConnectUrl:
+        s.pageId === CLASS_MODELS_PAGE_ID
+          ? `https://www.facebook.com/settings/?tab=linked_instagram&profile_id=${CLASS_MODELS_FB_PROFILE_ID}`
+          : handle
+            ? `https://www.facebook.com/${handle}/settings/?tab=instagram`
+            : null,
       adAccount: s.adAccountName ?? null,
       autopilot: s.autopilot,
       postsPerWeek: s.postsPerWeek,
@@ -121,7 +152,7 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
   async connect(token: string) {
     const clean = token.trim();
     if (clean.length < 40) throw new BadRequestException('Plak de volledige sleutel van Meta.');
-    let pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }, clean)).data ?? [];
+    let pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,username,access_token,instagram_business_account{id,username}', limit: 50 }, clean)).data ?? [];
     if (!pages.length) throw new BadRequestException('Met deze sleutel is geen Facebookpagina te vinden.');
     pages = [...pages].sort((a: Json, b: Json) => {
       const aCm = /class-?models/i.test(String(a.name ?? '')) ? 0 : 1;
@@ -142,14 +173,18 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
     const s = await this.settings();
     const token = s.token ? unseal(s.token) : null;
     if (!token) throw new BadRequestException('Geef eerst de sleutel van Meta in.');
-    const pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }, token)).data ?? [];
+    const pages = (await this.graph('GET', 'me/accounts', { fields: 'id,name,username,access_token,instagram_business_account{id,username}', limit: 50 }, token)).data ?? [];
     const page = pages.find((p: Json) => p.id === pageId);
     if (!page?.access_token) throw new BadRequestException('Deze pagina hoort niet bij de sleutel.');
     s.pageToken = seal(page.access_token);
     s.pageId = page.id;
     s.pageName = page.name;
+    s.pageUsername = pageHandle(page.id, page.username) ?? undefined;
     s.instagramId = page.instagram_business_account?.id;
     s.instagramName = page.instagram_business_account?.username;
+    if (!s.instagramName && page.id === CLASS_MODELS_PAGE_ID) {
+      s.instagramName = PAGE_HANDLES[CLASS_MODELS_PAGE_ID]?.instagram;
+    }
     s.adAccountId = undefined;
     s.adAccountName = undefined;
     const accounts = (await this.graph('GET', 'me/adaccounts', { fields: 'id,name,currency', limit: 50 }, token)).data ?? [];
@@ -437,7 +472,13 @@ export class SocialService implements OnModuleInit, OnModuleDestroy {
             if (state.status_code === 'ERROR' || state.status_code === 'EXPIRED' || i === 9) throw new MetaError('de foto werd niet aanvaard.');
             await new Promise((r) => setTimeout(r, 3000));
           }
-          d.instagramId = (await this.graph('POST', `${s.instagramId}/media_publish`, { creation_id: box.id }, token)).id;
+          const publishedId = (await this.graph('POST', `${s.instagramId}/media_publish`, { creation_id: box.id }, token)).id;
+          d.instagramId = publishedId;
+          try {
+            await this.graph('POST', publishedId, { comment_enabled: false }, token);
+          } catch {
+            /* geen instagram_manage_comments op token → handmatig in Instagram-instellingen */
+          }
           await this.mark(row.id, 'publishing', d);
         } catch (e) {
           errors.push(`Instagram: ${(e as Error).message}`);
