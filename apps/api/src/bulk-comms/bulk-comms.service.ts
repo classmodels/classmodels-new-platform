@@ -5,6 +5,7 @@ import {
   AgendaNotificationService,
   normalizeBelgiumMsisdn,
 } from '../agenda/agenda-notifications.service';
+import { premiumEffective } from '../auth/permissions.util';
 import { isStandaloneEmailHtml } from '../mail/email-layout';
 import { appendTrackingPixel, trackingBaseUrl, webPublicBaseUrl, wrapBulkMailHtml } from './bulk-mail-layout';
 import type {
@@ -26,6 +27,8 @@ export type BulkRecipientRow = {
   displayName: string;
   source: 'role' | 'list' | 'adhoc';
   eligible: boolean;
+  /** Actief premium-abonnement (voor filters in Assistent). */
+  premium?: boolean;
   /** Niet verstuurd: uitgeschreven of dubbel e-mailadres (alleen tonen bij uitschrijving). */
   skipReason?: 'unsubscribed' | 'duplicate';
 };
@@ -502,6 +505,7 @@ export class BulkCommsService implements OnModuleInit {
       data: {
         channel: dto.channel,
         name: dto.name?.trim() || null,
+        source: dto.channel === 'sms' ? 'bulksms' : 'smtp',
         subject: dto.channel === 'email' ? dto.subject?.trim() : null,
         bodyHtml: dto.channel === 'email' ? dto.htmlBody?.trim() : null,
         bodySms: dto.channel === 'sms' ? dto.smsBody?.trim() : null,
@@ -942,6 +946,72 @@ export class BulkCommsService implements OnModuleInit {
     };
   }
 
+  /**
+   * Registreert een sms-campagne die via SIM/Berichten is geopend.
+   * Verstuurt zelf niets — alleen geschiedenis + rapport in Assistent.
+   */
+  async recordSimSms(
+    adminUserId: string,
+    input: {
+      name?: string;
+      smsBody: string;
+      recipients: { phone?: string; displayName?: string; email?: string }[];
+    },
+  ) {
+    const body = String(input.smsBody || '').trim();
+    if (!body) throw new BadRequestException('Sms-tekst ontbreekt');
+    const rows: { phone: string; displayName: string; email?: string }[] = [];
+    const seen = new Set<string>();
+    for (const r of input.recipients ?? []) {
+      const phone = normalizeBelgiumMsisdn(String(r.phone || '').trim()) || String(r.phone || '').trim();
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length < 8 || seen.has(digits)) continue;
+      seen.add(digits);
+      rows.push({
+        phone,
+        displayName: String(r.displayName || '').trim() || phone,
+        email: r.email?.trim() || undefined,
+      });
+    }
+    if (!rows.length) throw new BadRequestException('Geen geldige gsm-nummers');
+    const now = new Date();
+    const campaign = await this.prisma.bulkMessageCampaign.create({
+      data: {
+        channel: 'sms',
+        name: input.name?.trim() || 'Sms via SIM',
+        source: 'sim',
+        bodySms: body,
+        sentById: adminUserId,
+        targetCount: rows.length,
+        sentCount: rows.length,
+        failedCount: 0,
+        status: 'completed',
+      },
+    });
+    for (const r of rows) {
+      const recipientKey = `sms:${r.phone.replace(/\D/g, '')}`;
+      await this.prisma.bulkMessageDelivery.create({
+        data: {
+          campaignId: campaign.id,
+          phone: r.phone,
+          email: r.email || null,
+          displayName: r.displayName,
+          status: 'sent',
+          sentAt: now,
+          recipientKey,
+          trackingToken: randomUUID().replace(/-/g, ''),
+          errorMessage: 'Via SIM / Berichten (geen leesrapport)',
+        },
+      });
+    }
+    return {
+      campaignId: campaign.id,
+      sent: rows.length,
+      source: 'sim' as const,
+      note: 'Geen leesrapport bij sms via SIM — alleen wie in Berichten stond en wanneer.',
+    };
+  }
+
   /** Compacte maildiagnose voor beheerders (geen geheimen). */
   async mailDiagnose() {
     const queued = await this.prisma.bulkMessageCampaign.count({
@@ -1017,6 +1087,7 @@ export class BulkCommsService implements OnModuleInit {
       select: {
         id: true,
         name: true,
+        source: true,
         channel: true,
         subject: true,
         bodyHtml: true,
@@ -1230,7 +1301,16 @@ export class BulkCommsService implements OnModuleInit {
           status: 'active',
           roles: { some: { role: { slug: { in: dto.roleSlugs! } } } },
         },
-        select: { id: true, email: true, phone: true, firstName: true, lastName: true },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          firstName: true,
+          lastName: true,
+          isPremium: true,
+          premiumUntil: true,
+          premiumOverride: true,
+        },
       });
       for (const u of users) {
         const key = `user:${u.id}`;
@@ -1243,6 +1323,7 @@ export class BulkCommsService implements OnModuleInit {
           displayName: displayNameFromUser(u),
           source: 'role',
           eligible: dto.channel === 'email' ? !!u.email?.trim() : !!u.phone?.trim(),
+          premium: premiumEffective(u),
         });
       }
     }
@@ -1254,7 +1335,16 @@ export class BulkCommsService implements OnModuleInit {
           entries: {
             include: {
               user: {
-                select: { id: true, email: true, phone: true, firstName: true, lastName: true },
+                select: {
+                  id: true,
+                  email: true,
+                  phone: true,
+                  firstName: true,
+                  lastName: true,
+                  isPremium: true,
+                  premiumUntil: true,
+                  premiumOverride: true,
+                },
               },
             },
           },
@@ -1271,6 +1361,7 @@ export class BulkCommsService implements OnModuleInit {
         if (map.has(key)) {
           const existing = map.get(key)!;
           if (!existing.listEntryId) existing.listEntryId = e.id;
+          if (u && existing.premium == null) existing.premium = premiumEffective(u);
           continue;
         }
         map.set(key, {
@@ -1283,6 +1374,7 @@ export class BulkCommsService implements OnModuleInit {
           displayName,
           source: 'list',
           eligible: dto.channel === 'email' ? !!email : !!phone,
+          premium: u ? premiumEffective(u) : undefined,
         });
       }
     }

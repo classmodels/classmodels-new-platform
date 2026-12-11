@@ -56,6 +56,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.ensureMissingColumns('BulkMessageCampaign', [
       ['adhocRecipients', 'JSON NULL'],
       ['name', 'VARCHAR(191) NULL'],
+      ['source', 'VARCHAR(32) NULL'],
     ]);
     await this.ensureMissingColumns('BulkMessageDelivery', [
       ['recipientKey', 'VARCHAR(191) NULL'],

@@ -88,6 +88,12 @@ export class AdminPushController {
     return this.adminPush.recentCampaigns(take);
   }
 
+  @Get('campaigns/:id')
+  @Permissions('admin.push.send')
+  campaign(@Param('id') id: string) {
+    return this.adminPush.campaignDetail(id);
+  }
+
   @Get('devices-overview')
   @Permissions('admin.push.send')
   devicesOverview() {

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ModelPushService } from './model-push.service';
 import { ModelPwaService } from './model-pwa.service';
@@ -103,8 +103,19 @@ export class AdminPushService {
   }
 
   async broadcast(adminUserId: string, dto: BroadcastPushDto) {
-    const userIds = await this.modelPush.resolveAudienceUserIds(dto.audienceKind, dto.listId);
-    const audience = { kind: dto.audienceKind, listId: dto.listId ?? null };
+    const explicit = [...new Set((dto.userIds ?? []).map((id) => id.trim()).filter(Boolean))];
+    const userIds =
+      dto.audienceKind === 'user_ids' || explicit.length
+        ? explicit
+        : await this.modelPush.resolveAudienceUserIds(dto.audienceKind, dto.listId);
+    if ((dto.audienceKind === 'user_ids' || explicit.length) && !userIds.length) {
+      throw new BadRequestException('Geen ontvangers geselecteerd.');
+    }
+    const audience = {
+      kind: explicit.length ? 'user_ids' : dto.audienceKind,
+      listId: dto.listId ?? null,
+      userCount: userIds.length,
+    };
     const campaign = await this.prisma.pushCampaign.create({
       data: {
         title: dto.title.trim(),
@@ -124,6 +135,54 @@ export class AdminPushService {
       });
     }
     return { sent: userIds.length, campaignId: campaign.id };
+  }
+
+  async campaignDetail(id: string) {
+    const c = await this.prisma.pushCampaign.findUnique({
+      where: { id },
+      include: {
+        sentBy: { select: { id: true, email: true, firstName: true, lastName: true } },
+        recipientList: { select: { id: true, name: true } },
+      },
+    });
+    if (!c) throw new NotFoundException('Push-campagne niet gevonden');
+    const deliveries = await this.prisma.modelPushInbox.findMany({
+      where: { campaignId: id },
+      orderBy: { createdAt: 'asc' },
+      include: {
+        user: { select: { id: true, email: true, phone: true, firstName: true, lastName: true } },
+      },
+      take: 2000,
+    });
+    const read = deliveries.filter((d) => d.readAt != null).length;
+    return {
+      ...c,
+      channel: 'push',
+      status: 'completed',
+      stats: {
+        planned: deliveries.length,
+        sent: deliveries.length,
+        failed: 0,
+        pending: 0,
+        opened: read,
+        clicked: 0,
+        read,
+      },
+      deliveries: deliveries.map((d) => ({
+        id: d.id,
+        status: 'sent',
+        displayName: [d.user?.firstName, d.user?.lastName].filter(Boolean).join(' ').trim() || d.user?.email || 'Model',
+        email: d.user?.email ?? null,
+        phone: d.user?.phone ?? null,
+        sentAt: d.createdAt,
+        openedAt: d.readAt,
+        openCount: d.readAt ? 1 : 0,
+        clickedAt: null,
+        clickCount: 0,
+        errorMessage: null,
+        user: d.user,
+      })),
+    };
   }
 
   async recentCampaigns(takeRaw?: string) {

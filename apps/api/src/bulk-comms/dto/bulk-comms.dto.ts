@@ -133,3 +133,20 @@ export class BulkCommsSendDto extends BulkCommsPreviewDto {
   @MinLength(1)
   smsBody?: string;
 }
+
+/** Campagne registreren die via SIM/Berichten is geopend (geen BulkSMS). */
+export class BulkCommsRecordSimDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(191)
+  name?: string;
+
+  @IsString()
+  @MinLength(1)
+  smsBody!: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkAdhocRecipientDto)
+  recipients!: BulkAdhocRecipientDto[];
+}

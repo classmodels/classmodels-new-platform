@@ -104,6 +104,19 @@ export class AdminBulkCommsController {
     });
   }
 
+  @Post('record-sim')
+  @Permissions('admin.push.send')
+  recordSim(
+    @Req() req: { user: JwtPayload },
+    @Body() body: { name?: string; smsBody?: string; recipients?: { phone?: string; displayName?: string; email?: string }[] },
+  ) {
+    return this.comms.recordSimSms(req.user.sub, {
+      name: body?.name,
+      smsBody: String(body?.smsBody ?? ''),
+      recipients: Array.isArray(body?.recipients) ? body.recipients : [],
+    });
+  }
+
   @Get('diagnose')
   @Permissions('admin.push.send')
   diagnose() {

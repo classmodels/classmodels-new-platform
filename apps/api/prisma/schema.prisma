@@ -910,6 +910,8 @@ model BulkMessageCampaign {
   adhocRecipients Json?
   /// Vrije campagnenaam (rapport); onderwerp blijft apart.
   name         String?  @db.VarChar(191)
+  /// `smtp` | `bulksms` | `sim` — hoe de campagne is verstuurd.
+  source       String?  @db.VarChar(32)
   sentById     String?
   sentBy       User?    @relation("BulkCampaignSentBy", fields: [sentById], references: [id], onDelete: SetNull)
   sentCount    Int      @default(0)
