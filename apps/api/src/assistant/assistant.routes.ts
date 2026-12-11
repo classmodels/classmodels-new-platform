@@ -21,7 +21,7 @@ export const ASSISTANT_ROUTES: Rule[] = [
   get('admin/analytics/(dashboard|model-logins)'),
   get('admin/(reviews|subscriptions|audit-logs|portfolio-delivery)'),
   get('admin/premium/overview'),
-  get(`admin/comms/(roles|lists|lists/options|lists/${ID}|campaigns|campaigns/${ID}(/status)?)`),
+  get(`admin/comms/(roles|lists|lists/options|lists/${ID}|campaigns|campaigns/${ID}(/status)?|diagnose)`),
   get('admin/push/(lists|campaigns|devices-overview)'),
   get('admin/testshoot/(feedbacks|models)'),
 
@@ -39,6 +39,7 @@ export const ASSISTANT_ROUTES: Rule[] = [
   write('DELETE', `admin/briefs/model-responses/${ID}`),
   write('POST', 'admin/comms/preview'),
   write('POST', 'admin/comms/send'),
+  write('POST', 'admin/comms/test-send', ['email', 'subject', 'htmlBody', 'displayName']),
   write('POST', `admin/comms/lists/${ID}/entries`, ['email', 'phone', 'displayName', 'userId']),
   write('POST', `admin/comms/campaigns/${ID}/(process-batch|retry-failed)`),
   write('POST', 'admin/comms/campaigns/delete', ['ids']),

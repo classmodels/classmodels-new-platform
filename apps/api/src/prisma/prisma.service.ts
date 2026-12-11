@@ -42,6 +42,20 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
         `ModelIntake overgeslagen: ${e instanceof Error ? e.message : e}`,
       );
     }
+    try {
+      await this.ensureBulkCommsAdhocColumn();
+    } catch (e) {
+      this.log.warn(
+        `BulkMessageCampaign.adhocRecipients overgeslagen: ${e instanceof Error ? e.message : e}`,
+      );
+    }
+  }
+
+  /** Nodig voor testmail/extra ontvangers: anders blijft process-batch zonder adhoc leeg. */
+  async ensureBulkCommsAdhocColumn() {
+    await this.ensureMissingColumns('BulkMessageCampaign', [
+      ['adhocRecipients', 'JSON NULL'],
+    ]);
   }
 
   /** Sleutels voor de modelanalyse. De website op Vercel kan niet op schijf schrijven. */

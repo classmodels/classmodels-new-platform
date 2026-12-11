@@ -46,8 +46,6 @@ export class AssistantService {
     const { status, data } = await this.backsite(link.userId, method, route.path, input.query, input.body);
     const ok = status < 400;
     if (requestKey) await this.store.finish(requestKey, status, data);
-    const campaign = route.path === 'admin/comms/send' && ok ? (data as { campaignId?: string } | null)?.campaignId : undefined;
-    if (campaign) void this.drive(link.userId, campaign);
     if (route.write && ok) {
       await this.prisma.auditLog
         .create({ data: { userId: link.userId, action: `assistant:${method} ${route.path}`.slice(0, 190) } })
@@ -56,8 +54,15 @@ export class AssistantService {
     return { status, data };
   }
 
-  private async backsite(userId: string, method: string, path: string, params?: Record<string, unknown>, body?: unknown): Promise<{ status: number; data: unknown }> {
-    const token = this.jwt.sign({ sub: userId }, { expiresIn: '2m' });
+  private async backsite(
+    userId: string,
+    method: string,
+    path: string,
+    params?: Record<string, unknown>,
+    body?: unknown,
+    opts?: { tokenTtl?: string; timeoutMs?: number },
+  ): Promise<{ status: number; data: unknown }> {
+    const token = this.jwt.sign({ sub: userId }, { expiresIn: opts?.tokenTtl ?? '2m' });
     const port = parseInt(process.env.PORT ?? process.env.API_PORT ?? '4000', 10);
     const query = new URLSearchParams();
     for (const [k, v] of Object.entries(params ?? {})) if (v !== null && v !== undefined) query.set(k, String(v));
@@ -65,29 +70,13 @@ export class AssistantService {
       method,
       headers: { authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
       body: body === undefined || method === 'GET' ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(110_000),
+      signal: AbortSignal.timeout(opts?.timeoutMs ?? 110_000),
     });
     const text = await response.text();
     try {
       return { status: response.status, data: text ? JSON.parse(text) : null };
     } catch {
-      return { status: response.status, data: null };
-    }
-  }
-
-  private async drive(userId: string, campaignId: string) {
-    let errors = 0;
-    for (let i = 0; i < 1000 && errors < 3; i++) {
-      try {
-        const r = await this.backsite(userId, 'POST', `admin/comms/campaigns/${campaignId}/process-batch`, undefined, {});
-        if (r.status >= 400) errors++;
-        else if ((r.data as { done?: boolean } | null)?.done) return;
-        else errors = 0;
-      } catch {
-        errors++;
-        if (errors >= 3) return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return { status: response.status, data: text?.trim().startsWith('<') ? { htmlError: true } : null };
     }
   }
 

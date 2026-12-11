@@ -90,6 +90,26 @@ export class AdminBulkCommsController {
     return this.comms.send(dto, req.user.sub);
   }
 
+  @Post('test-send')
+  @Permissions('admin.push.send')
+  testSend(
+    @Req() req: { user: JwtPayload },
+    @Body() body: { email?: string; subject?: string; htmlBody?: string; displayName?: string },
+  ) {
+    return this.comms.sendTestMail(req.user.sub, {
+      email: String(body?.email ?? ''),
+      subject: String(body?.subject ?? ''),
+      htmlBody: String(body?.htmlBody ?? ''),
+      displayName: body?.displayName,
+    });
+  }
+
+  @Get('diagnose')
+  @Permissions('admin.push.send')
+  diagnose() {
+    return this.comms.mailDiagnose();
+  }
+
   @Get('campaigns')
   @Permissions('admin.push.send')
   campaigns() {

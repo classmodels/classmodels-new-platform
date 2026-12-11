@@ -177,7 +177,7 @@ export class AgendaNotificationService {
     to: string,
     subject: string,
     html: string,
-  ): Promise<{ ok: boolean; error?: string }> {
+  ): Promise<{ ok: boolean; error?: string; smtpSource?: string }> {
     return this.trySendSmtpDetailed(to, subject, html);
   }
 

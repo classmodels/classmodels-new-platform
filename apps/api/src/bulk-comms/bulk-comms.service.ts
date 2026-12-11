@@ -91,17 +91,16 @@ export class BulkCommsService implements OnModuleInit {
             }
           })()
         : [];
-    const adhoc = adhocRaw
-      .map((a) => {
-        if (!a || typeof a !== 'object') return null;
-        const row = a as Record<string, unknown>;
-        return {
-          email: typeof row.email === 'string' ? row.email : undefined,
-          phone: typeof row.phone === 'string' ? row.phone : undefined,
-          displayName: typeof row.displayName === 'string' ? row.displayName : undefined,
-        };
-      })
-      .filter((a): a is { email?: string; phone?: string; displayName?: string } => !!a);
+    const adhoc: { email?: string; phone?: string; displayName?: string }[] = [];
+    for (const a of adhocRaw) {
+      if (!a || typeof a !== 'object') continue;
+      const row = a as Record<string, unknown>;
+      adhoc.push({
+        email: typeof row.email === 'string' ? row.email : undefined,
+        phone: typeof row.phone === 'string' ? row.phone : undefined,
+        displayName: typeof row.displayName === 'string' ? row.displayName : undefined,
+      });
+    }
     return {
       channel: c.channel as 'email' | 'sms',
       subject: c.subject ?? undefined,
@@ -281,17 +280,27 @@ export class BulkCommsService implements OnModuleInit {
     return prev.then(fn, fn).finally(() => release());
   }
 
+  private readonly draining = new Set<string>();
+
   /** Blijft batches draaien tot de campagne klaar is, ook als Elyra Assistent sluit. */
   drainCampaign(campaignId: string) {
-    void this.withCampaignLock(campaignId, async () => {
-      for (let i = 0; i < 5000; i++) {
-        const progress = await this.runProcessCampaignBatch(campaignId);
-        if (progress.done) return;
+    if (this.draining.has(campaignId)) return;
+    this.draining.add(campaignId);
+    void (async () => {
+      let errors = 0;
+      for (let i = 0; i < 5000 && errors < 5; i++) {
+        try {
+          const progress = await this.processCampaignBatch(campaignId);
+          if (progress.done) return;
+          errors = 0;
+        } catch (e) {
+          errors++;
+          this.log.warn(`Campagne ${campaignId} batchfout ${errors}/5: ${e instanceof Error ? e.message : e}`);
+          await new Promise((resolve) => setTimeout(resolve, 5000 * errors));
+        }
         await new Promise((resolve) => setTimeout(resolve, 400));
       }
-    }).catch((e) => {
-      this.log.error(`Campagne ${campaignId} afgebroken: ${e instanceof Error ? e.message : e}`);
-    });
+    })().finally(() => this.draining.delete(campaignId));
   }
 
   rolesForPicker() {
