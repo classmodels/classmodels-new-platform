@@ -56,6 +56,19 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     await this.ensureMissingColumns('BulkMessageCampaign', [
       ['adhocRecipients', 'JSON NULL'],
     ]);
+    await this.ensureMissingColumns('BulkMessageDelivery', [
+      ['recipientKey', 'VARCHAR(191) NULL'],
+    ]);
+    const idx = await this.$queryRawUnsafe<Array<Record<string, unknown>>>(
+      `SELECT INDEX_NAME FROM information_schema.STATISTICS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'BulkMessageDelivery'
+         AND INDEX_NAME = 'BulkMessageDelivery_campaignId_recipientKey_key' LIMIT 1`,
+    );
+    if (!idx.length) {
+      await this.$executeRawUnsafe(
+        'CREATE UNIQUE INDEX `BulkMessageDelivery_campaignId_recipientKey_key` ON `BulkMessageDelivery` (`campaignId`, `recipientKey`)',
+      );
+    }
   }
 
   /** Sleutels voor de modelanalyse. De website op Vercel kan niet op schijf schrijven. */

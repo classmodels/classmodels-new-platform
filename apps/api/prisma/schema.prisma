@@ -941,8 +941,11 @@ model BulkMessageDelivery {
   lastOpenedAt   DateTime?
   openMeta       Json?
   errorMessage   String?  @db.Text
+  /// Eén levering per ontvanger per campagne, ook als meerdere API-processen tegelijk batchen.
+  recipientKey   String?  @db.VarChar(191)
   createdAt      DateTime @default(now())
 
+  @@unique([campaignId, recipientKey])
   @@index([campaignId])
   @@index([email])
   @@index([openedAt])

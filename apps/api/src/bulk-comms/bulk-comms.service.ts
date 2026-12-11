@@ -696,6 +696,24 @@ export class BulkCommsService implements OnModuleInit {
     });
   }
 
+  /** Null als een ander proces deze ontvanger al heeft geclaimd (unieke index campaignId + recipientKey). */
+  private async claimDelivery(data: {
+    campaignId: string;
+    recipientKey: string | null;
+    userId: string | null;
+    email: string | null;
+    phone: string | null;
+    displayName: string | null;
+    trackingToken?: string;
+  }) {
+    try {
+      return await this.prisma.bulkMessageDelivery.create({ data: { ...data, status: 'pending' } });
+    } catch (e) {
+      if ((e as { code?: string }).code === 'P2002') return null;
+      throw e;
+    }
+  }
+
   private async runCampaignDispatch(
     campaignId: string,
     dto: BulkCommsSendDto,
@@ -736,17 +754,16 @@ export class BulkCommsService implements OnModuleInit {
         }
 
         const token = randomUUID();
-        const delivery = await this.prisma.bulkMessageDelivery.create({
-          data: {
-            campaignId,
-            userId: r.userId || null,
-            email: to,
-            phone: r.phone || null,
-            displayName: r.displayName || null,
-            trackingToken: token,
-            status: 'pending',
-          },
+        const delivery = await this.claimDelivery({
+          campaignId,
+          recipientKey: deliveryRecipientKey('email', r),
+          userId: r.userId || null,
+          email: to,
+          phone: r.phone || null,
+          displayName: r.displayName || null,
+          trackingToken: token,
         });
+        if (!delivery) continue;
         const html = this.buildBulkEmailHtml(htmlRaw, r.displayName, token);
         const mail = await this.notifications.sendHtmlMailDetailed(to, subject, html);
         await this.prisma.bulkMessageDelivery.update({
@@ -761,14 +778,13 @@ export class BulkCommsService implements OnModuleInit {
         } else failed += 1;
         if (emailDelay > 0) await new Promise((res) => setTimeout(res, emailDelay));
         if ((sent + failed + skipped) % 25 === 0) {
-          await this.prisma.bulkMessageCampaign.update({
-            where: { id: campaignId },
-            data: {
-              sentCount: { increment: sent },
-              failedCount: { increment: failed },
-              skippedCount: { increment: skipped },
-            },
-          });
+          if (skipped) {
+            await this.prisma.bulkMessageCampaign.update({
+              where: { id: campaignId },
+              data: { skippedCount: { increment: skipped } },
+            });
+          }
+          await this.campaignProgress(campaignId);
           sent = 0;
           failed = 0;
           skipped = 0;
@@ -784,16 +800,15 @@ export class BulkCommsService implements OnModuleInit {
           skipped += 1;
           continue;
         }
-        const delivery = await this.prisma.bulkMessageDelivery.create({
-          data: {
-            campaignId,
-            userId: r.userId || null,
-            email: r.email || null,
-            phone: msisdn,
-            displayName: r.displayName || null,
-            status: 'pending',
-          },
+        const delivery = await this.claimDelivery({
+          campaignId,
+          recipientKey: deliveryRecipientKey('sms', { ...r, phone: msisdn }),
+          userId: r.userId || null,
+          email: r.email || null,
+          phone: msisdn,
+          displayName: r.displayName || null,
         });
+        if (!delivery) continue;
         const smsText = this.personalizeBody(text, r.displayName);
         const ok = await this.notifications.sendConfiguredSms(msisdn, smsText);
         await this.prisma.bulkMessageDelivery.update({
@@ -813,14 +828,13 @@ export class BulkCommsService implements OnModuleInit {
       }
     }
 
-    await this.prisma.bulkMessageCampaign.update({
-      where: { id: campaignId },
-      data: {
-        sentCount: { increment: sent },
-        failedCount: { increment: failed },
-        skippedCount: { increment: skipped },
-      },
-    });
+    if (skipped) {
+      await this.prisma.bulkMessageCampaign.update({
+        where: { id: campaignId },
+        data: { skippedCount: { increment: skipped } },
+      });
+    }
+    await this.campaignProgress(campaignId);
 
     return { campaignId, sent, failed, skipped, total: toSend.length, background: false as const };
   }
@@ -872,6 +886,7 @@ export class BulkCommsService implements OnModuleInit {
     const delivery = await this.prisma.bulkMessageDelivery.create({
       data: {
         campaignId: campaign.id,
+        recipientKey: deliveryRecipientKey('email', { email: to }),
         email: to,
         displayName,
         trackingToken: token,
