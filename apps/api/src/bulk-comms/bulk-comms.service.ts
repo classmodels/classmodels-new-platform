@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -32,8 +32,10 @@ export type BulkRecipientRow = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
 @Injectable()
-export class BulkCommsService {
+export class BulkCommsService implements OnModuleInit {
   private readonly log = new Logger(BulkCommsService.name);
+  /** Eén verwerker per campagne, ook als Assistent én de server tegelijk process-batch roepen. */
+  private readonly campaignLocks = new Map<string, Promise<unknown>>();
 
   private static backgroundMinRecipients(): number {
     const n = parseInt(process.env.BULK_COMMS_BACKGROUND_MIN || '1', 10);
@@ -73,9 +75,33 @@ export class BulkCommsService {
     listId: string | null;
     roleSlugs: unknown;
     excludedKeys: unknown;
+    adhocRecipients?: unknown;
   }): BulkCommsSendDto {
     const slugs = Array.isArray(c.roleSlugs) ? (c.roleSlugs as string[]) : undefined;
     const excluded = Array.isArray(c.excludedKeys) ? (c.excludedKeys as string[]) : undefined;
+    const adhocRaw = Array.isArray(c.adhocRecipients)
+      ? c.adhocRecipients
+      : typeof c.adhocRecipients === 'string'
+        ? (() => {
+            try {
+              const p = JSON.parse(c.adhocRecipients);
+              return Array.isArray(p) ? p : [];
+            } catch {
+              return [];
+            }
+          })()
+        : [];
+    const adhoc = adhocRaw
+      .map((a) => {
+        if (!a || typeof a !== 'object') return null;
+        const row = a as Record<string, unknown>;
+        return {
+          email: typeof row.email === 'string' ? row.email : undefined,
+          phone: typeof row.phone === 'string' ? row.phone : undefined,
+          displayName: typeof row.displayName === 'string' ? row.displayName : undefined,
+        };
+      })
+      .filter((a): a is { email?: string; phone?: string; displayName?: string } => !!a);
     return {
       channel: c.channel as 'email' | 'sms',
       subject: c.subject ?? undefined,
@@ -84,6 +110,7 @@ export class BulkCommsService {
       contactListId: c.listId ?? undefined,
       roleSlugs: slugs?.length ? slugs : undefined,
       excludedKeys: excluded?.length ? excluded : undefined,
+      adhoc: adhoc.length ? adhoc : undefined,
     };
   }
 
@@ -231,6 +258,41 @@ export class BulkCommsService {
     private readonly prisma: PrismaService,
     private readonly notifications: AgendaNotificationService,
   ) {}
+
+  async onModuleInit() {
+    const since = new Date(Date.now() - 6 * 60 * 60 * 1000);
+    const open = await this.prisma.bulkMessageCampaign.findMany({
+      where: { status: { in: ['queued', 'running'] }, createdAt: { gte: since } },
+      select: { id: true },
+    });
+    for (const row of open) this.drainCampaign(row.id);
+  }
+
+  private withCampaignLock<T>(campaignId: string, fn: () => Promise<T>): Promise<T> {
+    const prev = this.campaignLocks.get(campaignId) ?? Promise.resolve();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    this.campaignLocks.set(
+      campaignId,
+      prev.then(() => gate),
+    );
+    return prev.then(fn, fn).finally(() => release());
+  }
+
+  /** Blijft batches draaien tot de campagne klaar is, ook als Elyra Assistent sluit. */
+  drainCampaign(campaignId: string) {
+    void this.withCampaignLock(campaignId, async () => {
+      for (let i = 0; i < 5000; i++) {
+        const progress = await this.runProcessCampaignBatch(campaignId);
+        if (progress.done) return;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+      }
+    }).catch((e) => {
+      this.log.error(`Campagne ${campaignId} afgebroken: ${e instanceof Error ? e.message : e}`);
+    });
+  }
 
   rolesForPicker() {
     return this.prisma.role.findMany({
@@ -410,6 +472,14 @@ export class BulkCommsService {
       throw new BadRequestException('Kies rollen, een lijst of handmatige ontvangers.');
     }
 
+    const adhoc = (dto.adhoc ?? [])
+      .map((a) => ({
+        email: a.email?.trim() || undefined,
+        phone: a.phone?.trim() || undefined,
+        displayName: a.displayName?.trim() || undefined,
+      }))
+      .filter((a) => !!(a.email || a.phone));
+
     const campaign = await this.prisma.bulkMessageCampaign.create({
       data: {
         channel: dto.channel,
@@ -419,11 +489,29 @@ export class BulkCommsService {
         listId: dto.contactListId || null,
         roleSlugs: dto.roleSlugs?.length ? dto.roleSlugs : undefined,
         excludedKeys: dto.excludedKeys?.length ? dto.excludedKeys : undefined,
+        adhocRecipients: adhoc.length ? adhoc : undefined,
         sentById: adminUserId,
         targetCount: 0,
         status: 'queued',
       },
     });
+
+    // Fallback als Prisma-client de kolom nog niet kent maar MySQL hem wel heeft.
+    if (adhoc.length) {
+      try {
+        await this.prisma.$executeRawUnsafe(
+          'UPDATE `BulkMessageCampaign` SET `adhocRecipients` = ? WHERE `id` = ?',
+          JSON.stringify(adhoc),
+          campaign.id,
+        );
+      } catch (e) {
+        this.log.warn(
+          `adhocRecipients opslaan mislukt (kolom ontbreekt?): ${e instanceof Error ? e.message : e}`,
+        );
+      }
+    }
+
+    this.drainCampaign(campaign.id);
 
     return {
       campaignId: campaign.id,
@@ -432,7 +520,7 @@ export class BulkCommsService {
       failed: 0,
       skipped: 0,
       total: 0,
-      message: 'Verzending gestart. Even geduld…',
+      message: 'Verzending gestart. De server verwerkt de wachtrij, ook als je de app sluit.',
     };
   }
 
@@ -440,9 +528,30 @@ export class BulkCommsService {
     return this.campaignProgress(campaignId);
   }
 
-  async processCampaignBatch(campaignId: string, opts?: { retryFailed?: boolean }) {
+  private async loadCampaignForBatch(campaignId: string) {
     const c = await this.prisma.bulkMessageCampaign.findUnique({ where: { id: campaignId } });
     if (!c) throw new NotFoundException('Campagne niet gevonden');
+    let adhocRecipients = (c as { adhocRecipients?: unknown }).adhocRecipients;
+    if (adhocRecipients == null) {
+      try {
+        const rows = await this.prisma.$queryRawUnsafe<Array<{ adhocRecipients: unknown }>>(
+          'SELECT `adhocRecipients` AS adhocRecipients FROM `BulkMessageCampaign` WHERE `id` = ? LIMIT 1',
+          campaignId,
+        );
+        adhocRecipients = rows[0]?.adhocRecipients ?? null;
+      } catch {
+        adhocRecipients = null;
+      }
+    }
+    return { ...c, adhocRecipients };
+  }
+
+  async processCampaignBatch(campaignId: string, opts?: { retryFailed?: boolean }) {
+    return this.withCampaignLock(campaignId, () => this.runProcessCampaignBatch(campaignId, opts));
+  }
+
+  private async runProcessCampaignBatch(campaignId: string, opts?: { retryFailed?: boolean }) {
+    const c = await this.loadCampaignForBatch(campaignId);
     const dto = this.dtoFromCampaign(c);
     const batchSize = BulkCommsService.processBatchSize();
 
@@ -460,7 +569,10 @@ export class BulkCommsService {
         where: { id: campaignId },
         data: { status: 'completed', targetCount: 0 },
       });
-      throw new BadRequestException('Geen ontvangers geselecteerd.');
+      return this.campaignProgress(campaignId, {
+        done: true,
+        error: 'Geen ontvangers (controleer groepen of of adhocRecipients is opgeslagen).',
+      });
     }
 
     if (c.targetCount === 0) {
@@ -701,6 +813,149 @@ export class BulkCommsService {
     });
 
     return { campaignId, sent, failed, skipped, total: toSend.length, background: false as const };
+  }
+
+  /**
+   * Eén testmail via dezelfde SMTP-laag als bulk, zonder groepen.
+   * Verstuurt synchroon en geeft een technische diagnose terug.
+   */
+  async sendTestMail(
+    adminUserId: string,
+    input: { email: string; subject: string; htmlBody: string; displayName?: string },
+  ) {
+    const to = String(input.email || '')
+      .trim()
+      .toLowerCase();
+    const subject = String(input.subject || '').trim();
+    const htmlBody = String(input.htmlBody || '').trim();
+    if (!EMAIL_RE.test(to)) throw new BadRequestException('Ongeldig e-mailadres.');
+    if (!subject || !htmlBody) throw new BadRequestException('Onderwerp en inhoud zijn verplicht.');
+
+    const displayName = String(input.displayName || 'Test').trim() || 'Test';
+    const adhoc = [{ email: to, displayName }];
+    const campaign = await this.prisma.bulkMessageCampaign.create({
+      data: {
+        channel: 'email',
+        subject: subject.startsWith('[Test]') ? subject : `[Test] ${subject}`,
+        bodyHtml: htmlBody,
+        bodySms: null,
+        listId: null,
+        roleSlugs: undefined,
+        excludedKeys: undefined,
+        adhocRecipients: adhoc,
+        sentById: adminUserId,
+        targetCount: 1,
+        status: 'running',
+      },
+    });
+    try {
+      await this.prisma.$executeRawUnsafe(
+        'UPDATE `BulkMessageCampaign` SET `adhocRecipients` = ? WHERE `id` = ?',
+        JSON.stringify(adhoc),
+        campaign.id,
+      );
+    } catch {
+      /* kolom volgt bij ensure op boot */
+    }
+
+    const token = randomUUID();
+    const delivery = await this.prisma.bulkMessageDelivery.create({
+      data: {
+        campaignId: campaign.id,
+        email: to,
+        displayName,
+        trackingToken: token,
+        status: 'pending',
+      },
+    });
+    const html = this.buildBulkEmailHtml(htmlBody, displayName, token);
+    const mail = await this.notifications.sendHtmlMailDetailed(to, campaign.subject!, html);
+    await this.prisma.bulkMessageDelivery.update({
+      where: { id: delivery.id },
+      data: mail.ok
+        ? { status: 'sent', sentAt: new Date(), errorMessage: null }
+        : { status: 'failed', errorMessage: mail.error?.slice(0, 500) || 'SMTP-verzending mislukt' },
+    });
+    await this.prisma.bulkMessageCampaign.update({
+      where: { id: campaign.id },
+      data: {
+        status: 'completed',
+        sentCount: mail.ok ? 1 : 0,
+        failedCount: mail.ok ? 0 : 1,
+        targetCount: 1,
+      },
+    });
+
+    return {
+      ok: mail.ok,
+      campaignId: campaign.id,
+      deliveryId: delivery.id,
+      to,
+      smtpAccepted: mail.ok,
+      deliveryConfirmed: false,
+      smtpSource: mail.smtpSource ?? null,
+      error: mail.ok ? null : mail.error?.slice(0, 500) || 'SMTP-verzending mislukt',
+      diagnosis: {
+        connection: mail.ok || !!mail.smtpSource ? 'geprobeerd' : 'mislukt',
+        authentication: mail.ok ? 'geslaagd' : mail.error?.includes('wachtwoord') ? 'mislukt' : 'onbekend',
+        senderAllowed: mail.ok ? 'ja' : 'onbekend',
+        messageAccepted: mail.ok ? 'ja' : 'nee',
+        inboxDelivery: 'onbekend (SMTP-acceptatie ≠ inbox)',
+      },
+      message: mail.ok
+        ? 'Mailserver heeft het bericht geaccepteerd. Controleer inbox/spam — aflevering is niet bevestigd.'
+        : `Testmail mislukt: ${mail.error || 'onbekende SMTP-fout'}`,
+    };
+  }
+
+  /** Compacte maildiagnose voor beheerders (geen geheimen). */
+  async mailDiagnose() {
+    const queued = await this.prisma.bulkMessageCampaign.count({
+      where: { status: { in: ['queued', 'running'] } },
+    });
+    const lastOk = await this.prisma.bulkMessageDelivery.findFirst({
+      where: { status: 'sent' },
+      orderBy: { sentAt: 'desc' },
+      select: { sentAt: true, email: true, campaignId: true },
+    });
+    const lastFail = await this.prisma.bulkMessageDelivery.findFirst({
+      where: { status: 'failed' },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, email: true, errorMessage: true, campaignId: true },
+    });
+    const pending = await this.prisma.bulkMessageDelivery.count({ where: { status: 'pending' } });
+    let smtpConfigured = false;
+    let smtpHost: string | null = null;
+    let smtpFrom: string | null = null;
+    try {
+      const settings = await this.prisma.$queryRawUnsafe<
+        Array<{ smtpHost: string | null; smtpFrom: string | null; smtpUser: string | null; smtpPass: string | null }>
+      >(`SELECT smtpHost, smtpFrom, smtpUser, smtpPass FROM ModelIntakeSettings WHERE id = 1 LIMIT 1`);
+      const row = settings[0];
+      smtpHost = row?.smtpHost?.trim() || process.env.SMTP_HOST || null;
+      smtpFrom = row?.smtpFrom?.trim() || process.env.MAIL_FROM || process.env.SMTP_FROM || null;
+      const hasUser = !!(row?.smtpUser?.trim() || process.env.SMTP_USER);
+      const hasPass = !!(row?.smtpPass?.trim() || process.env.SMTP_PASS);
+      smtpConfigured = !!(smtpHost && hasUser && hasPass);
+    } catch {
+      smtpHost = process.env.SMTP_HOST || null;
+      smtpFrom = process.env.MAIL_FROM || process.env.SMTP_FROM || null;
+      smtpConfigured = !!(smtpHost && process.env.SMTP_USER && process.env.SMTP_PASS);
+    }
+    return {
+      api: 'ok',
+      smtpConfigured,
+      smtpHost: smtpHost ? smtpHost.replace(/^(.{2}).*(.{3})$/, '$1…$2') : null,
+      smtpFrom,
+      campaignsQueuedOrRunning: queued,
+      deliveriesPending: pending,
+      lastSuccessfulSendAt: lastOk?.sentAt?.toISOString() ?? null,
+      lastSuccessfulEmail: lastOk?.email ?? null,
+      lastFailedAt: lastFail?.createdAt?.toISOString() ?? null,
+      lastFailedEmail: lastFail?.email ?? null,
+      lastFailedError: lastFail?.errorMessage?.slice(0, 300) ?? null,
+      note: 'SPF/DKIM/DMARC vereisen DNS-controle buiten de API.',
+    };
   }
 
   listCampaigns(limit = 200) {
