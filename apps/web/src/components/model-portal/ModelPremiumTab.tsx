@@ -37,9 +37,9 @@ export function ModelPremiumTab({
   onStartCheckout,
 }: Props) {
   const yearlyPrice = premiumInfo?.yearlyPrice ?? String(PREMIUM_YEARLY_PRICE);
-  const promoActive = premiumInfo?.promoActive ?? isPremiumPromoActive();
-  const billingLabel = premiumInfo?.billingLabel ?? (promoActive ? 'eenmalig · promo vandaag' : 'per jaar');
-  const price = promoActive ? premiumInfo?.promoPrice ?? String(PREMIUM_PROMO_PRICE) : yearlyPrice;
+  const promoActive = isPremiumPromoActive();
+  const billingLabel = promoActive ? 'eenmalig · promo vandaag' : 'per jaar';
+  const price = promoActive ? String(PREMIUM_PROMO_PRICE) : yearlyPrice;
   const active = user.isPremium;
   const until = user.premiumUntil ? new Date(user.premiumUntil).toLocaleDateString('nl-BE') : null;
 
