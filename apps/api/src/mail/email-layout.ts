@@ -154,14 +154,22 @@ export function buildClassModelsEmailDocument(
   return doc;
 }
 
-/** Wrapt fragment, platte tekst of bestaand HTML-document in het Class-Models-mailtemplate. */
+/** Volledige HTML-mail (eigen template) — niet opnieuw in de Class-Models-shell zetten. */
+export function isStandaloneEmailHtml(html: string): boolean {
+  const t = (html ?? '').trim();
+  if (!t) return false;
+  if (t.includes('cm-email-shell-v2')) return true;
+  return /<!DOCTYPE\s+html/i.test(t) || /<html[\s>]/i.test(t);
+}
+
+/** Wrapt fragment of platte tekst in het Class-Models-mailtemplate. Volledige HTML-templates blijven intact. */
 export function coerceOutgoingEmailHtml(
   inner: string,
   opts?: BuildClassModelsEmailOptions,
 ): string {
   const t = (inner ?? '').trim();
   if (!t) return buildClassModelsEmailDocument('', opts);
-  if (t.includes('cm-email-shell-v2')) return t;
+  if (isStandaloneEmailHtml(t)) return t;
   if (!t.includes('<')) {
     const body = escHtml(t).replace(/\r\n/g, '\n').replace(/\n/g, '<br/>\n');
     return buildClassModelsEmailDocument(body, opts);

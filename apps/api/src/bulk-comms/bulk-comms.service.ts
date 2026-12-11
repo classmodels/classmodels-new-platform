@@ -5,6 +5,7 @@ import {
   AgendaNotificationService,
   normalizeBelgiumMsisdn,
 } from '../agenda/agenda-notifications.service';
+import { isStandaloneEmailHtml } from '../mail/email-layout';
 import { appendTrackingPixel, trackingBaseUrl, webPublicBaseUrl, wrapBulkMailHtml } from './bulk-mail-layout';
 import type {
   AddBulkListEntryDto,
@@ -1223,7 +1224,17 @@ export class BulkCommsService implements OnModuleInit {
     const baseUrl = trackingBaseUrl();
     const unsubUrl = `${webPublicBaseUrl()}/uitschrijven?t=${encodeURIComponent(token)}`;
     const body = this.personalizeBody(htmlRaw, displayName);
-    let html = wrapBulkMailHtml(body, displayName, unsubUrl);
+    // Assistent / geïmporteerde templates zijn al een volledige HTML-mail: geen Class-Models-shell eromheen.
+    let html: string;
+    if (isStandaloneEmailHtml(body)) {
+      html = body;
+      if (unsubUrl && !/uitschrijven/i.test(html)) {
+        const unsub = `<p style="margin:24px 16px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#857f74;"><a href="${unsubUrl.replace(/"/g, '&quot;')}" style="color:#857f74;">Uitschrijven van deze e-mails</a></p>`;
+        html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${unsub}</body>`) : `${html}${unsub}`;
+      }
+    } else {
+      html = wrapBulkMailHtml(body, displayName, unsubUrl);
+    }
     return appendTrackingPixel(html, `${baseUrl}/bulk-mail/track/${token}.gif`);
   }
 
