@@ -146,7 +146,12 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
             <header>
               <span>0{n + 1}</span>
               <h3>{x.title}</h3>
-              {photo && linesOn[x.key] && f ? <b className="mm-shot-pct">{f.score == null ? '—' : `${f.score}%`}</b> : null}
+              {photo && linesOn[x.key] && f ? (
+                <b className="mm-shot-pct">
+                  <em>Kwaliteit gebruikte foto</em>
+                  {f.score == null ? '—' : `${f.score}%`}
+                </b>
+              ) : null}
             </header>
             <div className="mm-shot-box">
               {photo ? (

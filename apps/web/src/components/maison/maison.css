@@ -187,7 +187,8 @@
 .mm-shot { display: grid; gap: 14px; align-content: start; min-width: 0; padding: 20px; background: linear-gradient(180deg, #20252c, #1a1e24); border: 1px solid var(--line); border-radius: var(--r) !important; }
 .mm-shot header { display: flex; gap: 14px; align-items: baseline; width: 100%; }
 .mm-shot header h3 { flex: 1; min-width: 0; margin: 0; }
-.mm-shot-pct { margin-left: auto; color: var(--blue); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mm-shot-pct { margin-left: auto; display: grid; justify-items: end; gap: 1px; color: var(--blue); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mm-shot-pct em { color: var(--mut); font-size: 11px; font-style: normal; font-weight: 500; letter-spacing: 0.02em; }
 .mm-shot-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mm-shot-split .mm-shot-add { width: 100%; min-width: 0; border-top: 0; text-align: center; line-height: 1.2; white-space: normal; }
 .mm-shot-split .mm-shot-add + .mm-shot-add { border-left: 1px solid var(--line); }
@@ -201,9 +202,9 @@
 .mm-shot-add:hover { background: var(--sel); }
 .mm-shot-add b { color: var(--blue); font-size: 24px; font-weight: 300; line-height: 1; }
 .mm-shot-add input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-.mm-shot-foot { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; }
-.mm-shot-foot .mm-link { flex: none; }
-.mm-shot-tips { color: #ecc987; font-size: 13.5px; }
+.mm-shot-foot { display: grid; gap: 8px; width: 100%; }
+.mm-shot-foot .mm-link { justify-self: start; }
+.mm-shot-tips { width: 100%; margin: 0; padding: 0; color: #ecc987; font-size: 13.5px; }
 .mm-shot-ok { color: #8fd6a8; font-size: 13.5px; }
 .mm-scan { position: absolute; left: 0; right: 0; height: 2px; background: var(--blue); box-shadow: 0 0 14px var(--blue); animation: mm-scan 2.6s ease-in-out infinite alternate; }
 .mm-scan-text { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; padding: 4px 12px; background: rgba(16, 19, 24, 0.9); color: var(--ink); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }

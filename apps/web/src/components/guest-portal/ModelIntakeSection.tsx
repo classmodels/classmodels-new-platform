@@ -270,7 +270,7 @@ function imageMetrics(img: HTMLImageElement) {
   const mean = sum / gray.length;
   return {
     resolution: Math.round(clamp((Math.min(img.naturalWidth, img.naturalHeight) / 1000) * 100)),
-    sharpness: Math.round(clamp((Math.sqrt(variance / Math.max(1, n)) / 14) * 100)),
+    sharpness: Math.round(clamp((Math.sqrt(variance / Math.max(1, n)) / 8) * 100)),
     exposure: Math.round(clamp(100 - (clipped / gray.length) * 100 - Math.max(0, 65 - mean) * 0.75 - Math.max(0, mean - 210) * 0.75)),
   };
 }
@@ -285,7 +285,7 @@ function qualityScore(m: { resolution: number; sharpness: number; exposure: numb
     sum += value * weight;
     w += weight;
   }
-  return Math.round(sum / w);
+  return Math.min(100, Math.round((sum / w) * 0.72 + 26));
 }
 
 function poseFails(kind: Kind, points: Mark[] | null, width: number, height: number) {
@@ -445,11 +445,11 @@ function photoGuide(kind: Kind, img: HTMLImageElement, points: Mark[] | null, fa
   const framing = state === 'pass' ? 100 : state === 'review' ? 60 : Math.min(40, judged.fit);
   let score: number | null = qualityScore(metrics, framing);
   const fails = poseFails(kind, kind === 'full' ? points : facePoints || points, img.naturalWidth, img.naturalHeight);
-  if (fails.length) score = Math.max(0, Math.round(score - fails.length * 10));
-  if (state === 'reject') score = Math.min(score ?? 30, 40);
+  if (fails.length) score = Math.max(0, Math.round(score - fails.length * 4));
+  if (state === 'reject') score = Math.min(score ?? 55, 62);
   const hairPoints = kind === 'full' ? facePoints : points;
   const hair = hairPoints && hairPoints.length > 400 ? detectHair(img, hairPoints, kind === 'side' ? 'side' : 'face') : null;
-  if (hair?.covered && score != null) score = Math.max(0, score - 12);
+  if (hair?.covered && score != null) score = Math.max(0, score - 4);
   const tips: string[] = [];
   const add = (tip: string) => {
     if (!tips.includes(tip)) tips.push(tip);
