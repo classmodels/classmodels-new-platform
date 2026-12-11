@@ -166,6 +166,9 @@ export class BulkCommsService implements OnModuleInit {
       openedAt: Date | null;
       openCount: number;
       lastOpenedAt: Date | null;
+      clickedAt: Date | null;
+      clickCount: number;
+      lastClickedAt: Date | null;
       errorMessage: string | null;
       userId: string | null;
       user: {
@@ -207,6 +210,11 @@ export class BulkCommsService implements OnModuleInit {
         prev.openCount = d.openCount;
         prev.openedAt = d.openedAt;
         prev.lastOpenedAt = d.lastOpenedAt;
+      }
+      if (d.clickCount > prev.clickCount) {
+        prev.clickCount = d.clickCount;
+        prev.clickedAt = d.clickedAt;
+        prev.lastClickedAt = d.lastClickedAt;
       }
     }
     return [...groups.values()].sort((a, b) => {
@@ -493,6 +501,7 @@ export class BulkCommsService implements OnModuleInit {
     const campaign = await this.prisma.bulkMessageCampaign.create({
       data: {
         channel: dto.channel,
+        name: dto.name?.trim() || null,
         subject: dto.channel === 'email' ? dto.subject?.trim() : null,
         bodyHtml: dto.channel === 'email' ? dto.htmlBody?.trim() : null,
         bodySms: dto.channel === 'sms' ? dto.smsBody?.trim() : null,
@@ -983,12 +992,31 @@ export class BulkCommsService implements OnModuleInit {
     };
   }
 
-  listCampaigns(limit = 200) {
-    return this.prisma.bulkMessageCampaign.findMany({
+  async listCampaigns(limit = 200) {
+    // Campagnes die klaar zijn maar nog op «bezig» staan (bv. na een herstart) afsluiten.
+    const open = await this.prisma.bulkMessageCampaign.findMany({
+      where: { status: { in: ['queued', 'running'] } },
+      select: { id: true, createdAt: true },
+      take: 50,
+    });
+    for (const o of open) {
+      const p = await this.campaignProgress(o.id).catch(() => null);
+      if (!p || this.draining.has(o.id)) continue;
+      const ageMs = Date.now() - o.createdAt.getTime();
+      const empty = p.planned === 0 && p.pendingCount === 0;
+      if (p.done || (empty && ageMs > 10 * 60_000)) {
+        await this.prisma.bulkMessageCampaign.update({ where: { id: o.id }, data: { status: 'completed' } });
+      } else if (ageMs > 6 * 3600_000) {
+        // Niet automatisch herstarten: als gepauzeerd tonen; «Mislukte opnieuw» / hervatten blijft handmatig.
+        await this.prisma.bulkMessageCampaign.update({ where: { id: o.id }, data: { status: 'paused' } });
+      }
+    }
+    const rows = await this.prisma.bulkMessageCampaign.findMany({
       orderBy: { createdAt: 'desc' },
       take: Math.min(Math.max(limit, 1), 500),
       select: {
         id: true,
+        name: true,
         channel: true,
         subject: true,
         bodyHtml: true,
@@ -1004,6 +1032,24 @@ export class BulkCommsService implements OnModuleInit {
         _count: { select: { deliveries: true } },
       },
     });
+    const ids = rows.map((r) => r.id);
+    const [opened, clicked] = ids.length
+      ? await Promise.all([
+          this.prisma.bulkMessageDelivery.groupBy({
+            by: ['campaignId'],
+            where: { campaignId: { in: ids }, openedAt: { not: null } },
+            _count: { _all: true },
+          }),
+          this.prisma.bulkMessageDelivery.groupBy({
+            by: ['campaignId'],
+            where: { campaignId: { in: ids }, clickedAt: { not: null } },
+            _count: { _all: true },
+          }),
+        ])
+      : [[], []];
+    const openedBy = new Map(opened.map((g) => [g.campaignId, g._count._all]));
+    const clickedBy = new Map(clicked.map((g) => [g.campaignId, g._count._all]));
+    return rows.map((r) => ({ ...r, openedCount: openedBy.get(r.id) ?? 0, clickedCount: clickedBy.get(r.id) ?? 0 }));
   }
 
   /** Verwijdert verzendingen uit de geschiedenis (leveringen gaan mee via cascade). */
@@ -1047,10 +1093,13 @@ export class BulkCommsService implements OnModuleInit {
       },
     } as const;
 
-    const [rawTotal, opened] = await Promise.all([
+    const [rawTotal, opened, clicked] = await Promise.all([
       this.prisma.bulkMessageDelivery.count({ where: { campaignId: id } }),
       this.prisma.bulkMessageDelivery.count({
         where: { campaignId: id, openedAt: { not: null } },
+      }),
+      this.prisma.bulkMessageDelivery.count({
+        where: { campaignId: id, clickedAt: { not: null } },
       }),
     ]);
 
@@ -1098,6 +1147,7 @@ export class BulkCommsService implements OnModuleInit {
         failed: agg.failed,
         pending: agg.pending,
         opened,
+        clicked,
         deliveryRows: agg.totalRows,
         rawLogRows: rawTotal,
         totalDeliveredAttempts: agg.totalDeliveredAttempts,
@@ -1128,6 +1178,35 @@ export class BulkCommsService implements OnModuleInit {
       },
     });
     return true;
+  }
+
+  /** Registreert een klik en geeft de doel-URL terug — alleen als die link echt in de campagne staat. */
+  async recordEmailClick(token: string, url: string, meta: Record<string, unknown>): Promise<string | null> {
+    const target = String(url || '').trim();
+    if (!/^https?:\/\//i.test(target)) return null;
+    const delivery = await this.prisma.bulkMessageDelivery.findUnique({
+      where: { trackingToken: token },
+      include: { campaign: { select: { bodyHtml: true } } },
+    });
+    if (!delivery) return null;
+    const body = (delivery.campaign?.bodyHtml ?? '').replace(/&amp;/g, '&');
+    if (!body.includes(target)) return null;
+    const now = new Date();
+    const prev = (delivery.clickMeta as { clicks?: { at: string; url: string }[] } | null) ?? {};
+    const clicks = [...(prev.clicks ?? []), { at: now.toISOString(), url: target.slice(0, 500) }].slice(-50);
+    await this.prisma.bulkMessageDelivery.update({
+      where: { id: delivery.id },
+      data: {
+        clickCount: { increment: 1 },
+        clickedAt: delivery.clickedAt ?? now,
+        lastClickedAt: now,
+        clickMeta: { clicks, userAgent: (meta.userAgent as string) ?? null },
+        // Een klik bewijst dat de mail geopend werd (ook als afbeeldingen geblokkeerd zijn).
+        openedAt: delivery.openedAt ?? now,
+        lastOpenedAt: delivery.lastOpenedAt ?? now,
+      },
+    });
+    return target;
   }
 
   private async ensureList(id: string) {
@@ -1238,7 +1317,7 @@ export class BulkCommsService implements OnModuleInit {
   private buildBulkEmailHtml(htmlRaw: string, displayName: string | null | undefined, token: string): string {
     const baseUrl = trackingBaseUrl();
     const unsubUrl = `${webPublicBaseUrl()}/uitschrijven?t=${encodeURIComponent(token)}`;
-    const body = this.personalizeBody(htmlRaw, displayName);
+    const body = trackLinks(this.personalizeBody(htmlRaw, displayName), `${baseUrl}/bulk-mail/click/${token}`);
     // Assistent / geïmporteerde templates zijn al een volledige HTML-mail: geen Class-Models-shell eromheen.
     let html: string;
     if (isStandaloneEmailHtml(body)) {
@@ -1396,6 +1475,14 @@ function bulkRecipientKey(
   }
   const p = normalizeBelgiumMsisdn(row.phone);
   return p ? `phone:${p}` : null;
+}
+
+/** http(s)-links in de mail via de klik-teller laten lopen; mailto/tel/anker blijven ongemoeid. */
+function trackLinks(html: string, clickBase: string): string {
+  return html.replace(/(<a\b[^>]*?\bhref\s*=\s*)(["'])(https?:\/\/[^"']+)\2/gi, (_m, pre: string, q: string, url: string) => {
+    const target = url.replace(/&amp;/g, '&');
+    return `${pre}${q}${clickBase}?u=${encodeURIComponent(target)}${q}`;
+  });
 }
 
 function normalizeBulkEmail(raw: string | null | undefined): string | null {

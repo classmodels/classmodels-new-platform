@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Headers, Param, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import { BulkCommsService } from './bulk-comms.service';
+import { webPublicBaseUrl } from './bulk-mail-layout';
 
 /** 1×1 transparante GIF voor open-tracking. */
 const PIXEL = Buffer.from(
@@ -27,6 +28,20 @@ export class BulkCommsPublicController {
     res.setHeader('Content-Type', 'image/gif');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.send(PIXEL);
+  }
+
+  @Get('click/:token')
+  async click(
+    @Param('token') token: string,
+    @Query('u') url: string,
+    @Headers('user-agent') userAgent: string | undefined,
+    @Res() res: Response,
+  ) {
+    const target = await this.comms
+      .recordEmailClick(token, url, { userAgent: userAgent?.slice(0, 500) ?? null })
+      .catch(() => null);
+    res.setHeader('Cache-Control', 'no-store');
+    res.redirect(302, target ?? webPublicBaseUrl());
   }
 
   @Get('unsubscribe/info')

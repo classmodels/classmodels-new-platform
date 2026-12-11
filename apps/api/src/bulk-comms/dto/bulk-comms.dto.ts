@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   MinLength,
   ValidateIf,
   ValidateNested,
@@ -112,6 +113,11 @@ export class BulkAdhocRecipientDto {
 }
 
 export class BulkCommsSendDto extends BulkCommsPreviewDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(191)
+  name?: string;
+
   @ValidateIf((o) => o.channel === 'email')
   @IsString()
   @MinLength(1)

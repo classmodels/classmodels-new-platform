@@ -55,9 +55,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   async ensureBulkCommsAdhocColumn() {
     await this.ensureMissingColumns('BulkMessageCampaign', [
       ['adhocRecipients', 'JSON NULL'],
+      ['name', 'VARCHAR(191) NULL'],
     ]);
     await this.ensureMissingColumns('BulkMessageDelivery', [
       ['recipientKey', 'VARCHAR(191) NULL'],
+      ['clickedAt', 'DATETIME(3) NULL'],
+      ['clickCount', 'INT NOT NULL DEFAULT 0'],
+      ['lastClickedAt', 'DATETIME(3) NULL'],
+      ['clickMeta', 'JSON NULL'],
     ]);
     const idx = await this.$queryRawUnsafe<Array<Record<string, unknown>>>(
       `SELECT INDEX_NAME FROM information_schema.STATISTICS
