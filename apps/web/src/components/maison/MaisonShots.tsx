@@ -172,22 +172,45 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
                   <img src={x.guide} alt={`Voorbeeld: ${x.hint}`} />
                 </div>
               )}
-              <label className="mm-shot-add">
-                <b aria-hidden>+</b>
-                {scanning ? 'Analyse bezig…' : uploading && target === x.key ? 'Foto wordt opgeladen…' : photo ? 'Andere foto' : 'Foto toevoegen'}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={uploading || scanning}
-                  aria-label={`Foto toevoegen: ${x.title}`}
-                  onChange={async (e) => {
-                    const input = e.target;
-                    setTarget(x.key);
-                    await onUpload(x.key, input.files);
-                    input.value = '';
-                  }}
-                />
-              </label>
+              {photo ? (
+                <div className="mm-shot-split">
+                  <button type="button" className="mm-shot-add" disabled={uploading || scanning}>
+                    Deze foto gebruiken
+                  </button>
+                  <label className="mm-shot-add">
+                    {scanning ? 'Analyse bezig…' : uploading && target === x.key ? 'Foto wordt opgeladen…' : 'Andere foto uploaden'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploading || scanning}
+                      aria-label={`Andere foto uploaden: ${x.title}`}
+                      onChange={async (e) => {
+                        const input = e.target;
+                        setTarget(x.key);
+                        await onUpload(x.key, input.files);
+                        input.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="mm-shot-add">
+                  <b aria-hidden>+</b>
+                  {uploading && target === x.key ? 'Foto wordt opgeladen…' : 'Foto toevoegen'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={uploading || scanning}
+                    aria-label={`Foto toevoegen: ${x.title}`}
+                    onChange={async (e) => {
+                      const input = e.target;
+                      setTarget(x.key);
+                      await onUpload(x.key, input.files);
+                      input.value = '';
+                    }}
+                  />
+                </label>
+              )}
             </div>
             <div className="mm-shot-foot">
             {f ? (
@@ -203,12 +226,7 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
             ) : (
               <p className="mm-soft">{x.hint}</p>
             )}
-            {photo ? (
-              <span className="mm-shot-choice">
-                <button type="button" className="mm-link">Verder gaan met deze foto</button>
-                <button type="button" className="mm-link" disabled={uploading || scanning} onClick={() => onPick(x.key, x.title)}>Andere foto kiezen</button>
-              </span>
-            ) : photos.size && !scanning ? (
+            {!photo && photos.size && !scanning ? (
               <button type="button" className="mm-link" onClick={() => onPick(x.key, x.title)}>
                 Kies uit mijn foto’s
               </button>

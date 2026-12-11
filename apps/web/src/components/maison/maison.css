@@ -188,13 +188,16 @@
 .mm-shot header { display: flex; gap: 14px; align-items: baseline; width: 100%; }
 .mm-shot header h3 { flex: 1; min-width: 0; margin: 0; }
 .mm-shot-pct { margin-left: auto; color: var(--blue); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mm-shot-choice { display: flex; flex: none; gap: 14px; margin-left: auto; }
+.mm-shot-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mm-shot-split .mm-shot-add { width: 100%; min-width: 0; border-top: 0; text-align: center; line-height: 1.2; white-space: normal; }
+.mm-shot-split .mm-shot-add + .mm-shot-add { border-left: 1px solid var(--line); }
 .mm-shot header span { color: var(--blue); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; }
 .mm-shot-box { position: relative; background: #13161b; border: 1px solid var(--line); border-radius: var(--r) !important; overflow: hidden; }
 .mm-shot-frame { position: relative; height: clamp(360px, 34cqw, 620px); background: #13161b; }
 .mm-shot-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .mm-shot-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.mm-shot-add { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; background: #1d2229; border-top: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; cursor: pointer; transition: background 0.15s; }
+.mm-shot-add { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 48px; padding: 0 8px; background: #1d2229; border: 0; border-top: 1px solid var(--line); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; cursor: pointer; transition: background 0.15s; }
+.mm-shot-add:disabled { opacity: 0.55; cursor: default; }
 .mm-shot-add:hover { background: var(--sel); }
 .mm-shot-add b { color: var(--blue); font-size: 24px; font-weight: 300; line-height: 1; }
 .mm-shot-add input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
