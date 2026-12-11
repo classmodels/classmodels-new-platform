@@ -185,7 +185,10 @@
 /* Drie vaste opnamen */
 .mm-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .mm-shot { display: grid; gap: 14px; align-content: start; min-width: 0; padding: 20px; background: linear-gradient(180deg, #20252c, #1a1e24); border: 1px solid var(--line); border-radius: var(--r) !important; }
-.mm-shot header { display: flex; gap: 14px; align-items: baseline; }
+.mm-shot header { display: flex; gap: 14px; align-items: baseline; width: 100%; }
+.mm-shot header h3 { flex: 1; min-width: 0; margin: 0; }
+.mm-shot-pct { margin-left: auto; color: var(--blue); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mm-shot-choice { display: flex; flex: none; gap: 14px; margin-left: auto; }
 .mm-shot header span { color: var(--blue); font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; }
 .mm-shot-box { position: relative; background: #13161b; border: 1px solid var(--line); border-radius: var(--r) !important; overflow: hidden; }
 .mm-shot-frame { position: relative; height: clamp(360px, 34cqw, 620px); background: #13161b; }
@@ -202,6 +205,9 @@
 .mm-scan { position: absolute; left: 0; right: 0; height: 2px; background: var(--blue); box-shadow: 0 0 14px var(--blue); animation: mm-scan 2.6s ease-in-out infinite alternate; }
 .mm-scan-text { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; padding: 4px 12px; background: rgba(16, 19, 24, 0.9); color: var(--ink); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
 @keyframes mm-scan { from { top: 4%; } to { top: 96%; } }
+.mm-scan-pass { position: absolute; left: 0; right: 0; z-index: 2; height: 2px; top: 0; background: var(--blue); box-shadow: 0 0 14px var(--blue); pointer-events: none; animation: mm-scan-twice 4.8s linear 1 forwards; }
+.mm-scan-pass::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(79, 155, 227, 0.24)); }
+@keyframes mm-scan-twice { 0% { top: 0; } 25% { top: calc(100% - 2px); } 50% { top: 0; } 75% { top: calc(100% - 2px); } 100% { top: 0; } }
 
 .mm-scanlayer { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: linear-gradient(rgba(79, 155, 227, 0.13) 1px, transparent 1px) 0 0 / 100% 22px, linear-gradient(90deg, rgba(79, 155, 227, 0.13) 1px, transparent 1px) 0 0 / 22px 100%, rgba(13, 22, 33, 0.28); pointer-events: none; }
 .mm-scanlayer .mm-scan::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(79, 155, 227, 0.24)); }
@@ -318,4 +324,4 @@
   .mm-table > div > span:first-child { grid-column: 1 / -1; color: var(--mut); font-size: 13px; }
   .mm-seg button, .mm-btn { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .mm-scan { animation: none; } .mm-spin { animation-duration: 4s; } }
+@media (prefers-reduced-motion: reduce) { .mm-scan, .mm-scan-pass { animation: none; } .mm-spin { animation-duration: 4s; } }

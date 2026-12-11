@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ScanLayer } from './ScanLayer';
 import { getApiBase, publicMediaUrl } from '@/lib/api';
 import type { Shot } from '@/components/guest-portal/ModelIntakeSection';
 
@@ -15,7 +14,7 @@ const SHOTS: { key: ShotKey; kind: Kind; title: string; guide: string; hint: str
 ];
 
 type Photo = { id: string; key: string; full: string };
-type Found = Pick<Shot, 'points' | 'eyeLine' | 'tips' | 'ok'>;
+type Found = Pick<Shot, 'points' | 'eyeLine' | 'tips' | 'ok' | 'score'>;
 
 /** Meet de foto op, in de browser zelf. Lukt dat niet, dan blijft gewoon de foto staan. */
 async function measure(kind: Kind, photo: Photo, signal: AbortSignal): Promise<Found> {
@@ -35,33 +34,60 @@ async function measure(kind: Kind, photo: Photo, signal: AbortSignal): Promise<F
   }
 }
 
-function Frame({ kind, photo, onFound, found, scanning }: { scanning: boolean; kind: Kind; photo: Photo; found: Found | null; onFound: (f: Found | null) => void }) {
+function Frame({ kind, photo, onFound, found, onLines }: { kind: Kind; photo: Photo; found: Found | null; onFound: (f: Found | null) => void; onLines: () => void }) {
   const img = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [busy, setBusy] = useState(true);
+  const [photoReady, setPhotoReady] = useState(false);
+  const [scanDone, setScanDone] = useState(false);
   const report = useRef(onFound);
   report.current = onFound;
+  const lined = useRef(onLines);
+  lined.current = onLines;
   const src = publicMediaUrl(photo.full);
 
   useEffect(() => {
     const stop = new AbortController();
-    const timer = window.setTimeout(() => setBusy(false), 45_000);
-    setBusy(true);
     report.current(null);
     measure(kind, photo, stop.signal)
       .then((f) => !stop.signal.aborted && report.current(f))
-      .catch(() => {})
-      .finally(() => !stop.signal.aborted && setBusy(false));
-    return () => {
-      window.clearTimeout(timer);
-      stop.abort();
-    };
+      .catch(() => {});
+    return () => stop.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, photo.id]);
 
   useEffect(() => {
-    const i = img.current, c = canvas.current;
-    if (!i || !c || !found?.points) return;
+    const i = img.current;
+    if (!i) return;
+    let dead = false;
+    const show = () => {
+      if (dead || i.naturalWidth < 1) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!dead) setPhotoReady(true);
+      }));
+    };
+    if (i.complete && i.naturalWidth > 0) show();
+    else i.addEventListener('load', show);
+    return () => {
+      dead = true;
+      i.removeEventListener('load', show);
+    };
+  }, [src]);
+
+  useEffect(() => {
+    if (!photoReady || scanDone) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setScanDone(true);
+      lined.current();
+    }
+  }, [photoReady, scanDone]);
+
+  useEffect(() => {
+    const i = img.current;
+    const c = canvas.current;
+    if (!scanDone || !i || !c || !found?.points) {
+      c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
+      return;
+    }
     let off = false;
     let paint = () => {};
     void import('@/components/guest-portal/ModelIntakeSection').then(({ draw }) => {
@@ -75,16 +101,24 @@ function Frame({ kind, photo, onFound, found, scanning }: { scanning: boolean; k
       off = true;
       i.removeEventListener('load', paint);
       window.removeEventListener('resize', paint);
-      c.getContext('2d')?.clearRect(0, 0, c.width, c.height);
     };
-  }, [found, kind]);
+  }, [found, kind, scanDone]);
 
   return (
     <div className="mm-shot-frame has">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img ref={img} src={src} alt="Jouw foto" />
       <canvas ref={canvas} />
-      {busy || scanning ? <ScanLayer text={scanning ? undefined : 'Meting in uitvoering'} /> : null}
+      {photoReady && !scanDone ? (
+        <i
+          className="mm-scan-pass"
+          onAnimationEnd={(e) => {
+            if (e.animationName !== 'mm-scan-twice') return;
+            setScanDone(true);
+            lined.current();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -99,6 +133,7 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
   onClear: (key: ShotKey) => void;
 }) {
   const [found, setFound] = useState<Record<string, Found | null>>({});
+  const [linesOn, setLinesOn] = useState<Record<string, boolean>>({});
   const [target, setTarget] = useState<ShotKey | null>(null);
 
   return (
@@ -111,11 +146,22 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
             <header>
               <span>0{n + 1}</span>
               <h3>{x.title}</h3>
+              {photo && linesOn[x.key] && f ? <b className="mm-shot-pct">{f.score == null ? '—' : `${f.score}%`}</b> : null}
             </header>
             <div className="mm-shot-box">
               {photo ? (
                 <>
-                  <Frame scanning={scanning} key={photo.id} kind={x.kind} photo={photo} found={f ?? null} onFound={(v) => setFound((o) => ({ ...o, [x.key]: v }))} />
+                  <Frame
+                    key={photo.id}
+                    kind={x.kind}
+                    photo={photo}
+                    found={f ?? null}
+                    onFound={(v) => {
+                      setFound((o) => ({ ...o, [x.key]: v }));
+                      if (!v) setLinesOn((o) => ({ ...o, [x.key]: false }));
+                    }}
+                    onLines={() => setLinesOn((o) => ({ ...o, [x.key]: true }))}
+                  />
                   <button type="button" className="mm-x" disabled={scanning} style={scanning ? { display: 'none' } : undefined} aria-label={`Foto ${x.title} weghalen`} onClick={() => onClear(x.key)}>
                     ×
                   </button>
@@ -157,7 +203,12 @@ export function MaisonShots({ value, photos, uploading, scanning, onUpload, onPi
             ) : (
               <p className="mm-soft">{x.hint}</p>
             )}
-            {photos.size && !scanning ? (
+            {photo ? (
+              <span className="mm-shot-choice">
+                <button type="button" className="mm-link">Verder gaan met deze foto</button>
+                <button type="button" className="mm-link" disabled={uploading || scanning} onClick={() => onPick(x.key, x.title)}>Andere foto kiezen</button>
+              </span>
+            ) : photos.size && !scanning ? (
               <button type="button" className="mm-link" onClick={() => onPick(x.key, x.title)}>
                 Kies uit mijn foto’s
               </button>

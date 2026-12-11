@@ -159,7 +159,6 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   const [msg, setMsg] = useState<{ bad: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState('');
-  const [consent, setConsent] = useState(false);
   const [pay, setPay] = useState<number | null>(null);
   const [picker, setPicker] = useState<{ title: string; from: Photo[]; pick: (id: string) => void; add: boolean } | null>(null);
   const [undo, setUndo] = useState<Profile | null>(null);
@@ -254,7 +253,7 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
   };
 
   const start = async (kind: Kind, input: unknown) =>
-    apiFetch<Item>('/portal/model/maison/start', { method: 'POST', token, body: JSON.stringify({ id: newId(), kind, input, consent }) });
+    apiFetch<Item>('/portal/model/maison/start', { method: 'POST', token, body: JSON.stringify({ id: newId(), kind, input, consent: true }) });
 
   const upload = async (files: FileList | null): Promise<string[]> => {
     const list = [...(files ?? [])].slice(0, 50);
@@ -523,15 +522,8 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     </div>
   );
 
-  const consentBox = (
-    <label className="mm-check">
-      <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-      <span>Ik ben 18 of ouder, sta zelf op deze foto’s en ga akkoord dat ze door de AI (OpenAI) verwerkt worden. Class-Models kan het resultaat zien.</span>
-    </label>
-  );
-
   const go = (label: string, ok: boolean, cents: number, work: () => Promise<unknown>) => (
-    <button type="button" className="mm-btn main" disabled={busy || !ok || !consent || !s.ready} onClick={() => (s.balance < cents ? setPay(cents) : void run(work))}>
+    <button type="button" className="mm-btn main" disabled={busy || !ok || !s.ready} onClick={() => (s.balance < cents ? setPay(cents) : void run(work))}>
       <span>
         {label}
         {price(cents)}
@@ -617,10 +609,8 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           </div>
           <div className="mm-card">
             <h3 className="mm-caps">Jouw analyse</h3>
-            {consentBox}
             {go('Maak mijn gecombineerde analyse', ok, s.prices.rapport, () => start('rapport', { ...slots, goal }))}
-            {!ok ? <p className="mm-soft">Voeg eerst drie verschillende foto’s toe.</p> : !consent ? <p className="mm-soft">Vink eerst het akkoord aan.</p> : null}
-            <p className="mm-soft">De percentages zijn richtinggevend en geen kans op een contract.</p>
+            {!ok ? <p className="mm-soft">Voeg eerst drie verschillende foto’s toe.</p> : null}
           </div>
         </div>
         </div>
@@ -674,7 +664,6 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               await start('portfolio', { photos: usable, count: n, goal: style });
             })}
           </div>
-          {consentBox}
           {multi(usable, setPool, 50, 'Upload tot 50 foto’s', 'JPG, PNG of WebP. Je originelen blijven bewaard.')}
         </div>
         {list.map((i) => progress(i, 'Je foto’s worden gescand en gekozen.'))}
@@ -996,10 +985,9 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
                 Eigen instructie (mag leeg)
                 <textarea maxLength={200} value={opts.wish} onChange={(e) => setOpts({ ...opts, wish: e.target.value })} placeholder="Bijvoorbeeld: warme beige tinten en zachte schaduwen" />
               </label>
-              {consentBox}
               {go(usable.length > 1 ? `Start bewerking van ${usable.length} foto’s` : 'Start fotobewerking', usable.length > 0, s.prices.studio * Math.max(1, usable.length), () => edit(usable))}
               {usable.length > 1 ? (
-                <button type="button" className="mm-btn ghost" disabled={busy || !consent} onClick={() => (s.balance < s.prices.studio ? setPay(s.prices.studio) : void run(() => edit(usable.slice(0, 1))))}>
+                <button type="button" className="mm-btn ghost" disabled={busy} onClick={() => (s.balance < s.prices.studio ? setPay(s.prices.studio) : void run(() => edit(usable.slice(0, 1))))}>
                   Bewerk eerst één proefbeeld{price(s.prices.studio)}
                 </button>
               ) : null}
