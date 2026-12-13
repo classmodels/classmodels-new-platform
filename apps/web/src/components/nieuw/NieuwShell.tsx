@@ -8,6 +8,7 @@ import { MobileClientAppShell } from '@/components/MobileClientAppShell';
 import { MobileGuestAppShell } from '@/components/MobileGuestAppShell';
 import { MobileModelAppShell } from '@/components/MobileModelAppShell';
 import { ClassModelsLogo } from '@/components/nieuw/ClassModelsLogo';
+import { FollowUsButtons } from '@/components/nieuw/FollowUsButtons';
 import { useIsMobile } from '@/lib/use-is-mobile';
 import './nieuw.css';
 
@@ -284,22 +285,7 @@ export function NieuwShell({
               </p>
               <h5 style={{ marginTop: 18 }}>Volg ons</h5>
               <p>Nieuwe modellen, castings en shows — één tik.</p>
-              <div className="nieuw-follow-btns">
-                <a
-                  href="https://www.facebook.com/ClassModelsAgency"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Facebook
-                </a>
-                <a
-                  href="https://www.instagram.com/class.models.agency/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Instagram
-                </a>
-              </div>
+              <FollowUsButtons />
             </div>
             <div>
               <h5>Model worden?</h5>

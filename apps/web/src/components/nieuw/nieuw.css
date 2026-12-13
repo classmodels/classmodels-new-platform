@@ -3809,28 +3809,45 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
-  max-width: 280px;
+  max-width: 320px;
 }
-.nieuw-follow-btns a {
+.nieuw-follow-btn {
   width: 100%;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid var(--n-gold);
-  color: var(--n-gold) !important;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 1.2;
   text-align: center;
+  text-transform: none;
 }
-.nieuw-follow-btns a:hover {
-  background: var(--n-gold);
-  color: #111 !important;
+.nieuw-follow-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.nieuw-follow-btn--facebook {
+  background: #1877f2;
+}
+.nieuw-follow-btn--facebook:hover {
+  background: #166fe5;
+  color: #fff !important;
+}
+.nieuw-follow-btn--instagram {
+  background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af);
+}
+.nieuw-follow-btn--instagram:hover {
+  filter: brightness(1.06);
+  color: #fff !important;
 }
 .nieuw-footer-bottom {
   border-top: 1px solid var(--n-hair);

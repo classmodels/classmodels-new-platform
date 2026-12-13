@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { NieuwShell } from '@/components/nieuw/NieuwShell';
+import { FollowUsButtons } from '@/components/nieuw/FollowUsButtons';
 import { GUEST_CONTACT_INFO } from '@/components/guest-portal/guest-portal-data';
 
 export const metadata: Metadata = {
@@ -65,14 +66,7 @@ export default function ContactPage() {
               <p style={{ marginTop: 22, marginBottom: 8, color: 'var(--n-mut)', fontSize: 13.5 }}>
                 Volg Class-Models — dan ziet u castings, shows en nieuwe gezichten.
               </p>
-              <div className="nieuw-follow-btns">
-                <a href="https://www.facebook.com/ClassModelsAgency" target="_blank" rel="noopener noreferrer">
-                  Facebook
-                </a>
-                <a href="https://www.instagram.com/class.models.agency/" target="_blank" rel="noopener noreferrer">
-                  Instagram
-                </a>
-              </div>
+              <FollowUsButtons />
             </div>
           </div>
           <div className="nieuw-panel" style={{ padding: 0, overflow: 'hidden', minHeight: 380 }}>
