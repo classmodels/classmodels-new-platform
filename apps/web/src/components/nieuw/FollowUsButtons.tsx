@@ -1,5 +1,5 @@
-/** Echte Class-Models Facebook-pagina (niet de oude /ClassModelsAgency-URL). */
-const FACEBOOK_URL = 'https://www.facebook.com/people/Class-Models-Agency/61597334524927/';
+/** Bestaande Class-Models-pagina (posts + volgers). Niet /ClassModelsAgency (die geeft een slotje). */
+const FACEBOOK_URL = 'https://www.facebook.com/ClassModels.Modeling.Agency/';
 const INSTAGRAM_URL = 'https://www.instagram.com/class.models.agency/';
 
 export function FollowUsButtons() {
