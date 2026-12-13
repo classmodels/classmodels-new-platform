@@ -1,6 +1,6 @@
-/** Nieuwe Class-Models-pagina (hierin wordt de oude samengevoegd). */
-const FACEBOOK_URL = 'https://www.facebook.com/people/Class-Models-Agency/61597334524927/';
-const INSTAGRAM_URL = 'https://www.instagram.com/class.models.agency/';
+/** Oude Class-Models-pagina + Instagram (blijvende accounts). */
+const FACEBOOK_URL = 'https://www.facebook.com/ClassModels.Modeling.Agency/';
+const INSTAGRAM_URL = 'https://www.instagram.com/classmodels.be/';
 
 export function FollowUsButtons() {
   return (
