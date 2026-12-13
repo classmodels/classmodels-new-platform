@@ -282,6 +282,24 @@ export function NieuwShell({
               <p style={{ marginTop: 14, maxWidth: '36ch' }}>
                 Professioneel modellenbureau in België — model worden, casting en boekingen.
               </p>
+              <h5 style={{ marginTop: 18 }}>Volg ons</h5>
+              <p>Nieuwe modellen, castings en shows — één tik.</p>
+              <div className="nieuw-follow-btns">
+                <a
+                  href="https://www.facebook.com/ClassModelsAgency"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Facebook
+                </a>
+                <a
+                  href="https://www.instagram.com/class.models.agency/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Instagram
+                </a>
+              </div>
             </div>
             <div>
               <h5>Model worden?</h5>

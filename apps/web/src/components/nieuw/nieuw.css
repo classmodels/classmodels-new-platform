@@ -3804,6 +3804,34 @@
   margin: 0;
 }
 .nieuw-footer a:hover { color: var(--n-gold); }
+.nieuw-follow-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 280px;
+}
+.nieuw-follow-btns a {
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--n-gold);
+  color: var(--n-gold) !important;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-align: center;
+}
+.nieuw-follow-btns a:hover {
+  background: var(--n-gold);
+  color: #111 !important;
+}
 .nieuw-footer-bottom {
   border-top: 1px solid var(--n-hair);
   padding-top: 18px;
