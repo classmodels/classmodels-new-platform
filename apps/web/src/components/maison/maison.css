@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin: 0 0 28px;
+  margin: 0 0 44px;
   padding: 14px 0 6px;
   background: #22272e;
   border: 1px solid var(--line);
@@ -57,7 +57,7 @@
 /* Tabbladen: iets donkerdere balk, links/rechts tegen de banerrand */
 .mm-tabs {
   display: flex;
-  gap: 34px;
+  gap: 0;
   width: 100%;
   margin: 0;
   padding: 0 max(3vw, calc((100% - min(2320px, 94vw)) / 2));
@@ -69,7 +69,33 @@
   scrollbar-width: none;
   box-sizing: border-box;
 }
-.mm-tab { display: flex; gap: 10px; align-items: baseline; flex: none; padding: 12px 0; margin-bottom: -1px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--mut); font: inherit; cursor: pointer; white-space: nowrap; }
+.mm-tab {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex: none;
+  padding: 12px 18px;
+  margin-bottom: -1px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--mut);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mm-tab:first-child { padding-left: 0; }
+.mm-tab + .mm-tab::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 1px;
+  background: rgba(163, 171, 183, 0.2);
+  pointer-events: none;
+}
 .mm-tab span { font-size: 12px; letter-spacing: 0.04em; }
 .mm-tab:hover { color: var(--ink); }
 .mm-tab[aria-selected='true'] { color: var(--ink); border-color: var(--blue); }
@@ -362,7 +388,7 @@
   .mm h1 { font-size: 36px; }
   .mm h2 { font-size: 28px; }
   .mm-title { grid-template-columns: minmax(0, 1fr); }
-  .mm-tabs { gap: 24px; }
+  .mm-tab { padding-inline: 14px; }
   .mm-hero { margin-bottom: 16px; }
   .mm-badge { display: none; }
   .mm-steps, .mm-shots, .mm-checks, .mm-bar3, .mm-method { grid-template-columns: minmax(0, 1fr); }
