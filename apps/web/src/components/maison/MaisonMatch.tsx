@@ -515,12 +515,12 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     </div>
   );
 
-  const heading = (eyebrow: string, title: ReactNode, text: string, badge?: string) => (
+  const heading = (eyebrow: string, title: ReactNode, text?: string, badge?: string) => (
     <div className="mm-title">
       <div>
         <p className="mm-eyebrow">{eyebrow}</p>
         <h2>{title}</h2>
-        <p>{text}</p>
+        {text ? <p>{text}</p> : null}
       </div>
       {badge ? <span className="mm-badge">{badge}</span> : null}
     </div>
@@ -1064,14 +1064,14 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     };
     return (
       <div className="mm-stack">
-      {heading('Fase 04 / Jouw visitekaart', <>Eén kaart.<br />Alles wat een klant wil zien.</>, 'Kies een ontwerp en vijf foto’s. Je gegevens komen uit je modellenfiche. Klaar voor druk op A5, voor- en achterkant.', 'A5 recto verso')}
+      {heading('Fase 04 / Jouw visitekaart', <>Eén kaart.<br />Alles wat een klant wil zien.</>)}
       <div className="mm-cols">
         <div className="mm-card">
           <header><h3 className="mm-caps">Samenstellen</h3></header>
           {chips('1. Kies een ontwerp', s.card.templates, template, setDesign)}
           <div className="mm-row" style={{ justifyContent: 'space-between' }}>
             <span className="mm-soft">2. Kies vijf foto’s</span>
-            <button type="button" className="mm-btn ghost small" onClick={auto} disabled={s.photos.length < 5}>
+            <button type="button" className="mm-btn ghost tiny" onClick={auto} disabled={s.photos.length < 5}>
               Vul automatisch in
             </button>
           </div>
@@ -1089,8 +1089,8 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               </div>
             ))}
           </div>
-          <p className="mm-soft">
-            Deze komen uit je modellenfiche. <Link href="/modellen?tab=profiel" style={{ color: '#8cc0f0' }}>Fiche wijzigen</Link>
+          <p className="mm-soft" style={{ textAlign: 'right', fontSize: 12 }}>
+            <Link href="/modellen?tab=profiel" style={{ color: '#8cc0f0' }}>Maten: modellenfiche aanpassen</Link>
           </p>
           <div>
             <button
@@ -1111,7 +1111,6 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
               {price(s.prices.setkaart)}
             </button>
           </div>
-          <p className="mm-soft">Na aankoop kan je ze 30 dagen gratis wijzigen.</p>
         </div>
         <div className="mm-card">
           <header><h3 className="mm-caps">Voorbeeld</h3></header>
