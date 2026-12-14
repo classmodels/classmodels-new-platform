@@ -20,7 +20,7 @@
   flex-direction: column;
   width: 100%;
   margin: 0 0 44px;
-  padding: 14px 0 6px;
+  padding: 14px 0 0;
   background: #22272e;
   border: 1px solid var(--line);
   border-top-color: rgba(79, 155, 227, 0.42);
@@ -54,12 +54,12 @@
   margin-left: auto;
 }
 
-/* Tabbladen: iets donkerdere balk, links/rechts tegen de banerrand */
+/* Tabbladen: iets donkerdere balk, dekt linker/rechter kaderlijn af */
 .mm-tabs {
   display: flex;
   gap: 0;
-  width: 100%;
-  margin: 0;
+  width: calc(100% + 2px);
+  margin: 0 -1px;
   padding: 0 max(3vw, calc((100% - min(2320px, 94vw)) / 2));
   background: #181b20;
   border: 0;
