@@ -3987,6 +3987,10 @@
 }
 
 /* Welkom + naam in portalen */
+.nieuw-wrap:has(.nieuw-welcome) {
+  margin-left: max(3vw, calc((100% - min(2320px, 94vw)) / 2));
+  margin-right: auto;
+}
 .nieuw-welcome {
   margin: 28px 0 0;
   color: var(--n-gold);
@@ -3994,6 +3998,7 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
+  text-align: left;
 }
 
 /* Profiel: labels en rijen leesbaar op donker */

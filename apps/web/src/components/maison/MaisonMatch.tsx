@@ -1142,23 +1142,11 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
 
   return (
     <div className="mm">
-      <div className="mm-hero">
-        <div>
+      <div className="mm-hero-banner">
+        <div className="mm-hero">
           <p className="mm-eyebrow">Maison Match / Jouw modelprofiel</p>
           <h1>Jouw talent.<br /> Een complete <em>AI-fotostudio.</em></h1>
           <p>Begin met je eigen modeldossier: drie foto’s, een meting en één uitgebreid rapport. Bouw daarna verder aan je portfolio en modebeelden.</p>
-        </div>
-        <div className="mm-side">
-          {s.free ? (
-            <span>Beheerder<b>Gratis testen</b></span>
-          ) : (
-            <>
-              <span>Jouw tegoed<b>{euro(s.balance)}</b></span>
-              <button type="button" className="mm-btn small" onClick={() => setPay(0)}>
-                Tegoed opladen
-              </button>
-            </>
-          )}
         </div>
       </div>
 
