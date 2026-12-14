@@ -586,7 +586,7 @@ export default function NieuwModellenPage() {
     }
 
     body = (
-      <section className="nieuw-sectie" style={{ paddingTop: 28 }}>
+      <section className="nieuw-sectie" style={{ paddingTop: tab === 'maison-match' ? 14 : 28 }}>
         <div className={tab === 'maison-match' ? 'nieuw-wrap mm-wrap' : 'nieuw-wrap'}>
           <ImpersonationBanner />
 

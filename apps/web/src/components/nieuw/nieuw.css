@@ -4638,6 +4638,9 @@
 .nieuw-wrap:has(.nieuw-welcome) + .nieuw-main {
   padding-top: 28px;
 }
+.nieuw-main:has(.mm-hero-banner) {
+  padding-top: 24px;
+}
 
 /* Klantenportaal helpers */
 .nieuw-klant-can-do {

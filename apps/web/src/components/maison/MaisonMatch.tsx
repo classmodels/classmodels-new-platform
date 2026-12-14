@@ -1154,15 +1154,14 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
           </div>
           <h1>Jouw talent.<br /> Een complete <em>AI-fotostudio.</em></h1>
         </div>
-      </div>
-
-      <div className="mm-tabs" role="tablist" aria-label="Onderdelen van Maison Match">
-        {SECTIONS.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={section === x.id} className="mm-tab" onClick={() => { setSection(x.id); setMsg(null); }}>
-            {x.no ? <span>{x.no}</span> : null}
-            {x.label}
-          </button>
-        ))}
+        <div className="mm-tabs" role="tablist" aria-label="Onderdelen van Maison Match">
+          {SECTIONS.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={section === x.id} className="mm-tab" onClick={() => { setSection(x.id); setMsg(null); }}>
+              {x.no ? <span>{x.no}</span> : null}
+              {x.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mm-stack">
