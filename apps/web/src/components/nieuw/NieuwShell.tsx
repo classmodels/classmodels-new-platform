@@ -263,7 +263,7 @@ export function NieuwShell({
         </div>
       </div>
 
-      {activePortal === 'modellen' && user ? (
+      {activePortal === 'modellen' && user && searchParams?.get('tab') !== 'maison-match' ? (
         <div className={`nieuw-wrap${chromeClass}`}>
           <p className="nieuw-welcome">Welkom{displayName ? `, ${displayName}` : ''}</p>
         </div>

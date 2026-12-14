@@ -18,13 +18,30 @@
 .mm-hero-banner {
   width: 100%;
   margin: 0 0 8px;
-  padding: 28px max(3vw, calc((100% - min(2320px, 94vw)) / 2)) 32px;
+  padding: 14px max(3vw, calc((100% - min(2320px, 94vw)) / 2)) 16px;
   background: #22272e;
-  border-block: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-top-color: rgba(79, 155, 227, 0.42);
+  border-radius: 4px;
   box-sizing: border-box;
 }
-.mm-hero { display: grid; gap: 14px; width: min(2320px, 94vw); max-width: 100%; margin: 0 auto; }
-.mm-hero p:not(.mm-eyebrow) { max-width: 62ch; color: var(--mut); font-size: 15px; }
+.mm-hero { display: grid; gap: 10px; width: min(2320px, 94vw); max-width: 100%; margin: 0 auto; }
+.mm-hero-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.mm-welcome {
+  margin: 0;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-align: right;
+  margin-left: auto;
+}
 
 /* Tabbladen: iets lichtere balk, volle breedte */
 .mm-tabs {
@@ -35,7 +52,9 @@
   margin: 0 0 36px;
   padding: 0 max(3vw, calc((100% - min(2320px, 94vw)) / 2));
   background: #22272e;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-top-color: rgba(79, 155, 227, 0.42);
+  border-radius: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   box-sizing: border-box;

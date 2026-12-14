@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useAuth } from '@/context/auth-context';
 import { ApiError, apiFetch, getApiBase, publicMediaUrl } from '@/lib/api';
 import { adminDownloadFile } from '@/lib/admin-api';
 import { goToExternalCheckout, paymentReturnOrigin } from '@/lib/storage';
@@ -153,6 +154,9 @@ function Silhouette({ lit = false }: { lit?: boolean }) {
 }
 
 export function MaisonMatch({ token, onProfileChanged }: { token: string; onProfileChanged: () => Promise<unknown> }) {
+  const { user } = useAuth();
+  const displayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim() || user?.email || '';
   const returned = useSearchParams().get('betaald') === '1';
   const [s, setS] = useState<State | null>(null);
   const [section, setSection] = useState<View>('rapport');
@@ -1144,9 +1148,11 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
     <div className="mm">
       <div className="mm-hero-banner">
         <div className="mm-hero">
-          <p className="mm-eyebrow">Maison Match / Jouw modelprofiel</p>
+          <div className="mm-hero-top">
+            <p className="mm-eyebrow">Maison Match / Jouw modelprofiel</p>
+            {user ? <p className="mm-welcome">Welkom{displayName ? `, ${displayName}` : ''}</p> : null}
+          </div>
           <h1>Jouw talent.<br /> Een complete <em>AI-fotostudio.</em></h1>
-          <p>Begin met je eigen modeldossier: drie foto’s, een meting en één uitgebreid rapport. Bouw daarna verder aan je portfolio en modebeelden.</p>
         </div>
       </div>
 
