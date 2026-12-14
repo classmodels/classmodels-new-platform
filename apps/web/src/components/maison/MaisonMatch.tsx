@@ -1067,14 +1067,14 @@ export function MaisonMatch({ token, onProfileChanged }: { token: string; onProf
       {heading('Fase 04 / Jouw visitekaart', <>Eén kaart.<br />Alles wat een klant wil zien.</>)}
       <div className="mm-cols">
         <div className="mm-card">
-          <header><h3 className="mm-caps">Samenstellen</h3></header>
-          {chips('1. Kies een ontwerp', s.card.templates, template, setDesign)}
-          <div className="mm-row" style={{ justifyContent: 'space-between' }}>
-            <span className="mm-soft">2. Kies vijf foto’s</span>
+          <header>
+            <h3 className="mm-caps">Samenstellen</h3>
             <button type="button" className="mm-btn ghost tiny" onClick={auto} disabled={s.photos.length < 5}>
               Vul automatisch in
             </button>
-          </div>
+          </header>
+          {chips('1. Kies een ontwerp', s.card.templates, template, setDesign)}
+          <span className="mm-soft">2. Kies vijf foto’s</span>
           <div className="mm-slots">
             {['Voorkant', 'Achter 1', 'Achter 2', 'Achter 3', 'Achter 4'].map((l, i) => (
               <div key={l}>{slot(l, value[i], (id) => setCard(value.map((x, n) => (n === i ? id : x === id ? value[i] : x))))}</div>
