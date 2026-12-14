@@ -24,7 +24,7 @@
   background: #22272e;
   border: 1px solid var(--line);
   border-top-color: rgba(79, 155, 227, 0.42);
-  border-radius: 8px;
+  border-radius: 10px !important;
   overflow: hidden;
   box-sizing: border-box;
 }
