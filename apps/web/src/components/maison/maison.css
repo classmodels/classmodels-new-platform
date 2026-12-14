@@ -22,8 +22,8 @@
   margin: 0 0 44px;
   padding: 14px 0 0;
   background: #22272e;
-  border: 1px solid var(--line);
-  border-top-color: rgba(79, 155, 227, 0.42);
+  border: 0;
+  border-top: 1px solid rgba(79, 155, 227, 0.42);
   border-radius: 10px !important;
   overflow: hidden;
   box-sizing: border-box;
@@ -63,7 +63,6 @@
   padding: 0 max(3vw, calc((100% - min(2320px, 94vw)) / 2));
   background: #181b20;
   border: 0;
-  border-top: 1px solid var(--line);
   border-radius: 0;
   overflow-x: auto;
   scrollbar-width: none;
