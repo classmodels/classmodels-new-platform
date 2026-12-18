@@ -49,6 +49,11 @@ export class ModeshowTicketsService {
   /* ---------- Public ---------- */
 
   async listPublicEvents() {
+    try {
+      await this.ensureTryoutShowDate();
+    } catch {
+      /* best-effort */
+    }
     const rows = await this.prisma.modeshowEvent.findMany({
       where: { published: true, archived: false },
       orderBy: [{ eventDate: 'asc' }, { sortOrder: 'asc' }],
@@ -1180,8 +1185,35 @@ ${claimHint}
     }
   }
 
+  /**
+   * Try-out modeshow: vaste showdatum 13 februari 2027 (was per abuis 27 maart).
+   * Corrigeert DB-rijen bij elke start / publieke list — migratie alleen is niet genoeg
+   * als migrate deploy op productie soms wordt overgeslagen.
+   */
+  async ensureTryoutShowDate() {
+    const target = parseEventDateOnly('2027-02-13');
+    const result = await this.prisma.modeshowEvent.updateMany({
+      where: {
+        OR: [
+          { slug: 'modeshow' },
+          { eventDate: parseEventDateOnly('2027-03-27') },
+        ],
+      },
+      data: { eventDate: target },
+    });
+    return result.count;
+  }
+
   async ensureDemoEventIfEmpty() {
     await this.ensureSchemaExtensions();
+    try {
+      const n = await this.ensureTryoutShowDate();
+      if (n > 0) this.log.log(`Modeshow-eventdatum gezet op 13 februari 2027 (${n}).`);
+    } catch (e) {
+      this.log.warn(
+        `Modeshow-eventdatum corrigeren mislukt: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
     const count = await this.prisma.modeshowEvent.count();
     if (count > 0) return { created: false };
     const eventDate = new Date();
