@@ -2,17 +2,17 @@ import type { PrismaClient } from '@prisma/client';
 import { Prisma } from '@prisma/client';
 
 /** Actieve try-out editie — inschrijvingen zijn per `editionSlug` gescheiden. */
-export const TRYOUT_MODESHOW_ACTIVE_SLUG = 'tryout-2027-03-27';
+export const TRYOUT_MODESHOW_ACTIVE_SLUG = 'tryout-2027-02-13';
 
 /** Oude slug(s) met bestaande inschrijvingen — blijven zichtbaar en worden samengevoegd. */
-export const TRYOUT_MODESHOW_LEGACY_SLUGS = ['tryout-2026-10-31'] as const;
+export const TRYOUT_MODESHOW_LEGACY_SLUGS = ['tryout-2027-03-27', 'tryout-2026-10-31'] as const;
 
 export const TRYOUT_MODESHOW_EDITION = {
   slug: TRYOUT_MODESHOW_ACTIVE_SLUG,
   title: 'Try-out modeshow',
-  /** ISO datum voor event (zaterdag 27 maart 2027) */
-  eventDate: '2027-03-27',
-  dateLabelNl: 'zaterdag 27 maart 2027',
+  /** ISO datum voor event (zaterdag 13 februari 2027) */
+  eventDate: '2027-02-13',
+  dateLabelNl: 'zaterdag 13 februari 2027',
   venueName: 'Stadsfeestzaal Aarschot',
   addressLine: 'Demervallei 14',
   postalCode: '3200',
