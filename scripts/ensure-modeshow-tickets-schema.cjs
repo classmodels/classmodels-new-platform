@@ -105,10 +105,27 @@ async function ensureExtensions(prisma) {
   }
 }
 
+async function ensureTryoutModeshowEventDate(prisma) {
+  try {
+    const n = await prisma.$executeRawUnsafe(`
+      UPDATE \`ModeshowEvent\`
+      SET \`eventDate\` = '2027-02-13'
+      WHERE \`slug\` = 'modeshow'
+         OR DATE(\`eventDate\`) = '2027-03-27'
+    `);
+    if (n > 0) {
+      console.error(`[combell] Modeshow-eventdatum gezet op 13 februari 2027 (${n})`);
+    }
+  } catch (e) {
+    console.error('[combell] Modeshow-eventdatum corrigeren mislukt:', e.message || e);
+  }
+}
+
 async function ensureModeshowTicketsSchema(prisma) {
   if (await tableExists(prisma, 'ModeshowEvent')) {
     console.error('[combell] ModeshowEvent bestaat al — extensies controleren…');
     await ensureExtensions(prisma);
+    await ensureTryoutModeshowEventDate(prisma);
     return true;
   }
   console.error('[combell] Modeshow ticket-tabellen ontbreken — aanmaken…');

@@ -160,10 +160,27 @@ export default function AdminModeshowTicketsPage() {
 
   const loadEvents = useCallback(async () => {
     if (!token) return;
-    const rows = await adminFetch<EventRow[]>('/admin/modeshow-tickets/events', token);
+    let rows = await adminFetch<EventRow[]>('/admin/modeshow-tickets/events', token);
+    // Eenmalige correctie: try-out show stond nog op 27 maart i.p.v. 13 februari 2027.
+    if (canWrite) {
+      const stale = rows.filter((r) => r.eventDate === '2027-03-27' || (r.slug === 'modeshow' && r.eventDate !== '2027-02-13'));
+      for (const ev of stale) {
+        try {
+          await adminFetch(`/admin/modeshow-tickets/events/${ev.id}`, token, {
+            method: 'PATCH',
+            body: JSON.stringify({ eventDate: '2027-02-13' }),
+          });
+        } catch {
+          /* best-effort */
+        }
+      }
+      if (stale.length) {
+        rows = await adminFetch<EventRow[]>('/admin/modeshow-tickets/events', token);
+      }
+    }
     setEvents(rows);
     if (!manual.eventId && rows[0]) setManual((m) => ({ ...m, eventId: rows[0].id }));
-  }, [token, manual.eventId]);
+  }, [token, manual.eventId, canWrite]);
 
   const loadOrders = useCallback(async () => {
     if (!token) return;

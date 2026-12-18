@@ -9,6 +9,7 @@ import { TryoutTrailersContent } from '@/components/model-portal/tryout-trailers
 import { TryoutTermsContent } from '@/components/model-portal/tryout-terms-content';
 import { createPortal } from 'react-dom';
 import { goToExternalCheckout, paymentReturnOrigin } from '@/lib/storage';
+import { TRYOUT_MODESHOW_EDITION } from '@/lib/tryout-modeshow-edition';
 
 type TryoutEdition = {
   slug: string;
@@ -456,7 +457,8 @@ export function ModelTryoutModeshowTab({
     );
   }
 
-  const e = state.edition;
+  // Lokale editie wint: live API op Combell kan achterlopen op de web-deploy.
+  const e = { ...state.edition, ...TRYOUT_MODESHOW_EDITION };
   const addr = `${e.venueName}\n${e.addressLine}\n${e.postalCode} ${e.city}`;
   const regView = state.registration;
   const showRegister = interested || paid;
